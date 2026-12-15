@@ -1,16 +1,31 @@
 """Puente entre las pantallas y el estado: sesiones separadas y errores sin caídas."""
 
 import inspect
+import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import gradio as gr
 
 from sipi.comun import acciones as a
 
 
+def carpeta_temporal(prueba: unittest.TestCase) -> Path:
+    tmp = tempfile.TemporaryDirectory()
+    prueba.addCleanup(tmp.cleanup)
+    parche = mock.patch.object(a, "CARPETA", Path(tmp.name))
+    parche.start()
+    prueba.addCleanup(parche.stop)
+    return Path(tmp.name)
+
+
 class AccionesTest(unittest.TestCase):
     def setUp(self):
         a._sesiones.clear()
+        self.carpeta = carpeta_temporal(self)
 
     def test_firma_que_entiende_gradio(self):
         for fn in a.acciones:
@@ -73,3 +88,118 @@ class AccionesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@mock.patch.dict(os.environ, {"SIPI_IA": "off"})
+class AccionesIATest(unittest.TestCase):
+    """Sin clave (o con SIPI_IA=off) todas responden en modo demo, nunca con un error."""
+
+    def setUp(self):
+        a._sesiones.clear()
+        carpeta_temporal(self)
+        self.s = {"sesion": "ia"}
+
+    def test_chat_por_rol(self):
+        pyme = a.sipi_chat({**self.s, "rol": "pyme", "historial": [
+            {"de": "usuario", "texto": "No sé a quién contratar"}]})
+        self.assertTrue(pyme["ok"])
+        self.assertTrue(pyme["modo_demo"])
+        self.assertIn("microproyecto", pyme["datos"]["mensaje"])
+        self.assertEqual(pyme["datos"]["accion_sugerida"], "diagnosis")
+
+        joven = a.sipi_chat({**self.s, "rol": "joven", "historial": [
+            {"de": "usuario", "texto": "¿Por qué aparece 71 %?"}]})
+        self.assertIn("Excel intermedio", joven["datos"]["mensaje"])
+
+        # Cada respuesta rápida lleva a algo concreto, sin pasos genéricos.
+        destinos = {("pyme", "Sí, ver el borrador"): "diagnosis",
+                    ("pyme", "Ver cuánto me cuesta contratar"): "budget",
+                    ("joven", "Ver recurso"): "learn", ("joven", "Ver oportunidades"): "jobs"}
+        for (rol, texto), destino in destinos.items():
+            r = a.sipi_chat({**self.s, "rol": rol, "historial": [{"de": "usuario", "texto": texto}]})
+            self.assertEqual(r["datos"]["accion_sugerida"], destino, texto)
+
+        saludo = a.sipi_chat({**self.s, "rol": "joven"})
+        self.assertTrue(saludo["datos"]["opciones"])
+        self.assertFalse(a.sipi_chat({**self.s, "rol": "admin"})["ok"])
+
+    def test_cv_pide_consentimiento(self):
+        sin = a.sipi_revisar_cv({**self.s, "texto": "Camila Rojas"})
+        self.assertFalse(sin["ok"])
+        self.assertIn("autorización", sin["error"])
+        con = a.sipi_revisar_cv({**self.s, "texto": "Camila Rojas", "consentimiento": True})
+        self.assertTrue(con["ok"])
+        self.assertEqual(con["datos"]["puntaje"], 58)
+        self.assertFalse(a.sipi_revisar_cv({**self.s, "texto": "  ", "consentimiento": True})["ok"])
+
+    def test_diagnostico_ofrece_el_borrador(self):
+        a.sipi_preparar_paso({**self.s, "paso": 1})
+        r = a.sipi_diagnosticar({**self.s, "pyme_id": "dulce-sur"})
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["borradores"], ["ds-catalogo"])
+
+    def test_entrevista(self):
+        r = a.sipi_preguntas_entrevista({**self.s, "oportunidad_id": "ds-catalogo"})
+        self.assertTrue(r["ok"])
+        textos = [p["texto"] for p in r["datos"]["preguntas"]]
+        self.assertTrue(any("30 pedidos" in t for t in textos))
+        retro = a.sipi_retro_entrevista({**self.s, "oportunidad_id": "ds-catalogo",
+                                         "pregunta": textos[0], "respuesta": "Los ordeno por fecha."})
+        self.assertTrue(retro["ok"])
+        self.assertFalse(a.sipi_preguntas_entrevista({**self.s, "oportunidad_id": "no-existe"})["ok"])
+
+
+class PrivacidadYPersistenciaTest(unittest.TestCase):
+    def setUp(self):
+        a._sesiones.clear()
+        self.carpeta = carpeta_temporal(self)
+        self.s = {"sesion": "privacidad"}
+
+    def test_perfil_oculto_por_defecto(self):
+        # Diego no dio su consentimiento: su "Me interesa" se guarda, pero la pyme no lo ve.
+        r = a.sipi_decidir({**self.s, "joven_id": "diego", "oportunidad_id": "ds-catalogo", "de": "joven", "si": True})
+        self.assertFalse(r["visible"])
+        self.assertEqual(a.sipi_mazo_pyme({**self.s, "oportunidad_id": "ds-catalogo"})["tarjetas"], [])
+        sin = a.sipi_visibilidad({**self.s, "joven_id": "diego", "visible": True})
+        self.assertFalse(sin["ok"])
+        con = a.sipi_visibilidad({**self.s, "joven_id": "diego", "visible": True, "consentimiento": True})
+        self.assertTrue(con["visible"])
+        nombres = [t["nombre"] for t in a.sipi_mazo_pyme({**self.s, "oportunidad_id": "ds-catalogo"})["tarjetas"]]
+        self.assertEqual(nombres, ["Diego G."])
+        # Ocultarlo no pide consentimiento.
+        self.assertFalse(a.sipi_visibilidad({**self.s, "joven_id": "diego", "visible": False})["visible"])
+
+    @mock.patch.dict(os.environ, {"SIPI_IA": "off"})
+    def test_resumen_para_la_pyme(self):
+        r = a.sipi_explicar_match({**self.s, "joven_id": "camila", "oportunidad_id": "ds-catalogo", "para": "pyme"})
+        self.assertTrue(r["ok"])
+        texto = r["datos"]["explicacion"]
+        self.assertIn("71 %", texto)
+        self.assertNotIn("Camila", texto)
+        self.assertEqual(r["recursos"], [])
+        self.assertIn("decisión es tuya", r["datos"]["siguiente_paso"])
+
+    def test_guarda_y_recupera_la_sesion(self):
+        a.sipi_completar_curso({**self.s, "joven_id": "camila", "habilidad": "Excel intermedio",
+                                "oportunidad_id": "ds-catalogo"})
+        archivo = self.carpeta / "privacidad.json"
+        self.assertTrue(archivo.is_file())
+        a._sesiones.clear()  # Como si el servidor se reiniciara.
+        r = a.sipi_match({**self.s, "joven_id": "camila", "oportunidad_id": "ds-catalogo"})
+        self.assertEqual(r["match"]["puntaje"], 100)
+        # Las consultas no escriben; la semilla nunca cambia.
+        self.assertFalse((self.carpeta / "otra.json").exists())
+        a.sipi_mazo_joven({"sesion": "otra", "joven_id": "camila"})
+        self.assertFalse((self.carpeta / "otra.json").exists())
+
+    def test_archivo_danado_vuelve_a_la_semilla(self):
+        (self.carpeta / "rota.json").write_text("{no es json", encoding="utf-8")
+        with self.assertLogs("sipi.comun.estado", level="WARNING"):
+            r = a.sipi_match({"sesion": "rota", "joven_id": "camila", "oportunidad_id": "ds-catalogo"})
+        self.assertEqual(r["match"]["puntaje"], 71)
+
+    def test_id_de_sesion_no_sale_de_la_carpeta(self):
+        a.sipi_decidir({"sesion": "../fuera", "joven_id": "camila", "oportunidad_id": "ds-catalogo",
+                        "de": "joven", "si": True})
+        self.assertFalse((self.carpeta.parent / "fuera.json").exists())
+        self.assertEqual([x.name for x in self.carpeta.iterdir()], ["local.json"])

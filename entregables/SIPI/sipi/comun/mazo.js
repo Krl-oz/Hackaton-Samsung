@@ -104,16 +104,11 @@ function iniciarMazo(raiz) {
   let tarjetas = [];
   let ocupado = false;
 
-  const avisar = mensaje => {
-    const conteo = q("[data-mazo-conteo]");
-    conteo.textContent = mensaje;
-    conteo.classList.add("mazoError");
-  };
+  const avisar = mensaje => aviso(mensaje, "error");
 
   function dibujar() {
     pila.replaceChildren();
     const conteo = q("[data-mazo-conteo]");
-    conteo.classList.remove("mazoError");
     const hay = tarjetas.length > 0;
     for (const b of raiz.querySelectorAll("[data-mazo-decidir], [data-mazo-porque]")) b.disabled = !hay;
     if (!hay) {
@@ -122,7 +117,9 @@ function iniciarMazo(raiz) {
         ? "Vuelve más tarde: cuando una pyme publique algo nuevo aparecerá aquí."
         : "Cuando una persona joven diga «Me interesa», aparecerá aquí."));
     } else {
-      conteo.textContent = `${tarjetas.length} ${esJoven ? "oportunidades" : "candidatos"} · ordenados por compatibilidad`;
+      const n = tarjetas.length;
+      const nombre = esJoven ? (n === 1 ? "oportunidad" : "oportunidades") : (n === 1 ? "candidato" : "candidatos");
+      conteo.textContent = `${n} ${nombre} · ${n === 1 ? "según" : "ordenados por"} compatibilidad`;
       const carta = (esJoven ? tarjetaJoven : tarjetaPyme)(tarjetas[0]);
       if (tarjetas[1]) {
         const atras = (esJoven ? tarjetaJoven : tarjetaPyme)(tarjetas[1]);
@@ -167,7 +164,9 @@ function iniciarMazo(raiz) {
     tarjetas.shift();
     q("[data-mazo-explica]").hidden = true;
     dibujar();
+    if (esJoven && si && r.visible === false) q("[data-mazo-visible]").hidden = false;
     if (r.match) mostrarMatch(r.match);
+    else if (si && !(esJoven && r.visible === false)) aviso(esJoven ? "Le avisamos a la pyme que te interesa." : "Guardado. Si la persona ya dijo que sí, habrá match.", "exito");
     raiz.focus({preventScroll: true});
   }
 
@@ -182,17 +181,19 @@ function iniciarMazo(raiz) {
 
   async function porque() {
     const t = tarjetas[0];
-    if (!t || !esJoven) return;
+    if (!t) return;
     const caja = q("[data-mazo-explica]");
     caja.hidden = false;
-    q("[data-mazo-texto]").textContent = "Revisando tu compatibilidad…";
+    q("[data-mazo-texto]").textContent = esJoven ? "Revisando tu compatibilidad…" : "Preparando el resumen…";
     q("[data-mazo-recursos]").replaceChildren();
     q("[data-mazo-modo]").textContent = "";
-    const r = await sipi("sipi_explicar_match", {joven_id: raiz.dataset.joven, oportunidad_id: t.oportunidad.id});
+    const r = await sipi("sipi_explicar_match", esJoven
+      ? {joven_id: raiz.dataset.joven, oportunidad_id: t.oportunidad.id}
+      : {joven_id: t.joven_id, oportunidad_id: raiz.dataset.oportunidad, para: "pyme"});
     if (!r.ok) { q("[data-mazo-texto]").textContent = r.error; return; }
     const d = r.datos;
-    q("[data-mazo-texto]").textContent = [d.explicacion, d.desconocido && `No sabemos aún: ${d.desconocido}.`]
-      .filter(Boolean).join(" ");
+    q("[data-mazo-texto]").textContent = [d.explicacion, d.desconocido && `No sabemos aún: ${d.desconocido}.`,
+      !esJoven && d.siguiente_paso].filter(Boolean).join(" ");
     q("[data-mazo-modo]").textContent = r.modo_demo ? "Modo demo · explicación generada sin IA" : "Explicación redactada con IA. El % no cambia.";
     for (const recurso of r.recursos) {
       const li = el("li", "card");
@@ -221,6 +222,7 @@ function iniciarMazo(raiz) {
     arrastrable(nueva);
     animarAnillo(nueva.querySelector(".ring"), r.antes, r.match.puntaje);
     q("[data-mazo-texto]").textContent = `¡Listo! Tu compatibilidad pasó de ${r.antes} % a ${r.match.puntaje} %.`;
+    aviso(`${habilidad} agregada a tu perfil como declarada.`, "exito");
   }
 
   function arrastrable(carta) {
@@ -256,6 +258,16 @@ function iniciarMazo(raiz) {
     if (b.dataset.mazoDecidir) decidir(b.dataset.mazoDecidir === "si");
     if ("mazoPorque" in b.dataset) porque();
     if ("mazoCerrar" in b.dataset) q("[data-mazo-explica]").hidden = true;
+    if ("mazoVisibleNo" in b.dataset) q("[data-mazo-visible]").hidden = true;
+    if ("mazoVisibleSi" in b.dataset) {
+      // El clic en "Acepto mostrar mi perfil" es el consentimiento explícito.
+      b.disabled = true;
+      const r = await sipi("sipi_visibilidad", {joven_id: raiz.dataset.joven, visible: true, consentimiento: true});
+      b.disabled = false;
+      if (!r.ok) return avisar(r.error);
+      q("[data-mazo-visible]").hidden = true;
+      aviso("Tu perfil ya es visible para las pymes, de forma anónima hasta el match.", "exito");
+    }
     if ("mazoLista" in b.dataset) {
       const ver = q("[data-mazo-listado]").hidden;
       q("[data-mazo-listado]").hidden = !ver;

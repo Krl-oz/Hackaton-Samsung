@@ -80,8 +80,10 @@ Incluye deslizar con el mouse o el dedo, botones, flechas ← y → del teclado,
 
 ```js
 const r = await sipi("sipi_mazo_joven", {joven_id: "camila"});
-if (!r.ok) avisar(r.error);   // el mensaje ya está listo para mostrarlo
+if (!r.ok) aviso(r.error, "error");   // el mensaje ya está listo para mostrarlo
 ```
+
+**Avisos tipo toast.** `aviso(mensaje, tipo)` muestra un aviso abajo a la derecha que se cierra solo. Tipos: `info`, `exito` y `error`. Úsalo para confirmar acciones ("Oferta publicada") y mostrar errores, en vez de armar uno propio en cada pantalla.
 
 Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una lista, así que `server.fn(a, b)` llega a Python como `fn([a, b])`. Todas devuelven `{ok: true, ...}` o `{ok: false, error}` y nunca botan la demo.
 
@@ -89,9 +91,9 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 |---|---|---|
 | `sipi_mazo_joven` | `joven_id` | `tarjetas` con oportunidad, pyme, match, 3 razones y brecha |
 | `sipi_mazo_pyme` | `oportunidad_id` | `tarjetas` anonimizadas de quienes dijeron "Me interesa" |
-| `sipi_decidir` | `joven_id`, `oportunidad_id`, `de` (`joven` o `pyme`), `si` | `match` si ambos dijeron que sí |
+| `sipi_decidir` | `joven_id`, `oportunidad_id`, `de` (`joven` o `pyme`), `si` | `match` si ambos dijeron que sí, y `visible` (si el joven tiene el perfil oculto, la pyme no lo verá) |
 | `sipi_match` | `joven_id`, `oportunidad_id` | `match` con puntaje, cumplidos, faltantes y resumen |
-| `sipi_explicar_match` | `joven_id`, `oportunidad_id` | explicación, `modo_demo` y `recursos` para la brecha |
+| `sipi_explicar_match` | `joven_id`, `oportunidad_id`, `para` (`joven` o `pyme`) | explicación, `modo_demo` y `recursos` para la brecha. Con `para: "pyme"`, resumen anónimo del candidato y sin recursos |
 | `sipi_completar_curso` | `joven_id`, `habilidad`, `oportunidad_id` | `antes` y el `match` nuevo |
 | `sipi_mis_matches` | `joven_id` | `matches`, `habilidades` y `portafolio` |
 | `sipi_ofertas_pyme` | `pyme_id` | `ofertas` de esa pyme |
@@ -99,12 +101,52 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 | `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista (simulada) |
 | `sipi_microproyecto` | `match_id`, `paso` (`iniciar`, `entregar`, `ajustes`, `aprobar`), `texto` | la `ficha` actualizada; al aprobar se crea la evidencia |
 | `sipi_restablecer` | `avanzado` (opcional) | estado inicial, o el paso 7 del guion con la entrega lista |
+| `sipi_preparar_paso` | `paso` (1 a 4) | carga el estado sembrado de ese paso de la demo |
 | `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
+| `sipi_visibilidad` | `joven_id`, `visible`, `consentimiento` | `visible`. Mostrar el perfil exige `consentimiento: true`; ocultarlo no |
 | `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
 
-El estado vive en memoria por pestaña: recargar la página empieza de cero. Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
+Acciones de IA (todas devuelven `datos` y `modo_demo`):
+
+| Acción | Datos | `datos` trae |
+|---|---|---|
+| `sipi_chat` | `rol` (`pyme` o `joven`), `historial` [{`de`: `usuario`/`asistente`, `texto`}], `pantalla` | `mensaje`, `opciones` (botones de respuesta rápida) y `accion_sugerida` (una pantalla o vacío) |
+| `sipi_revisar_cv` | `texto`, `consentimiento: true` | `perfil` extraído, `puntaje`, `rubrica` y `mejoras` [{`antes`, `despues`, `motivo`}]. Sin `consentimiento` responde un error y el CV no se guarda |
+| `sipi_diagnosticar` | `pyme_id`, `respuestas` | `diagnostico`, `acciones` (cada una con su `oferta` sugerida) y `advertencias`; además `borradores`: ids en borrador listos para publicar |
+| `sipi_preguntas_entrevista` | `oportunidad_id`, `joven_id` | `preguntas` [{`tipo`, `texto`}] adaptadas a esa pyme y ese puesto |
+| `sipi_retro_entrevista` | `oportunidad_id`, `pregunta`, `respuesta` | `bien`, `mejorar`, `respuesta_modelo`, `puntaje` |
+
+**Asistente y Restablecer demo (ya incluidos).** La barra superior tiene el botón **Asistente** en ambos roles: abre un panel lateral que usa `sipi_chat`, con una conversación por rol que solo vive en la pestaña. Al cambiar de rol se oculta la otra y no se envía a la IA. Para abrirlo desde tu pantalla, agrega `data-asistente` a cualquier botón; no hace falta armar otro chat. El menú lateral tiene **Restablecer demo**, que pide confirmación, vuelve a los datos de ejemplo y borra las conversaciones. Si tu pantalla borra datos (por ejemplo "Eliminar mis datos"), llama también a `olvidarChat()`. Lo que sugiere la IA es un borrador: la persona lo revisa y confirma antes de publicar o guardar.
+
+**Estado y privacidad.** El estado va por pestaña y se guarda en `.sesiones/<id>.json` después de cada acción que cambia algo (no se sube a Git; los archivos de más de 2 días se borran al iniciar). Recargar la página o reiniciar el servidor lo recupera; una pestaña nueva parte de los datos de ejemplo, que nunca se modifican. El chat y el texto del CV no se guardan. `SIPI_SESIONES=off` desactiva el guardado. El perfil de cada joven es **invisible por defecto**: en los datos de ejemplo solo Camila dio su consentimiento. Si un joven oculto dice "Me interesa", el mazo le ofrece mostrar su perfil, y ese clic es el consentimiento. En el perfil del joven, `sipi_visibilidad` sirve para el interruptor "Mostrar mi perfil a las pymes".
+
+Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
+
+**Datos para tus plantillas.** Si tu `__init__.py` define un diccionario `globales`, sus claves quedan disponibles en todas las plantillas. Usa nombres propios de tu módulo para no chocar.
 
 **IA.** Sin `ANTHROPIC_API_KEY`, o si la API falla o tarda más de 15 s, cada función de `ia.py` responde con un respaldo y `modo_demo: true`. Con `SIPI_IA=off` se fuerza el modo demo para ensayar.
+
+## Modo presentación (demo de 1 minuto)
+
+Abre la app con `?presentar` al final de la dirección (por ejemplo `http://127.0.0.1:7860/?presentar`) o pulsa **P**. Aparece una barra con los 4 pasos del guion de [`Presentacion/guion-pitch.md`](../../Presentacion/guion-pitch.md). Los pasos y sus pantallas se editan en `sipi/datos/presentacion.json`.
+
+| Tecla | Qué hace |
+|---|---|
+| **1** a **4** | Va a la pantalla del paso y conserva lo que se hizo en vivo. |
+| **Mayús + 1** a **4**, o **Respaldo** | Carga el estado sembrado de ese paso y va a su pantalla. Es el plan B si algo falla. |
+| **R** dos veces, o **Restablecer** dos veces | Vuelve al paso 1 con el estado inicial. |
+| **P** | Muestra u oculta la barra. |
+
+Las teclas no actúan mientras se escribe en un campo.
+
+| Paso | Pantalla | Estado sembrado |
+|---|---|---|
+| 1 · Publicar | `diagnosis` | Dulce Sur con el microproyecto `ds-catalogo` en **borrador** (`activa: false`). Publicarlo con `sipi_publicar` y el mismo `id` lo activa. |
+| 2 · Curso y match | `jobs` | Publicado: Camila lo ve primero, con 71 % y la brecha "Excel intermedio". |
+| 3 · ¡Es un match! | `matches` | Camila completó el curso y dijo "Me interesa": la pyme la ve como "Camila R.". |
+| 4 · Portafolio | `yprofile` | Siempre sembrado ("dos semanas después"): entrega aprobada y evidencia "revisado por Dulce Sur" en el portafolio. |
+
+Al abrir la barra desde la portada, la demo parte sembrada en el paso 1. Si el botón de publicar del paso 1 todavía no está conectado, usa **Mayús + 2** para seguir.
 
 ## Compartir la maqueta
 

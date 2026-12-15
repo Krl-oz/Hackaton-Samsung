@@ -18,6 +18,7 @@ class Rutas(HTMLParser):
         self.recorrido = []
         self.titulos = []
         self.actual = None
+        self.en_recorrido = False
 
     def handle_starttag(self, tag, attrs):
         datos = dict(attrs)
@@ -30,12 +31,17 @@ class Rutas(HTMLParser):
             self.titulos.append(self.actual)
         if "data-go" in datos:
             self.enlaces.add(datos["data-go"])
-        if tag == "option":
+        # Solo el selector del recorrido cuenta: los módulos pueden usar otros <select>.
+        if tag == "select":
+            self.en_recorrido = datos.get("aria-label") == "Ir a pantalla"
+        if tag == "option" and self.en_recorrido:
             self.recorrido.append(datos["value"])
 
     def handle_endtag(self, tag):
         if tag == "template":
             self.actual = None
+        if tag == "select":
+            self.en_recorrido = False
 
 
 class InterfazTest(unittest.TestCase):
@@ -69,6 +75,23 @@ class InterfazTest(unittest.TestCase):
         self.assertNotIn("PEOPLE_BASE64", self.vista["estilos"])
         self.assertIn("data:image/webp;base64,", self.vista["estilos"])
         self.assertTrue(self.vista["fuente"].startswith("d09GMg"))
+
+    def test_presentacion(self):
+        import json
+        from sipi.interfaz import leer
+        pasos = json.loads(leer("datos/presentacion.json"))
+        self.assertEqual(len(pasos), 4)
+        for paso in pasos:
+            self.assertIn(paso["destino"], self.rutas.vistas)
+        self.assertEqual(self.vista["contenido"].count("data-presentar="), 4)
+
+    def test_asistente_y_restablecer(self):
+        """Prompt, funcionalidad 1: Asistente en ambos roles y Restablecer demo con confirmación."""
+        contenido = self.vista["contenido"]
+        self.assertIn("data-asistente", contenido)
+        self.assertIn('class="asistente"', contenido)
+        self.assertIn("data-reiniciar", contenido)
+        self.assertIn('class="confirmar"', contenido)
 
     def test_rutas_duplicadas(self):
         with self.assertRaisesRegex(ValueError, "Ruta repetida"):
