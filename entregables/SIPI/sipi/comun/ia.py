@@ -20,8 +20,8 @@ import logging
 import os
 from typing import Any, Callable
 
-from .match import Resultado
-from .modelos import Joven, Oportunidad, Pyme
+from .match import Resultado, _normal, separar
+from .modelos import Evidencia, Joven, Oportunidad, Pyme, Recurso
 
 MODELO = "claude-sonnet-5-5"
 TIEMPO_MAX = 15  # segundos
@@ -235,6 +235,139 @@ def revisar_cv(texto_cv: str, consentimiento: bool) -> dict:
         "experiencia en proyectos académicos, voluntariados, negocios familiares o redes "
         "gestionadas, sin inventar nada.",
         {"cv": texto_cv}, ESQUEMA_CV, lambda: CV_CAMILA)
+
+
+# ---------------------------------------------------------------- CV para una oferta
+
+ESQUEMA_CV_OFERTA = _obj(
+    resumen=TEXTO,
+    habilidades=LISTA_TEXTO,
+    proyectos=LISTA_TEXTO,
+    palabras_clave=LISTA_TEXTO,
+    cambios={"type": "array", "items": _obj(cambio=TEXTO, motivo=TEXTO)},
+)
+
+CV_CAMILA_CATALOGO = {
+    "resumen": ("Técnica en administración con experiencia gestionando la cuenta de Instagram de "
+                "un emprendimiento familiar. Quiero ayudar a Dulce Sur a mostrar sus productos en "
+                "un catálogo digital y a que ningún pedido de WhatsApp se pierda."),
+    "habilidades": ["Instagram", "Canva", "Excel básico"],
+    "proyectos": ["Gestionó la cuenta de Instagram del emprendimiento familiar: publicaciones de "
+                  "productos diseñadas en Canva y respuesta a mensajes de clientes."],
+    "palabras_clave": ["Instagram", "Canva"],
+    "cambios": [
+        {"cambio": "El resumen ahora habla del problema de Dulce Sur: el catálogo y los pedidos.",
+         "motivo": "La pyme ve de inmediato cómo puedes ayudarla."},
+        {"cambio": "Instagram va primero en tus habilidades.",
+         "motivo": "Es una de las habilidades obligatorias de este microproyecto."},
+        {"cambio": "Tu proyecto familiar destaca el uso de Canva y la atención de mensajes.",
+         "motivo": "La oferta valora Canva y el trato amable con los clientes."},
+    ],
+}
+
+
+def _habilidades_del_joven(joven: Joven, evidencias: list[Evidencia]) -> list[str]:
+    """Todo lo que el joven tiene de verdad: perfil, CV extraído y evidencias revisadas."""
+    del_cv = (joven.perfil_cv or {}).get("habilidades") or []
+    todas = list(joven.habilidades) + [h for h in del_cv if isinstance(h, str)]
+    todas += [h for e in evidencias for h in e.habilidades]
+    # De cada habilidad queda el nivel más alto ("Excel intermedio" reemplaza a "Excel básico").
+    mejor: dict[str, str] = {}
+    for h in todas:
+        nombre, nivel = separar(h)
+        if nombre not in mejor or nivel > separar(mejor[nombre])[1]:
+            mejor[nombre] = h
+    return list(mejor.values())
+
+
+def _es_suya(texto: str, habilidades: list[str], corpus: str) -> bool:
+    """Una habilidad o palabra clave solo entra al CV si el joven la tiene.
+    Si trae nivel ("Excel intermedio"), el joven necesita ese nivel o uno mayor."""
+    nombre, nivel = separar(texto)
+    if any(n == nombre and v >= nivel for n, v in map(separar, habilidades)):
+        return True
+    return nivel == 1 and len(nombre) > 2 and nombre in corpus
+
+
+def cv_para_oferta(joven: Joven, oportunidad: Oportunidad, pyme: Pyme, resultado: Resultado,
+                   evidencias: list[Evidencia] | None = None,
+                   recursos: list[Recurso] | None = None) -> dict:
+    """CV del joven reescrito para ESE cargo o proyecto (P1).
+
+    Nunca inventa: después de la IA, cualquier habilidad o palabra clave que el joven no
+    tiene se quita del CV. Lo que falta para la oferta va aparte, en ``brechas``, con el
+    recurso sugerido. Sin nombre completo ni datos protegidos en lo que va a la IA.
+    """
+    evidencias = [e for e in (evidencias or []) if e.joven_id == joven.id]
+    recursos = recursos or []
+    habilidades = _habilidades_del_joven(joven, evidencias)
+    perfil_cv = joven.perfil_cv or {}
+    proyectos = [f"{e.titulo} (revisado por {e.revisado_por})" for e in evidencias] + joven.proyectos
+    corpus = _normal(" ".join([joven.area, *proyectos, *[str(v) for v in perfil_cv.values()]]))
+    pedidas = oportunidad.obligatorias + oportunidad.deseables
+
+    def respaldo():
+        # CV pregrabado del guion: Camila tal como está en la semilla, para la oferta de Dulce Sur.
+        if (joven.id == "camila" and oportunidad.id == "ds-catalogo" and not evidencias
+                and set(joven.habilidades) == {"Canva", "Instagram", "Excel básico"}):
+            return CV_CAMILA_CATALOGO
+        orden = [h for p in pedidas for h in habilidades
+                 if separar(h)[0] == separar(p)[0]]
+        ordenadas = list(dict.fromkeys(orden + habilidades))
+        problema = pyme.problemas[0].lower() if pyme.problemas else oportunidad.titulo.lower()
+        base = joven.area or "Perfil joven"
+        return {
+            "resumen": (f"{base} con interés en apoyar a {pyme.nombre} ({pyme.rubro.lower()}). "
+                        f"Puedo aportar en: {problema}."),
+            "habilidades": ordenadas,
+            "proyectos": proyectos,
+            "palabras_clave": [p for p in pedidas if _es_suya(p, habilidades, corpus)],
+            "cambios": [
+                {"cambio": "Las habilidades que pide la oferta van primero.",
+                 "motivo": "Es lo primero que revisa la pyme."},
+                {"cambio": "El resumen menciona el problema concreto de la pyme.",
+                 "motivo": "Muestra para qué te quieren contratar."},
+            ] + ([{"cambio": "Los trabajos revisados por pymes en SIPI van antes que tus otros proyectos.",
+                   "motivo": "Son evidencia real de lo que sabes hacer."}] if evidencias else []),
+        }
+
+    salida = generar(
+        f"Reescribe el CV de este joven para el cargo o proyecto «{oportunidad.titulo}» de "
+        f"{pyme.nombre}. Resumen de 2 o 3 líneas en primera persona, como lo escribiría el "
+        "joven: concreto, en positivo y orientado al problema de la pyme. El CV muestra lo que "
+        "el joven tiene; lo que le falta lo muestra SIPI aparte, así que el resumen no menciona "
+        "carencias, meses de experiencia en cero ni palabras internas como «declarada». Habilidades "
+        "ordenadas según lo que pide la oferta; los proyectos y evidencias más relevantes "
+        "primero (los revisados por pymes en SIPI cuentan); palabras clave de la oferta SOLO "
+        "si el joven realmente las tiene; y de 2 a 4 cambios respecto del perfil base, una frase "
+        "breve cada uno, con su motivo dicho al joven. Usa solo hechos del perfil: nunca agregues experiencia, cargos, fechas, títulos "
+        "ni habilidades que no estén en los datos. No incluyas edad, género, comuna, "
+        "nacionalidad ni foto. No escribas el nombre del joven. En «habilidades» usa "
+        "exactamente los nombres de «habilidades_del_joven».",
+        {"perfil": _perfil(joven), "perfil_del_cv": perfil_cv, "habilidades_del_joven": habilidades,
+         "proyectos_y_evidencias": proyectos,
+         "oportunidad": {k: getattr(oportunidad, k) for k in (
+             "titulo", "tipo", "descripcion", "obligatorias", "deseables", "entregable",
+             "criterios", "que_valora", "modalidad", "horas_semana")},
+         "pyme": {"nombre": pyme.nombre, "rubro": pyme.rubro, "problemas": pyme.problemas}},
+        ESQUEMA_CV_OFERTA, respaldo)
+
+    datos = salida["datos"]
+    # Regla dura: el CV nunca agrega habilidades que el joven no tiene, aunque la IA lo intente.
+    quitadas = [h for h in datos["habilidades"] if not _es_suya(h, habilidades, "")]
+    datos["habilidades"] = [h for h in datos["habilidades"] if h not in quitadas]
+    datos["palabras_clave"] = [p for p in datos["palabras_clave"] if _es_suya(p, habilidades, corpus)]
+    datos["quitadas"] = quitadas
+    # Las brechas se calculan aquí, no las escribe la IA: es lo que falta de la oferta.
+    datos["brechas"] = [
+        {"habilidad": h, "recursos": [
+            {"titulo": r.titulo, "institucion": r.institucion, "enlace": r.enlace, "horas": r.horas}
+            for r in recursos if separar(r.habilidad)[0] == separar(h)[0]][:1]}
+        for h in resultado.faltantes if h in pedidas and not _es_suya(h, habilidades, "")]
+    datos["nombre"] = joven.nombre  # Solo para la vista del propio joven; no se envió a la IA.
+    datos["oportunidad"] = oportunidad.titulo
+    datos["pyme"] = pyme.nombre
+    return salida
 
 
 # ---------------------------------------------------------------- Diagnóstico de la pyme

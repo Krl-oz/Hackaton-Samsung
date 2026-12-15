@@ -48,6 +48,9 @@ class Joven(Modelo):
     horas_semana: int | None = None
     evidencias: list[str] = field(default_factory=list)  # ids de Evidencia
     visible: bool = False  # El perfil es invisible para las pymes hasta que el joven acepta.
+    # Perfil estructurado que la IA sacó de su CV (formación, habilidades, proyectos...).
+    # Se guarda el perfil, NUNCA el texto original del CV. match.py no lo lee.
+    perfil_cv: dict | None = None
     # Datos protegidos: se guardan solo para la vista del propio joven.
     # match.py NUNCA los lee.
     edad: int | None = None
