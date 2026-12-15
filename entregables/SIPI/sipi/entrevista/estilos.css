@@ -1,0 +1,23 @@
+/* Entrevista simulada (sipi/entrevista) */
+.entrevistaPrivada { gap: 8px; margin: 0 0 18px; color: #9fb3d9; font-size: 14px; }
+.entrevistaElegir h3 { margin: 0 0 12px; }
+.entrevistaLista { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.entrevistaOpcion { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.entrevistaOpcion h4 { margin: 0; font-size: 16px; }
+.entrevistaOpcion .pill { align-self: flex-start; }
+.entrevistaOpcion button { margin-top: auto; align-self: flex-start; }
+.entrevistaSala { display: flex; flex-direction: column; gap: 12px; max-width: 760px; }
+.entrevistaCabeza h3 { margin: 2px 0 0; }
+.entrevistaProgreso { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.entrevistaProgreso i { display: block; height: 100%; width: 0; background: #5df0d2; transition: width .3s; }
+.entrevistaPregunta { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; }
+.entrevistaRespuesta { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.entrevistaRespuesta textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border-radius: 10px; resize: vertical; }
+.entrevistaRetro, .entrevistaFin { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: rgba(93, 240, 210, .08); }
+.entrevistaRetro p, .entrevistaFin p { margin: 0; }
+.entrevistaRetro button, .entrevistaFin .row { align-self: flex-start; gap: 8px; }
+.entrevistaModo { color: #9fb3d9; }
+/* Invitación que aparece en Oportunidades después de «Me interesa». */
+.entrevistaInvita { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.entrevistaInvita p { flex: 1 1 260px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .entrevistaProgreso i { transition: none; } }
