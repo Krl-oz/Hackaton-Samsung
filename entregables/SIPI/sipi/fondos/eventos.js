@@ -39,6 +39,13 @@ async function borrador(id) {
   caja.hidden = false;
   q("[data-fondos-titulo]").textContent = "Preparando borrador…";
   texto.value = "";
+  // Cobra 3 créditos de la pyme antes de preparar el borrador (sipi_gastar_creditos, Carlos).
+  const gasto = await sipi("sipi_gastar_creditos", {concepto: "borrador_fondos"});
+  if (!gasto.ok) {
+    q("[data-fondos-titulo]").textContent = "No pudimos preparar el borrador";
+    texto.value = gasto.error;
+    return;
+  }
   try {
     const resultado = await server.borrador_postulacion({id, negocio: negocio()});
     q("[data-fondos-titulo]").textContent = resultado.titulo;
