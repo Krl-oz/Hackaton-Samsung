@@ -160,6 +160,33 @@ class AccionesIATest(unittest.TestCase):
         self.assertEqual(r["datos"]["brechas"][0]["habilidad"], "Excel intermedio")
         self.assertFalse(a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "no-existe"})["ok"])
 
+    def test_creditos(self):
+        # Una acción fallida no cobra.
+        sin = a.sipi_revisar_cv({**self.s, "texto": "CV", "consentimiento": False})
+        self.assertNotIn("gasto", sin)
+        r = a.sipi_revisar_cv({**self.s, "texto": "CV", "consentimiento": True})
+        self.assertEqual(r["gasto"], {"rol": "joven", "creditos": 1, "concepto": "revisar_cv"})
+        self.assertEqual(r["creditos"], {"joven": 9, "pyme": 20})
+        for _ in range(3):
+            self.assertTrue(a.sipi_preguntas_entrevista({**self.s, "oportunidad_id": "ds-catalogo"})["ok"])
+        sin_saldo = a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "ds-catalogo"})
+        self.assertFalse(sin_saldo["ok"])
+        self.assertIn("Te faltan créditos", sin_saldo["error"])
+        # Completar un curso suma 2 y lo avisa.
+        curso = a.sipi_completar_curso({**self.s, "joven_id": "camila", "habilidad": "Excel intermedio"})
+        self.assertEqual(curso["ganancia"], {"joven": 2})
+        self.assertEqual(curso["creditos"]["joven"], 2)
+        self.assertTrue(a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "ds-catalogo"})["ok"])
+        # Pyme: el borrador de fondos se cobra con sipi_gastar_creditos; publicar, no.
+        fondos = a.sipi_gastar_creditos({**self.s, "concepto": "borrador_fondos"})
+        self.assertEqual(fondos["creditos"]["pyme"], 17)
+        self.assertFalse(a.sipi_gastar_creditos({**self.s, "concepto": "publicar"})["ok"])
+        self.assertIn("costos", a.sipi_creditos(self.s))
+        # Restablecer vuelve al saldo inicial sin contarlo como ganancia.
+        reinicio = a.sipi_restablecer(self.s)
+        self.assertEqual(reinicio["creditos"], {"joven": 10, "pyme": 20})
+        self.assertNotIn("ganancia", reinicio)
+
     def test_diagnostico_ofrece_el_borrador(self):
         a.sipi_preparar_paso({**self.s, "paso": 1})
         r = a.sipi_diagnosticar({**self.s, "pyme_id": "dulce-sur"})

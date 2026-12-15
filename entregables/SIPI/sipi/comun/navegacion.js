@@ -46,7 +46,33 @@ const SESION = (() => {
   }
 })();
 const sipi = (nombre, datos = {}) => server[nombre]({...datos, sesion: SESION})
+  .then(r => { if (r?.creditos) mostrarCreditos(r); return r; })
   .catch(() => ({ok: false, error: "No pudimos conectar con SIPI. Inténtalo de nuevo."}));
+
+// ---------- Créditos (modelo de créditos del pitch; sin cobros reales) ----------
+// Toda respuesta de una acción trae el saldo por rol. La barra muestra el del rol actual.
+let creditos = null;
+function mostrarCreditos(respuesta) {
+  if (respuesta) creditos = respuesta.creditos;
+  const caja = find("[data-creditos]");
+  if (!caja || !creditos) return;
+  const rol = rolActual;  // Se declara más abajo; las respuestas llegan después de cargar.
+  const n = creditos[rol];
+  const numero = caja.querySelector("[data-creditos-n]");
+  caja.hidden = false;
+  caja.title = rol === "joven"
+    ? "Créditos de Camila. Ganas 2 por curso completado y 5 por microproyecto aprobado."
+    : "Créditos de Dulce Sur (paquete Inicio).";
+  if (numero.textContent !== String(n)) {
+    numero.textContent = n;
+    caja.classList.remove("cambio");
+    void caja.offsetWidth;
+    caja.classList.add("cambio");
+  }
+  const ganados = respuesta?.ganancia?.[rol];
+  if (ganados) aviso(`Ganaste ${ganados} créditos.`, "exito");
+}
+sipi("sipi_creditos");
 const landing = find(".landing");
 const shell = find(".shell");
 const dialog = find('dialog[aria-labelledby="pick"]');
@@ -243,6 +269,7 @@ const elemento = (etiqueta, clase, texto) => {
 function alCambiarRol(rol) {
   if (rol === rolActual) return;
   rolActual = rol;
+  mostrarCreditos();
   if (!asis.hidden && !historiales[rol].length && !pensando) responder(rol);
   else dibujarChat();
 }
