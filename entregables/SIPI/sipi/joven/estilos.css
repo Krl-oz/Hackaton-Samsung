@@ -1,0 +1,15 @@
+.paper {
+  background: #f9fbff;
+  color: #121e38;
+  padding: 42px;
+  border-radius: 18px;
+  max-width: 710px;
+}
+.paper h3,
+.paper h2 {
+  margin-top: 25px;
+}
+.paper p {
+  color: #465677;
+  margin-top: 7px;
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Camila Rojas",
+    "area": "Técnica en administración",
+    "skills": [
+      "Canva",
+      "Instagram",
+      "Excel básico"
+    ],
+    "match": 94,
+    "city": "Santiago",
+    "hours": 20,
+    "rent": "$340.000",
+    "project": "Gestionó la cuenta de Instagram del emprendimiento familiar."
+  },
+  {
+    "name": "Diego González",
+    "area": "Fotografía y video",
+    "skills": [
+      "Fotografía",
+      "CapCut",
+      "Instagram"
+    ],
+    "match": 87,
+    "city": "Ñuñoa",
+    "hours": 18,
+    "rent": "$350.000",
+    "project": "Fotografió productos y editó videos cortos para una tienda de su barrio."
+  },
+  {
+    "name": "Catalina Muñoz",
+    "area": "Administración y ventas",
+    "skills": [
+      "Excel",
+      "Ventas",
+      "Pedidos"
+    ],
+    "match": 84,
+    "city": "La Florida",
+    "hours": 22,
+    "rent": "$350.000",
+    "project": "Organizó la preventa y el retiro de productos en una jornada solidaria."
+  },
+  {
+    "name": "Nicolás Rojas",
+    "area": "Desarrollo web",
+    "skills": [
+      "HTML",
+      "CSS",
+      "React"
+    ],
+    "match": 71,
+    "city": "Maipú",
+    "hours": 20,
+    "rent": "$390.000",
+    "project": "Diseñó una vitrina web para artesanos de su comuna."
+  },
+  {
+    "name": "Valentina Pérez",
+    "area": "Diseño gráfico",
+    "skills": [
+      "Canva",
+      "Figma",
+      "Identidad"
+    ],
+    "match": 79,
+    "city": "Santiago",
+    "hours": 16,
+    "rent": "$340.000",
+    "project": "Creó una identidad visual y un menú para un café estudiantil."
+  },
+  {
+    "name": "Benjamín Soto",
+    "area": "Análisis de datos",
+    "skills": [
+      "Excel",
+      "Power BI",
+      "SQL"
+    ],
+    "match": 73,
+    "city": "Providencia",
+    "hours": 20,
+    "rent": "$380.000",
+    "project": "Construyó un tablero de ventas para un emprendimiento familiar."
+  }
+]

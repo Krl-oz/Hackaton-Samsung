@@ -19,44 +19,38 @@ Prompt base: [`prompts/prompt-definitivo-Debora.md`](prompts/prompt-definitivo-D
 
 ## Qué carpetas son de quién
 
-| Carpeta o archivo | Dueño |
+La aplicación se encuentra en [`entregables/SIPI/`](entregables/SIPI/README.md). Las rutas de código de la tabla parten de esa carpeta. Hoy existe la maqueta navegable de Gradio. Las funciones de negocio descritas en el plan son trabajo pendiente.
+
+| Carpeta o archivo | Responsable |
 |---|---|
-| `package.json`, `package-lock.json`, configuración (`next.config`, `tsconfig`, `tailwind`, `.env.example`) | Carlos |
-| `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `components/ui/**` (shadcn), `components/layout/**` (selector de rol) | Carlos |
-| `lib/types.ts` (**contrato de datos**) | Carlos |
-| `lib/store/**` (estado, persistencia, likes, matches, estados del microproyecto, restablecer demo) | Carlos |
-| `lib/match/**` (`computeMatch` y sus pruebas) | Carlos |
-| `lib/ai/**` (cliente de Claude, esquemas, respaldo sin API) | Carlos |
-| `components/swipe/**` (tarjeta, mazo, pantalla "¡Es un match!") | Carlos |
-| `data/seed/jovenes.json`, `pymes.json`, `oportunidades.json` | Carlos |
-| `app/joven/**`, `features/joven/**`, `app/api/cv/**` | Abraham |
-| `data/seed/recursos.json` (cursos y recursos de aprendizaje) | Abraham |
-| `app/pyme/**` (salvo `app/pyme/fondos`), `features/pyme/**`, `app/api/pyme/**` | Felipe |
-| `app/pyme/fondos/**`, `features/fondos/**`, `app/api/fondos/**` | Débora |
-| `data/seed/programas.json` (fondos y subsidios, con fuente y fecha) | Débora |
-| `README.md`, `docs/**`, `Presentacion/**`, `investigacion/**` | Débora |
-| `prompts/**` | Cada uno su archivo |
+| `app.py`, `requirements.txt`, `.env.example`, `sipi/interfaz.py` y pruebas comunes | Carlos |
+| `sipi/comun/`, `sipi/recursos/` y `sipi/datos/`. Portada, diseño, navegación y datos compartidos | Carlos |
+| `sipi/comun/modelos.py`, `estado.py`, `match.py` e `ia.py`, previstos para la implementación | Carlos |
+| `sipi/joven/`. Incluye `cv.html`, `jobs.html`, `learn.html`, `ychat.html` y los futuros recursos de aprendizaje | Abraham |
+| `sipi/pyme/`. Incluye `chat.html`, `diagnosis.html`, `budget.html`, `offers.html` y `matches.html` | Felipe |
+| `sipi/fondos/`. Incluye `library.html`, `resumen.html` y el futuro catálogo de programas | Débora |
+| Documentación, `README.md`, `docs/`, `Presentacion/` e `investigacion/` en la raíz del repositorio | Débora |
+| `prompts/` en la raíz del repositorio | Cada integrante mantiene su archivo |
 
-Las piezas compartidas (tipos, estado, IA, swipe) se **usan** desde cualquier lado, pero solo Carlos las **modifica**. Si a alguien le falta una función o un campo, se lo pide a Carlos, que lo agrega y lo sube a `main`.
-
-**Dependencias:** solo Carlos instala paquetes (así no chocan `package.json` ni `package-lock.json`). Si necesitas uno, pídeselo.
+Cada módulo tiene su propio `__init__.py` para registrar vistas y acciones. Las plantillas se editan directamente en su carpeta. Guarda ahí también el código Python y los estilos específicos. Si falta un campo o una dependencia compartida, coordina con Carlos. Cada integrante instala las mismas versiones desde `requirements.txt`.
 
 ## Orden de trabajo
 
 ### Bloque 0: arranque (Carlos sube la base a `main`, unos 45 min)
 
-**Carlos:** crea el proyecto Next.js con shadcn, el selector de rol, `lib/types.ts` con todos los tipos, el estado con funciones de mentira (stubs), los datos de semilla básicos y la API de IA con respaldo. Lo sube a `main` y avisa por el grupo.
+**Carlos** revisa la base de Gradio de la rama `felipe` y la integra por pull request. Comprueba ambos roles y avisa cuando esté disponible en `main`. Luego define los modelos y el estado de sesión en Python, el motor de compatibilidad y la conexión de IA con respaldo.
 
-Mientras tanto, sin tocar código del repo:
+Mientras se integra la base, cada integrante prepara su contenido.
+
 - **Abraham:** prepara el texto del CV de Camila, las 4 mejoras esperadas, los recursos de aprendizaje, el diseño de las pantallas del joven y las preguntas y respuestas modelo de la entrevista de Camila con Dulce Sur (para el modo de respaldo).
 - **Felipe:** prepara las preguntas del asistente, las respuestas de Dulce Sur, el diagnóstico esperado, las fórmulas del simulador con números de prueba y las 2 o 3 preguntas propias que Dulce Sur haría en una entrevista.
-- **Débora:** verifica las cifras del pitch y los programas estatales (enlace oficial, institución, para quién es, estado) y arma `programas.json`.
+- **Débora:** verifica las cifras del pitch y los programas estatales (enlace oficial, institución, para quién es, estado) y arma `sipi/fondos/programas.json`.
 
 ### Bloque 1: cada uno su módulo (en su rama)
 
 Apenas la base esté en `main`, cada persona trae los cambios a su rama (ver comandos abajo) y construye lo suyo:
 
-- **Carlos:** `computeMatch` con pruebas, el componente de swipe, la lógica de likes y match mutuo, y los estados del microproyecto. Incluye desde el inicio en `lib/types.ts` los campos `preguntasPyme` y `queValora` en la oportunidad, para que Felipe y Abraham no tengan que esperar.
+- **Carlos:** `computeMatch` con pruebas, el componente de swipe, la lógica de likes y match mutuo, y los estados del microproyecto. Incluye desde el inicio en `sipi/comun/modelos.py` los campos `preguntasPyme` y `queValora` en la oportunidad, para que Felipe y Abraham no tengan que esperar.
 - **Abraham:** perfil y CV con IA, brechas, "marcar curso como completado" que recalcula el match, mazo del joven, "Mis matches" y entrega del microproyecto.
 - **Felipe:** asistente y diagnóstico, simulador de contratación, publicar como empleo o microproyecto (con el campo opcional de preguntas propias de la pyme), mazo de candidatos y revisión de entregas.
 - **Débora:** sección de fondos (cuestionario, fichas, guía paso a paso y borrador de postulación con IA), README y `docs/DEMO.md`.
@@ -99,48 +93,48 @@ La entrevista simulada **no es genérica**: el joven la inicia desde una oportun
 
 | Quién | Qué hace |
 |---|---|
-| Carlos | Agrega `preguntasPyme` y `queValora` a la oportunidad en `lib/types.ts` y prepara en `lib/ai` la llamada de entrevista con su respaldo. |
+| Carlos | Agrega `preguntasPyme` y `queValora` a la oportunidad en `sipi/comun/modelos.py` y prepara en `sipi/comun/ia.py` la llamada de entrevista con su respaldo. |
 | Felipe | Agrega al formulario de publicación los campos "Preguntas que te gustaría hacer" y "Qué valoras en quien postule". |
 | Abraham | Construye la pantalla de entrevista (botón en la oferta, chat, retroalimentación, aviso en "Mis matches"). |
 | Débora | Prueba la entrevista con al menos 2 ofertas distintas y verifica que las preguntas cambien según la pyme. |
 
 Sigue siendo **P1**: se hace después de que el guion principal funcione.
 
-## Comandos de Git (copiar y pegar)
+## Git y Gradio
 
-**Primera vez:**
+Reemplaza `TU-RAMA` por `carlos`, `abraham`, `felipe` o `debora`. Ejecuta los comandos de Git desde la raíz del repositorio. Quienes ya tienen una copia local pueden omitir la clonación.
 
-```bash
+```sh
 git clone https://github.com/Krl-oz/Hackaton-Samsung.git
 cd Hackaton-Samsung
-git checkout TU-RAMA          # carlos, abraham, felipe o debora
+git switch TU-RAMA
+git status
+git fetch origin
+git merge origin/main
 ```
 
-**Al empezar a trabajar y cada vez que Carlos avise que hay algo nuevo en `main`:**
+Una vez integrada la base, abre una segunda terminal dentro de `entregables/SIPI`. Crea y activa el entorno virtual con Python 3.12 según la [guía de la app](entregables/SIPI/README.md). Instala las dependencias al comenzar y cuando cambie `requirements.txt`.
 
-```bash
-git checkout TU-RAMA
-git pull origin main          # trae lo nuevo de main a tu rama
-npm install                   # por si Carlos agregó dependencias
+```sh
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python app.py
 ```
 
-**Para guardar y subir tu avance (seguido, varias veces por hora):**
+En la terminal de Git, guarda solo los archivos que correspondan a tu parte. Reemplaza `RUTA` por una ruta real, por ejemplo `entregables/SIPI/sipi/pyme` para Felipe.
 
-```bash
-git add .
-git commit -m "Qué hiciste, en una frase"
-git push origin TU-RAMA
+```sh
+git status --short
+git add -- RUTA
+git diff --cached --stat
+git commit -m "Describe tu cambio"
+git fetch origin
+git merge origin/main
 ```
 
-**Para entregar a `main`:** en GitHub, abre un **Pull Request** de `TU-RAMA` hacia `main` y avisa a Carlos. Antes de abrirlo, corre `git pull origin main` y `npm run build` y revisa que no haya errores.
+Después de integrar cambios, vuelve a ejecutar las pruebas y abre la app. Si todo funciona, ejecuta `git push origin TU-RAMA` y abre un pull request hacia `main` para que Carlos lo revise. Repite `git fetch origin` y `git merge origin/main` cada vez que se anuncie una integración.
 
-**Nunca:**
-- Hacer `git push origin main` directo (solo Carlos une a `main`, mediante Pull Requests).
-- Usar `git push --force`.
-- Subir `.env.local` ni claves de API.
-- Editar archivos de otra persona sin avisarle.
-
-**Si aparece un conflicto:** no lo resuelvas a ciegas. Avisa a Carlos y al dueño del archivo y lo resuelven juntos.
+Evita los envíos directos a `main`, los envíos forzados y las claves de API en Git. Si aparece un conflicto, revisa los cambios con Carlos y con quien mantiene el archivo.
 
 ## Cómo usar el prompt con tu agente de código
 

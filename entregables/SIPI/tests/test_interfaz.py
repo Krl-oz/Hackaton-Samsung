@@ -1,0 +1,79 @@
+"""Pruebas de la maqueta. No abren puertos ni llaman a servicios externos."""
+
+import unittest
+from html.parser import HTMLParser
+
+import gradio as gr
+
+import app
+from sipi import fondos, joven, pyme
+from sipi.interfaz import construir
+
+
+class Rutas(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.vistas = {}
+        self.enlaces = set()
+        self.recorrido = []
+        self.titulos = []
+        self.actual = None
+
+    def handle_starttag(self, tag, attrs):
+        datos = dict(attrs)
+        if tag == "template":
+            self.actual = datos["id"]
+            if self.actual in self.vistas:
+                raise ValueError(f"Pantalla repetida: {self.actual}")
+            self.vistas[self.actual] = datos["data-panel"]
+        if tag == "h1":
+            self.titulos.append(self.actual)
+        if "data-go" in datos:
+            self.enlaces.add(datos["data-go"])
+        if tag == "option":
+            self.recorrido.append(datos["value"])
+
+    def handle_endtag(self, tag):
+        if tag == "template":
+            self.actual = None
+
+
+class InterfazTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.modulos = (pyme, fondos, joven)
+        cls.vista = construir(cls.modulos)
+        cls.rutas = Rutas()
+        cls.rutas.feed(cls.vista["contenido"])
+
+    def test_gradio(self):
+        self.assertIsInstance(app.demo, gr.Blocks)
+        self.assertTrue(any(isinstance(b, gr.HTML) for b in app.demo.blocks.values()))
+
+    def test_enlaces_y_recorrido(self):
+        rutas = self.rutas
+        self.assertFalse(rutas.enlaces - {"home"} - rutas.vistas.keys())
+        self.assertTrue(rutas.recorrido)
+        self.assertFalse(set(rutas.recorrido) - rutas.vistas.keys())
+        self.assertEqual(set(rutas.vistas), (rutas.enlaces - {"home"}) | set(rutas.recorrido))
+        self.assertCountEqual(rutas.titulos, [None, *rutas.vistas])
+
+    def test_menus_por_rol(self):
+        for modulo in self.modulos:
+            for clave in modulo.menu:
+                with self.subTest(pagina=clave):
+                    self.assertEqual(self.rutas.vistas[clave], modulo.rol)
+
+    def test_recursos_locales(self):
+        self.assertNotIn("BAKERY_BASE64", self.vista["estilos"])
+        self.assertNotIn("PEOPLE_BASE64", self.vista["estilos"])
+        self.assertIn("data:image/webp;base64,", self.vista["estilos"])
+        self.assertTrue(self.vista["fuente"].startswith("d09GMg"))
+
+    def test_rutas_duplicadas(self):
+        with self.assertRaisesRegex(ValueError, "Ruta repetida"):
+            construir((pyme, pyme))
+
+
+if __name__ == "__main__":
+    unittest.main()
