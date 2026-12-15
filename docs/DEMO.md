@@ -2,7 +2,7 @@
 
 Guion paso a paso para la demo en vivo, cómo restablecerla y qué hacer si algo falla. El texto que se dice en cada paso está en [`Presentacion/guion-pitch.md`](../Presentacion/guion-pitch.md#demo-en-vivo-1-minuto). Todos los datos son ficticios.
 
-> **Estado al 15-12-2026:** el paso 2 funciona en la app real. El paso 1 espera el botón "Publicar como microproyecto" y el paso 3 el mazo de candidatos en "Talentos recomendados" (ambos de Felipe). El paso 4 espera el portafolio en "Mi perfil" (Abraham). Actualizar esta nota al integrarlos.
+> **Estado al 15-12-2026:** los 4 pasos funcionan en la app. El paso 1 necesita la IA real: sin Claude no se genera el diagnóstico ni aparece "Publicar como microproyecto" (ver el plan B en "Si algo falla"). Hay un video de respaldo de 61 s grabado con la IA real; Carlos lo tiene fuera de Git.
 
 ## Antes de presentar
 
@@ -20,7 +20,7 @@ La barra del modo presentación muestra los 4 pasos. **1 a 4** van a la pantalla
 
 | Paso | Tiempo | Pantalla | Clics | Qué se ve |
 |---|---|---|---|---|
-| 1 | 0:00 – 0:12 | Pyme · Diagnóstico empresarial | "Publicar como microproyecto" | La oferta queda publicada. Créditos de la pyme: 20 → 15. |
+| 1 | 0:00 – 0:12 | Pyme · Diagnóstico empresarial (hecho antes con el Asistente SIPI y "Confirmar y ver diagnóstico") | "Publicar como microproyecto" → revisar el borrador → "Publicar oferta" | La oferta queda publicada y se abre "Talentos recomendados". Créditos de la pyme: 20 → 15. |
 | 2 | 0:12 – 0:32 | Joven · Oportunidades (mazo) | "¿Por qué este %?" → "Marcar como completado" → "Me interesa" | Camila sube de 71 % a 100 % y gana 2 créditos (10 → 12). |
 | 3 | 0:32 – 0:45 | Pyme · Talentos recomendados (mazo) | "Sí" → "¡Es un match!" → "Agendar entrevista" | La pyme ve a "Camila R." hasta el match; después, su nombre completo. Se crea la reunión de Zoom (−1 crédito). |
 | 4 | 0:45 – 1:00 | Joven · Mi perfil | Abrir la evidencia aprobada | El microproyecto aparece como experiencia "revisado por Dulce Sur". |
@@ -45,7 +45,8 @@ Para cambiar de rol sin la barra, usa el selector **Pyme / Joven** de la barra s
 | "Te faltan créditos" | Restablece (R dos veces) o carga el paso con Mayús + número. |
 | La página se queda en blanco | Recarga (F5): el estado de la pestaña se recupera. |
 | El servidor se cae | Vuelve a ejecutar `python app.py` y recarga. El estado se recupera de `.sesiones/`. |
-| Nada funciona | Muestra las capturas de cada paso y sigue con el pitch. |
+| El diagnóstico no llega (paso 1 sin IA) | En "Mis ofertas", abre el borrador "Catálogo digital en Instagram + planilla de pedidos" con "Revisar borrador" y pulsa "Publicar oferta". Publica el mismo microproyecto y cobra lo mismo. |
+| Nada funciona | Muestra el video de respaldo o las capturas de cada paso y sigue con el pitch. |
 
 ## Qué no decir
 
