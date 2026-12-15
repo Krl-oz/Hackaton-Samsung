@@ -1,0 +1,203 @@
+"""Puente entre las pantallas (JavaScript) y el estado de la demo (Python).
+
+Desde cualquier ``eventos.js`` se llama con el ayudante ``sipi`` de navegacion.js::
+
+    const r = await sipi("sipi_mazo_joven", {joven_id: "camila"});
+    if (!r.ok) avisar(r.error);   // mensaje listo para un toast
+
+``sipi`` agrega ``sesion``: un id aleatorio por pestaña. Gradio no entrega a estas
+funciones el ``session_hash``, así que sin ese id todas las pestañas compartirían estado.
+
+Reglas:
+- Cada función recibe UN diccionario. Gradio junta varios argumentos en una lista,
+  así que un solo objeto evita errores.
+- Todas devuelven ``{"ok": True, ...}`` o ``{"ok": False, "error": "mensaje"}``. Nunca lanzan.
+- El estado vive en memoria, separado por pestaña. Lo que hace la pyme se ve en el
+  joven dentro de la misma pestaña, como pide el guion. Recargar la página empieza de cero.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections import OrderedDict
+from dataclasses import fields
+from functools import wraps
+from threading import Lock
+
+import gradio as gr
+
+from . import ia
+from .estado import ErrorDemo, Estado, estado_avanzado, nuevo_estado
+from .modelos import Oportunidad
+
+MAX_SESIONES = 200
+log = logging.getLogger(__name__)
+_sesiones: OrderedDict[str, Estado] = OrderedDict()
+_candado = Lock()
+
+
+def _clave(datos: dict, request) -> str:
+    sesion = str(datos.get("sesion") or "")[:64]
+    return sesion or getattr(request, "session_hash", None) or "local"
+
+
+def estado_de(clave: str) -> Estado:
+    """Estado de la pestaña. Si hay demasiadas sesiones, se olvida la más antigua."""
+    with _candado:
+        if clave not in _sesiones:
+            _sesiones[clave] = nuevo_estado()
+            while len(_sesiones) > MAX_SESIONES:
+                _sesiones.popitem(last=False)
+        _sesiones.move_to_end(clave)
+        return _sesiones[clave]
+
+
+def _reemplazar(clave: str, estado: Estado) -> None:
+    with _candado:
+        _sesiones[clave] = estado
+
+
+def accion(fn):
+    """Convierte errores en ``{"ok": False}`` para que la demo nunca se caiga."""
+
+    @wraps(fn)
+    def envoltura(datos=None, request: gr.Request = None):
+        datos = datos if isinstance(datos, dict) else {}
+        try:
+            clave = _clave(datos, request)
+            return {"ok": True, **fn(estado_de(clave), datos, clave)}
+        except ErrorDemo as error:
+            return {"ok": False, "error": str(error)}
+        except KeyError as error:
+            return {"ok": False, "error": f"No encontramos {error}."}
+        except Exception:  # noqa: BLE001
+            log.exception("Error en %s", fn.__name__)
+            return {"ok": False, "error": "Algo falló. Inténtalo de nuevo."}
+
+    # Gradio inyecta gr.Request mirando la firma: debe ser la de la envoltura, no la de fn.
+    del envoltura.__wrapped__
+    envoltura.__annotations__ = {"datos": dict, "request": gr.Request}
+    return envoltura
+
+
+# ---------------------------------------------------------------- Joven
+
+@accion
+def sipi_mazo_joven(e: Estado, d: dict, _r):
+    return {"tarjetas": e.mazo_joven(d.get("joven_id", "camila"))}
+
+
+@accion
+def sipi_match(e: Estado, d: dict, _r):
+    return {"match": e.match_de(d["joven_id"], d["oportunidad_id"]).a_dict()}
+
+
+@accion
+def sipi_explicar_match(e: Estado, d: dict, _r):
+    joven, oportunidad = e.jovenes[d["joven_id"]], e.oportunidades[d["oportunidad_id"]]
+    r = e.match_de(joven.id, oportunidad.id)
+    respuesta = ia.explicar_match(joven, oportunidad, r)
+    recursos = [x.a_dict() for x in e.recursos_para(r.brecha_principal)] if r.brecha_principal else []
+    return {**respuesta, "match": r.a_dict(), "recursos": recursos}
+
+
+@accion
+def sipi_completar_curso(e: Estado, d: dict, _r):
+    """Devuelve el % antes y después para animar la subida en vivo."""
+    oportunidad_id = d.get("oportunidad_id")
+    antes = e.match_de(d["joven_id"], oportunidad_id).puntaje if oportunidad_id else None
+    e.completar_curso(d["joven_id"], d["habilidad"])
+    despues = e.match_de(d["joven_id"], oportunidad_id).a_dict() if oportunidad_id else None
+    return {"antes": antes, "match": despues, "habilidades": e.jovenes[d["joven_id"]].habilidades}
+
+
+@accion
+def sipi_mis_matches(e: Estado, d: dict, _r):
+    joven_id = d.get("joven_id", "camila")
+    j = e.jovenes[joven_id]
+    return {"matches": e.matches_de_joven(joven_id), "habilidades": j.habilidades,
+            "portafolio": [x.a_dict() for x in e.evidencias_de(joven_id)]}
+
+
+# ---------------------------------------------------------------- Pyme
+
+@accion
+def sipi_mazo_pyme(e: Estado, d: dict, _r):
+    oportunidad_id = d.get("oportunidad_id", "ds-catalogo")
+    return {"tarjetas": e.mazo_pyme(oportunidad_id),
+            "oportunidad": e.oportunidades[oportunidad_id].a_dict()}
+
+
+@accion
+def sipi_ofertas_pyme(e: Estado, d: dict, _r):
+    pyme_id = d.get("pyme_id", "dulce-sur")
+    return {"ofertas": [o.a_dict() for o in e.oportunidades.values() if o.pyme_id == pyme_id]}
+
+
+@accion
+def sipi_publicar(e: Estado, d: dict, _r):
+    """Publica una oportunidad. Campos como en ``Oportunidad``; el id se genera si falta."""
+    validos = {f.name for f in fields(Oportunidad)}
+    datos = {k: v for k, v in d.items() if k in validos}
+    datos.setdefault("pyme_id", "dulce-sur")
+    datos.setdefault("id", f"{datos['pyme_id']}-{len(e.oportunidades) + 1}")
+    for campo in ("pago_clp", "plazo_semanas", "horas_semana", "experiencia_meses"):
+        if datos.get(campo) not in (None, ""):
+            datos[campo] = int(datos[campo])
+    return {"oportunidad": e.publicar(Oportunidad.desde_dict(datos)).a_dict()}
+
+
+@accion
+def sipi_agendar(e: Estado, d: dict, _r):
+    return {"match": e.agendar_entrevista(d["match_id"], d["fecha_hora"]).a_dict()}
+
+
+# ---------------------------------------------------------------- Ambos
+
+@accion
+def sipi_decidir(e: Estado, d: dict, _r):
+    """Joven: "Me interesa" / "Paso". Pyme: "Sí" / "No". Devuelve el match si es mutuo."""
+    m = e.decidir(d["joven_id"], d["oportunidad_id"], d["de"], bool(d["si"]))
+    return {"match": e.ficha_match(m.id) if m else None}
+
+
+@accion
+def sipi_microproyecto(e: Estado, d: dict, _r):
+    """``paso``: iniciar, entregar, ajustes o aprobar. ``texto`` para entrega o comentario."""
+    mid, paso, texto = d["match_id"], d["paso"], d.get("texto", "")
+    if paso == "iniciar":
+        e.iniciar(mid)
+    elif paso == "entregar":
+        e.entregar(mid, texto)
+    elif paso == "ajustes":
+        e.pedir_ajustes(mid, texto)
+    elif paso == "aprobar":
+        e.aprobar(mid)
+    else:
+        raise ErrorDemo("Paso desconocido.")
+    return {"ficha": e.ficha_match(mid)}
+
+
+@accion
+def sipi_restablecer(e: Estado, d: dict, clave):
+    """``avanzado: true`` carga el paso 7 del guion (Camila ya entregó)."""
+    _reemplazar(clave, estado_avanzado() if d.get("avanzado") else nuevo_estado())
+    return {"avanzado": bool(d.get("avanzado"))}
+
+
+@accion
+def sipi_eliminar_datos(e: Estado, d: dict, _r):
+    e.eliminar_datos(d["joven_id"])
+    return {}
+
+
+@accion
+def sipi_modo_ia(e: Estado, d: dict, _r):
+    return {"ia": ia.ia_disponible()}
+
+
+acciones = [
+    sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
+    sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
+    sipi_microproyecto, sipi_restablecer, sipi_eliminar_datos, sipi_modo_ia,
+]
