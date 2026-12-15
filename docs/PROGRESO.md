@@ -46,6 +46,16 @@ Para la demo de 1 minuto sigue siendo opcional (P1): va en el anexo y en la resp
 
 El pitch dice que, tras el match, la pyme agenda la reunión **con un enlace de Zoom automático**. En el prototipo basta con mostrarlo: **Carlos**, al agendar (`mazo.js`, aviso "Entrevista agendada para el…"), agregar una línea como *"Te enviamos el enlace de Zoom por correo"* o un enlace de ejemplo. No hace falta integrar la API de Zoom.
 
+### C. CV adaptado a cada cargo o proyecto (nuevo, P1)
+
+Decisión del equipo: **el joven sube su CV una vez y la IA lo reescribe para cada cargo o proyecto que generó la pyme.** Especificación completa en el prompt definitivo (v8, sección P1).
+
+| Pieza | Estado | Responsable | Qué falta |
+|---|---|---|---|
+| Subir el CV una vez y extraer el perfil | 🟡 `revisar_cv` existe, pero el perfil **no se guarda** | Carlos | Guardar en `Joven` el **perfil estructurado** que devuelve `revisar_cv` (no el texto original, por privacidad). Hoy `acciones.py` dice que "el CV no se guarda": ajustar a "se guarda el perfil, no el texto". |
+| Reescribir el CV para una oferta | 🔴 Falta | Carlos | `ia.cv_para_oferta(joven, oportunidad, pyme)` con esquema (`resumen`, `habilidades` ordenadas, `proyectos` relevantes, `palabras_clave`, `cambios` con su motivo, `brechas` aparte), respaldo por plantilla y acción `sipi_cv_para_oferta`. Prueba: el CV **no agrega habilidades que el joven no tiene**. |
+| Pantalla | 🔴 Falta (`cv.html` es estático) | Abraham | En "Mi currículum": pegar el CV, consentimiento y perfil extraído. En cada oferta o match: botón **"Generar mi CV para este cargo"** con vista de documento, "Copiar" y enlace a "Practicar entrevista". Las brechas enlazan a "Becas y programas". |
+
 ### B. Programas para jóvenes y fondos de la pyme
 
 Detalle y fuentes en [`investigacion/programas-jovenes-y-pymes.md`](../investigacion/programas-jovenes-y-pymes.md).
