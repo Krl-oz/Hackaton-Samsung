@@ -72,19 +72,23 @@ Hecho
 - Observaciones 3, 4 y 5 en `main` con el PR #5.
 - Acciones de IA para las pantallas: `sipi_chat` (Asistente por rol, con respuestas de ejemplo si no hay clave), `sipi_revisar_cv` (pide consentimiento), `sipi_diagnosticar`, `sipi_preguntas_entrevista` y `sipi_retro_entrevista`.
 - Avisos tipo toast compartidos: `aviso("Oferta publicada", "exito")` desde cualquier `eventos.js`.
-- 54 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
+- Funcionalidad 1 del prompt: botón **Asistente** en ambos roles (panel lateral, una conversación por rol, no se guarda) y **Restablecer demo** con confirmación en el menú lateral.
+- Privacidad: el perfil del joven es invisible por defecto (en la semilla solo Camila dio su consentimiento). Mostrarlo exige consentimiento (`sipi_visibilidad`); si un joven oculto dice "Me interesa", el mazo se lo ofrece.
+- La tarjeta del candidato tiene "Resumen con IA" para la pyme: anónimo y sin recomendar contratar ni descartar.
+- Persistencia: cada pestaña guarda su estado en `.sesiones/<id>.json` y lo recupera al recargar o reiniciar el servidor. La semilla no cambia; el chat y el CV no se guardan.
+- 60 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
 Pendiente
-- Probar la IA con una clave real (solo se probó el modo demo).
+- Probar la IA con una clave real (solo se probó el modo demo) y con Python 3.12, como pide el prompt (el entorno local usa 3.13).
 - Enlaces reales de los recursos en `semilla.json` (hoy `TODO: verificar`).
-- Guardar el estado en disco: existe (`guardar` y `nuevo_estado(ruta)`), pero la app lo mantiene en memoria por pestaña. Para la demo alcanza.
-- Botones visibles de "Restablecer demo" y "Eliminar mis datos": las acciones existen; falta acordar en qué pantalla van.
+- "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo
 - **Abraham:** en `jobs.html`, `{{ui.mazo('joven')}}` entrega el paso 2 de la demo (curso que sube el % y "Me interesa"). Para "Mis matches" y el portafolio, usa `sipi("sipi_mis_matches", {joven_id: "camila"})`.
 - **Felipe:** en `matches.html`, `{{ui.mazo('pyme', oportunidad='ds-catalogo')}}` entrega el paso 3 ("¡Es un match!"). Para publicar desde el diagnóstico, usa `sipi("sipi_publicar", {...})`: valida pago mayor a cero y 1 a 4 semanas. En el paso 1 del modo presentación, `ds-catalogo` está en borrador: publícalo con `id: "ds-catalogo"` para que aparezca en el mazo de Camila.
+- **Abraham:** el perfil del joven es invisible por defecto. En "Mi perfil" conviene un interruptor "Mostrar mi perfil a las pymes" con `sipi("sipi_visibilidad", {joven_id, visible, consentimiento: true})`.
 - **Abraham:** el paso 4 del modo presentación abre `yprofile` con la evidencia aprobada (`sipi_mis_matches` → `portafolio`). Si el portafolio va en otra pantalla, cambia el `destino` del paso 4 en `sipi/datos/presentacion.json` o avísale a Carlos.
-- **Felipe y Abraham:** el Asistente de sus pantallas puede usar `sipi("sipi_chat", {rol, historial})`. Abraham: CV con `sipi_revisar_cv` y entrevista con `sipi_preguntas_entrevista` / `sipi_retro_entrevista`. Felipe: diagnóstico con `sipi_diagnosticar`.
+- **Felipe y Abraham:** el botón **Asistente** de la barra superior ya abre un chat por rol que funciona sin clave. En sus pantallas `chat` e `ychat`, un botón con `data-asistente` lo abre; también pueden usar `sipi("sipi_chat", {rol, historial})` directamente. Abraham: CV con `sipi_revisar_cv` y entrevista con `sipi_preguntas_entrevista` / `sipi_retro_entrevista`. Felipe: diagnóstico con `sipi_diagnosticar`.
 - **Débora:** en este documento, la tabla "Estado general" y la de los 4 pasos siguen con el estado de antes de los PR #3 a #5 (dicen que no existe el match mutuo). En `PLAN_DE_TRABAJO.md`, la línea 22 dice que las funciones de negocio son trabajo pendiente. ¿Puedes actualizarlas?
 - **Débora:** "Preparar mi postulación" falla en la app real con Internal Server Error. `server.borrador_postulacion(id, negocio)` llega a Python como una sola lista `[id, negocio]`. Solución: pasar un solo objeto, por ejemplo `{id, negocio}`, o usar el ayudante `sipi(...)`.
 

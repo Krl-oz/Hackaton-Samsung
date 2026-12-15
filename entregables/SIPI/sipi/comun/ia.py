@@ -117,9 +117,16 @@ ESQUEMA_EXPLICACION = _obj(explicacion=TEXTO, cumplido=TEXTO, brecha=TEXTO,
                            desconocido=TEXTO, siguiente_paso=TEXTO)
 
 
-def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado) -> dict:
-    """"¿Por qué tengo este porcentaje?". Explica, nunca modifica el puntaje."""
+def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado,
+                   para: str = "joven") -> dict:
+    """"¿Por qué tengo este porcentaje?". Explica, nunca modifica el puntaje.
+
+    ``para="pyme"``: resumen del candidato para la pyme, sin nombre ni datos personales
+    y sin recomendar contratar ni descartar (la decisión es humana).
+    """
     r = resultado
+    if para == "pyme":
+        return _resumen_para_pyme(joven, oportunidad, r)
 
     def respaldo():
         if not r.suficiente:
@@ -140,6 +147,31 @@ def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado)
         "Explica al joven, en 2 o 3 frases, por qué tiene este porcentaje. Usa solo el "
         "resultado entregado: un requisito cumplido y la brecha principal si existen. "
         "Distingue lo que falta de lo que se desconoce. No cambies el puntaje.",
+        {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": r.a_dict()},
+        ESQUEMA_EXPLICACION, respaldo)
+
+
+def _resumen_para_pyme(joven: Joven, oportunidad: Oportunidad, r: Resultado) -> dict:
+    def respaldo():
+        if not r.suficiente:
+            return {"explicacion": "Aún no hay datos suficientes para comparar este perfil con tu oferta.",
+                    "cumplido": "", "brecha": "", "desconocido": ", ".join(r.desconocidos),
+                    "siguiente_paso": "Revisa sus habilidades y evidencias antes de decidir."}
+        total = len(r.cumplidos) + len(r.faltantes)
+        texto = (f"{r.puntaje} % de compatibilidad con los criterios de tu oferta: cumple "
+                 f"{len(r.cumplidos)} de {total} requisitos evaluados.")
+        if r.cumplidos:
+            texto += f" Destaca: {r.cumplidos[0]}."
+        if r.faltantes:
+            texto += f" Le falta: {', '.join(r.faltantes)}."
+        return {"explicacion": texto, "cumplido": r.cumplidos[0] if r.cumplidos else "",
+                "brecha": r.brecha_principal or "", "desconocido": ", ".join(r.desconocidos),
+                "siguiente_paso": "El % mide criterios, no la probabilidad de contratación. La decisión es tuya."}
+
+    return generar(
+        "Resume para la pyme, en 2 o 3 frases, por qué este perfil anónimo tiene este "
+        "porcentaje: un requisito cumplido y lo que le falta. No uses nombre ni datos "
+        "personales. No recomiendes contratar ni descartar: la decisión es de la pyme.",
         {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": r.a_dict()},
         ESQUEMA_EXPLICACION, respaldo)
 
@@ -386,6 +418,14 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
             return {"mensaje": "¡Hola! ¿Qué problema te gustaría resolver en tu negocio?",
                     "opciones": ["Ordenar pedidos", "Vender más", "No sé a quién contratar"],
                     "accion_sugerida": ""}
+        if hay("borrador"):
+            return {"mensaje": "Te dejé el borrador del microproyecto en el diagnóstico: catálogo en Instagram "
+                               "y planilla de pedidos, $120.000 en 2 semanas. Revísalo y edítalo antes de publicar.",
+                    "opciones": [], "accion_sugerida": "diagnosis"}
+        if hay("cuesta", "costo", "cuánto", "cuanto"):
+            return {"mensaje": "En el simulador puedes cambiar el sueldo y los costos del empleador para ver "
+                               "si te alcanza. Los valores son supuestos editables.",
+                    "opciones": [], "accion_sugerida": "budget"}
         if hay("pedido", "ordenar", "whatsapp", "contratar", "quién", "quien"):
             return {"mensaje": "Alguien que maneje Instagram y Excel podría armarles un catálogo y una "
                                "planilla de pedidos. ¿Revisamos un microproyecto pagado de dos semanas?",
@@ -398,7 +438,7 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
                     "accion_sugerida": "diagnosis"}
         if hay("fondo", "subsidio", "plata", "financ"):
             return {"mensaje": "Hay programas públicos que podrían apoyarte. Te muestro los que calzan con tu negocio.",
-                    "opciones": ["Ver fondos y subsidios"], "accion_sugerida": "fondos"}
+                    "opciones": [], "accion_sugerida": "fondos"}
         return {"mensaje": "Cuéntame un poco más: ¿qué te quita más tiempo hoy en el negocio?",
                 "opciones": ["Ordenar pedidos", "Vender más", "No sé a quién contratar"],
                 "accion_sugerida": ""}
@@ -407,6 +447,14 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
         return {"mensaje": "¡Hola, Camila! ¿En qué te ayudo hoy?",
                 "opciones": ["¿Por qué tengo este %?", "¿Qué pongo en mi CV?", "Ver oportunidades"],
                 "accion_sugerida": ""}
+    if hay("recurso", "curso"):
+        return {"mensaje": "En «Mejorar habilidades» hay un curso de Excel intermedio. Cuando lo completes, "
+                           "márcalo y tu compatibilidad se actualiza.",
+                "opciones": [], "accion_sugerida": "learn"}
+    if hay("oportunidades"):
+        return {"mensaje": "Te muestro las oportunidades ordenadas por compatibilidad. Tú decides a cuáles "
+                           "decir «Me interesa».",
+                "opciones": [], "accion_sugerida": "jobs"}
     if hay("%", "porcentaje", "por qué", "por que", "aparece"):
         brecha = contexto.get("brecha") or "Excel intermedio"
         return {"mensaje": "Tu experiencia con Instagram sirve para el catálogo. Para la planilla piden "
@@ -419,11 +467,11 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
     if hay("instagram", "familia", "negocio familiar", "emprendimiento"):
         return {"mensaje": "Podrías escribirlo así: «Gestioné la cuenta de Instagram del emprendimiento "
                            "familiar». Revísalo y, si te parece bien, agrégalo a tu CV.",
-                "opciones": ["Ir a mi currículum"], "accion_sugerida": "cv"}
+                "opciones": [], "accion_sugerida": "cv"}
     if hay("voluntari"):
         return {"mensaje": "Buenísimo. Cuéntame qué tareas hacías y para quién: con eso armamos una frase "
                            "para tu CV, sin inventar nada.",
-                "opciones": ["Ir a mi currículum"], "accion_sugerida": "cv"}
+                "opciones": [], "accion_sugerida": ""}
     return {"mensaje": "Puedo explicarte tu compatibilidad, ayudarte con tu CV o mostrarte oportunidades.",
             "opciones": ["¿Por qué tengo este %?", "¿Qué pongo en mi CV?", "Ver oportunidades"],
             "accion_sugerida": "jobs"}

@@ -32,12 +32,24 @@ function aviso(mensaje, tipo = "info") {
 
 // Llama a una acción de Python (sipi/comun/acciones.py) con el id de esta pestaña.
 // Siempre resuelve con {ok, ...}: si falla la conexión devuelve {ok: false, error}.
-const SESION = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+// El id se conserva al recargar la pestaña (sessionStorage, solo este id aleatorio) para
+// recuperar su estado guardado. Cada pestaña nueva parte de los datos de ejemplo.
+const SESION = (() => {
+  try {
+    const guardada = sessionStorage.getItem("sipi-sesion");
+    if (guardada) return guardada;
+    const nueva = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+    sessionStorage.setItem("sipi-sesion", nueva);
+    return nueva;
+  } catch {
+    return crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+  }
+})();
 const sipi = (nombre, datos = {}) => server[nombre]({...datos, sesion: SESION})
   .catch(() => ({ok: false, error: "No pudimos conectar con SIPI. Inténtalo de nuevo."}));
 const landing = find(".landing");
 const shell = find(".shell");
-const dialog = find("dialog");
+const dialog = find('dialog[aria-labelledby="pick"]');
 const tour = find(".tour");
 const select = find(".tour select");
 const panel = find(".screens");
@@ -69,6 +81,7 @@ function ir(clave, guiado = false) {
 
   const plantilla = root.getElementById(clave);
   const rol = plantilla.dataset.panel;
+  alCambiarRol(rol);
   const activa = clave.startsWith("profile-") ? "matches" : clave;
   panel.dataset.vista = clave;
   for (const item of root.querySelectorAll("[data-rol]")) {
@@ -119,6 +132,8 @@ find(".app").addEventListener("click", event => {
   if (data.go) ir(data.go);
   if (data.paso) paso(Number(data.paso));
   if (data.accion) acciones[data.accion]();
+  if ("asistente" in data) abrirAsistente();
+  if ("reiniciar" in data) { menu(false); confirmar.showModal(); }
   if (data.scroll) {
     menuPortada(false);
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -175,6 +190,7 @@ async function reiniciarDemo() {
   }
   confirmarHasta = 0;
   boton.querySelector("span").textContent = "Restablecer";
+  olvidarChat();
   await irPaso(1, true);
   avisoBarra("Demo restablecida en el paso 1.");
 }
@@ -202,6 +218,127 @@ document.addEventListener("keydown", event => {
     event.preventDefault();
     reiniciarDemo();
   }
+});
+
+// ---------- Asistente SIPI: botón en ambos roles (prompt, funcionalidad 1) ----------
+// Una conversación por rol, solo en memoria de la pestaña: al cambiar de rol se oculta la
+// otra y no se envía a la IA. Se borra al restablecer. Cualquier botón con
+// data-asistente lo abre. Lo que sugiere es un botón que la persona decide usar.
+const asis = find(".asistente");
+const asisLog = asis.querySelector(".asisLog");
+const asisOpciones = asis.querySelector(".asisOpciones");
+const asisTexto = asis.querySelector("input");
+const historiales = {pyme: [], joven: []};
+let rolActual = "pyme";
+let pensando = false;
+
+const nombreVista = clave => find(`nav [data-go="${clave}"]`)?.textContent.trim();
+const elemento = (etiqueta, clase, texto) => {
+  const nodo = document.createElement(etiqueta);
+  nodo.className = clase;
+  if (texto !== undefined) nodo.textContent = texto;
+  return nodo;
+};
+
+function alCambiarRol(rol) {
+  if (rol === rolActual) return;
+  rolActual = rol;
+  if (!asis.hidden && !historiales[rol].length && !pensando) responder(rol);
+  else dibujarChat();
+}
+
+function dibujarChat() {
+  asis.querySelector("[data-asis-rol]").textContent =
+    rolActual === "pyme" ? "Conversación como pyme · Dulce Sur" : "Conversación como joven · Camila";
+  const mensajes = historiales[rolActual];
+  asisLog.replaceChildren(...mensajes.map(m => elemento("p", `asisMsg de-${m.de}`, m.texto)));
+  if (pensando) asisLog.append(elemento("p", "asisMsg de-asistente pensando", "SIPI está escribiendo…"));
+  asisOpciones.replaceChildren();
+  const ultimo = mensajes.at(-1);
+  if (ultimo?.de === "asistente" && !pensando) {
+    for (const texto of ultimo.opciones ?? []) {
+      const b = elemento("button", "asisOpcion", texto);
+      b.addEventListener("click", () => enviar(texto));
+      asisOpciones.append(b);
+    }
+    const destino = nombreVista(ultimo.accion);
+    if (destino) {
+      const b = elemento("button", "asisOpcion asisIr", `Ir a ${destino}`);
+      b.addEventListener("click", () => { ir(ultimo.accion); cerrarAsistente(); });
+      asisOpciones.append(b);
+    }
+    if (ultimo.modoDemo) asisOpciones.append(elemento("small", "asisDemo", "modo demo"));
+  }
+  asisLog.scrollTop = asisLog.scrollHeight;
+}
+
+async function responder(rol) {
+  pensando = true;
+  dibujarChat();
+  const historial = historiales[rol].map(({de, texto}) => ({de, texto}));
+  const r = await sipi("sipi_chat", {rol, historial, pantalla: panel.dataset.vista});
+  pensando = false;
+  if (r.ok) {
+    historiales[rol].push({de: "asistente", texto: r.datos.mensaje, opciones: r.datos.opciones,
+                           accion: r.datos.accion_sugerida, modoDemo: r.modo_demo});
+  } else {
+    aviso(r.error, "error");
+  }
+  dibujarChat();
+}
+
+function enviar(texto) {
+  texto = texto.trim();
+  if (!texto || pensando) return;
+  historiales[rolActual].push({de: "usuario", texto});
+  responder(rolActual);
+}
+
+function abrirAsistente() {
+  menu(false);
+  asis.hidden = false;
+  find(".asisAbrir").setAttribute("aria-expanded", "true");
+  if (!historiales[rolActual].length && !pensando) responder(rolActual);
+  else dibujarChat();
+  asisTexto.focus();
+}
+
+function cerrarAsistente() {
+  asis.hidden = true;
+  find(".asisAbrir").setAttribute("aria-expanded", "false");
+  find(".asisAbrir").focus({preventScroll: true});
+}
+
+function olvidarChat() {
+  historiales.pyme = [];
+  historiales.joven = [];
+  dibujarChat();
+}
+
+asis.querySelector("form").addEventListener("submit", event => {
+  event.preventDefault();
+  enviar(asisTexto.value);
+  asisTexto.value = "";
+});
+asis.querySelector("[data-asis-cerrar]").addEventListener("click", cerrarAsistente);
+asis.addEventListener("keydown", event => {
+  if (event.key === "Escape") cerrarAsistente();
+});
+
+// ---------- Restablecer demo (con confirmación) ----------
+const confirmar = find("dialog.confirmar");
+confirmar.addEventListener("click", async event => {
+  const boton = event.target.closest("[data-confirmar]");
+  if (!boton) return;
+  if (boton.dataset.confirmar === "no") return confirmar.close();
+  boton.disabled = true;
+  const r = await sipi("sipi_restablecer");
+  boton.disabled = false;
+  confirmar.close();
+  if (!r.ok) return aviso(r.error, "error");
+  olvidarChat();
+  if (!shell.hidden) ir(panel.dataset.vista);
+  aviso("Demo restablecida con los datos de ejemplo.", "exito");
 });
 
 if (new URLSearchParams(location.search).has("presentar")) presentar(true);

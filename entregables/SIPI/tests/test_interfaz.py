@@ -85,6 +85,14 @@ class InterfazTest(unittest.TestCase):
             self.assertIn(paso["destino"], self.rutas.vistas)
         self.assertEqual(self.vista["contenido"].count("data-presentar="), 4)
 
+    def test_asistente_y_restablecer(self):
+        """Prompt, funcionalidad 1: Asistente en ambos roles y Restablecer demo con confirmación."""
+        contenido = self.vista["contenido"]
+        self.assertIn("data-asistente", contenido)
+        self.assertIn('class="asistente"', contenido)
+        self.assertIn("data-reiniciar", contenido)
+        self.assertIn('class="confirmar"', contenido)
+
     def test_rutas_duplicadas(self):
         with self.assertRaisesRegex(ValueError, "Ruta repetida"):
             construir((pyme, pyme))

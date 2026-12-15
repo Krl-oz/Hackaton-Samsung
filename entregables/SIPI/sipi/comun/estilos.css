@@ -1841,3 +1841,179 @@ dd {
 @media (prefers-reduced-motion: reduce) {
   .aviso { animation: none; }
 }
+
+/* ---------- Asistente SIPI (panel lateral, ambos roles) ---------- */
+.barAcciones {
+  gap: 4px;
+}
+.asisAbrir {
+  gap: 8px;
+}
+.asistente {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100vw);
+  background: #0d1630;
+  box-shadow: -1px 0 0 var(--edge), -18px 0 40px #0000004d;
+}
+.asisCabeza {
+  gap: 12px;
+  padding: 16px 16px 14px 18px;
+  border-bottom: 1px solid var(--edge);
+}
+.asisCabeza h2 {
+  font-size: 16px;
+}
+.asisCabeza small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.asisCerrar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  color: var(--muted);
+}
+.asisCerrar:hover {
+  background: #5b8bbe1a;
+  color: var(--fg);
+}
+.asisLog {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  overflow-y: auto;
+}
+.asisMsg {
+  max-width: 85%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.asisMsg.de-asistente {
+  align-self: flex-start;
+  background: #16244a;
+  border: 1px solid var(--edge);
+  border-bottom-left-radius: 4px;
+}
+.asisMsg.de-usuario {
+  align-self: flex-end;
+  background: #215fff;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.asisMsg.pensando {
+  color: var(--muted);
+  font-style: italic;
+}
+.asisOpciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px 12px;
+}
+.asisOpciones:empty {
+  display: none;
+}
+.asisOpcion {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #86bcff59;
+  border-radius: 999px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+}
+.asisOpcion:hover {
+  background: #508cff1f;
+}
+.asisIr {
+  border-color: #5dedcf66;
+  color: var(--mint);
+}
+.asisDemo {
+  color: var(--muted);
+  font-size: 11px;
+}
+.asisForm {
+  gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--edge);
+}
+.asisForm input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: #0a1128;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+}
+.asisForm input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+.asisEnviar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #215fff;
+  color: white;
+}
+.asisNota {
+  padding: 0 16px 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+@media (max-width: 740px) {
+  .asisAbrir span {
+    display: none;
+  }
+}
+
+/* ---------- Confirmar "Restablecer demo" ---------- */
+dialog.confirmar {
+  max-width: 420px;
+}
+dialog.confirmar::backdrop {
+  background: #02061399;
+}
+.confirmar p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+.confirmarBotones {
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* Aviso de perfil oculto en el mazo del joven */
+.mazoVisible {
+  margin-top: 16px;
+}
+.mazoVisible p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.mazoVisible .row {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
