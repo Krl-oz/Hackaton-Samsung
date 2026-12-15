@@ -1788,8 +1788,7 @@ dd {
   gap: 10px;
   padding: 12px 12px 12px 14px;
   background: #111c37;
-  border: 1px solid var(--edge);
-  border-left: 4px solid var(--blue);
+  border: 1px solid #86bcff59;
   border-radius: 12px;
   box-shadow: 0 12px 30px #00000059;
   color: var(--fg);
@@ -1797,11 +1796,26 @@ dd {
   line-height: 1.4;
   animation: avisoEntra 0.22s ease-out;
 }
+.aviso::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
 .aviso.exito {
-  border-left-color: var(--mint);
+  border-color: #5dedcf59;
+}
+.aviso.exito::before {
+  background: var(--mint);
 }
 .aviso.error {
-  border-left-color: #ff8a7a;
+  border-color: #ff8a7a66;
+}
+.aviso.error::before {
+  background: #ff8a7a;
 }
 .aviso span {
   flex: 1;
