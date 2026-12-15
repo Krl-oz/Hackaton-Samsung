@@ -1,5 +1,11 @@
-{{ui.titulo('Configuración','Ficha de ejemplo de la pyme')}}
-{% call ui.caja('Datos de la empresa') %}
-  {{ui.detalles([('Nombre',oferta.empresa), ('Rubro','Pastelería artesanal'), ('Ubicación','Santiago, Chile'),
-                 ('Equipo','3 personas'), ('Ventas mensuales','$3.000.000'), ('Presupuesto mensual','$400.000')])}}
-{% endcall %}
+{{ui.titulo('Configuración','Ficha de la empresa',ui.boton('chat','Editar datos'))}}
+<section class="card box fp">
+  <h3>Datos del negocio</h3>
+  <dl data-ficha-actual>Completa la ficha en el asistente para ver tus datos aquí.</dl>
+</section>
+<section class="card box fp">
+  <h3>Conexión con Claude</h3>
+  <p data-estado-ia role="status">Consultando configuración…</p>
+  <small>Esta prueba hace una consulta a la API sin enviar tu ficha.</small>
+  <button class="button primary" data-probar-ia>Comprobar conexión</button>
+</section>

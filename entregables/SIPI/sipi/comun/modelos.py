@@ -58,6 +58,7 @@ class Joven(Modelo):
     # Perfil estructurado que la IA sacó de su CV (formación, habilidades, proyectos...).
     # Se guarda el perfil, NUNCA el texto original del CV. match.py no lo lee.
     perfil_cv: dict | None = None
+    acepta_recomendaciones: bool = False  # Permiso adicional para aparecer antes de postular.
     # Datos protegidos: se guardan solo para la vista del propio joven.
     # match.py NUNCA los lee.
     edad: int | None = None

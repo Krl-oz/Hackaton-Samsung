@@ -5,8 +5,8 @@ copia por sesión, así que lo que hace la pyme se ve en el joven dentro de la m
 pestaña, sin mezclar sesiones. Los ejemplos iniciales (``semilla.json``) nunca se
 modifican: cada sesión trabaja sobre su copia.
 
-Reglas de privacidad: la pyme ve candidatos anonimizados hasta el match mutuo, solo ve
-a jóvenes que dijeron "Me interesa" y que tienen el perfil visible. El chatbot nunca
+La lista de postulantes requiere interés y visibilidad. Las recomendaciones previas
+requieren visibilidad y permiso explícito para aparecer. El chatbot nunca
 llama a ``decidir``: el "sí" siempre lo da una persona.
 """
 

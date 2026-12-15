@@ -122,7 +122,8 @@
   {% endwith %}
 </template>
 {% endfor %}
-{% for persona in personas %}
+{# Solo el perfil que enlaza la portada: «Talentos recomendados» ahora usa el mazo real. #}
+{% for persona in personas[:1] %}
 <template id="profile-{{loop.index0}}" data-panel="pyme">
   {% set indice = loop.index0 %}
   {% include 'pyme/perfil.html' %}

@@ -1,21 +1,4 @@
-{% import 'pyme/componentes.html' as negocio %}
-{{ui.titulo('Plan de crecimiento','Dulce Sur · Hoja de ruta a 90 días',ui.boton('budget','Ver presupuesto',true))}}
-{% set etapas = [
-  ('Días 1 a 30','Publicar 12 productos con precio y foto.','Productos publicados','12 fichas'),
-  ('Días 31 a 60','Unificar las reservas y asignar fechas de retiro.','Pedidos registrados','90%'),
-  ('Días 61 a 90','Preparar una campaña y observar de dónde llegan las consultas.','Consultas por campaña','20 al mes')
-] %}
-<div class="three stages">
-  {% for icono, titulo, texto, habilidad, plazo, tono in negocio.acciones %}
-  {% set fecha, objetivo, meta, valor = etapas[loop.index0] %}
-  <article class="card">
-    <div class="row split">{{ui.ficha(icono,tono)}}<span class="pill">{{fecha}}</span></div>
-    <h3>{{titulo}}</h3><p>{{objetivo}}</p>{{ui.tags([habilidad,'Marketing digital'])}}
-    <div class="target"><small>Meta · {{meta}}</small><strong>{{valor}}</strong></div>
-  </article>
-  {% endfor %}
-</div>
-<div class="card box">
-  <h3>Primer microproyecto sugerido</h3><p>{{oferta.titulo}}</p>
-  {{ui.boton('matches','Encontrar talento para este plan')}}
-</div>
+{{ui.titulo('Plan de crecimiento','Tres etapas para transformar el diagnóstico en tareas concretas.',ui.boton('diagnosis','Ver diagnóstico',true))}}
+<section class="callout row"><p data-plan-estado role="status"></p><button class="button primary" data-generar>Generar plan</button></section>
+<div class="fp etapas" data-etapas></div>
+{{ui.boton('budget','Revisar presupuesto',true)}}

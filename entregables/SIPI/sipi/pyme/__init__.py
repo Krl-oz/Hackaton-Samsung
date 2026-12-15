@@ -1,5 +1,10 @@
 """Panel de la pyme. Cada clave corresponde a una plantilla HTML de esta carpeta."""
 
+from .asistente import pyme_asistente, pyme_revisiones
+
+from .talentos import pyme_talentos, preferencias_talento
+from .crecimiento import pyme_panel, pyme_plan, pyme_mejorar
+
 rol = "pyme"
 menu = {
     "pyme": ("Inicio", "Home"),
@@ -12,4 +17,4 @@ menu = {
     "applications": ("Postulaciones", "CalendarClock"),
     "settings": ("Configuración", "Settings"),
 }
-acciones = []  # Funciones de Gradio que podrá invocar este módulo.
+acciones = [pyme_asistente, pyme_revisiones, pyme_panel, pyme_plan, pyme_mejorar, pyme_talentos, preferencias_talento]

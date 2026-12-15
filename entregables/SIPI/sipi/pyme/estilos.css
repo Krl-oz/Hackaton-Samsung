@@ -69,3 +69,169 @@
 .total .track {
   margin-bottom: 9px;
 }
+
+/* Asistente y diagnóstico de la pyme */
+.pyme-ayuda {
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  align-items: stretch;
+}
+.pyme-conversacion, .pyme-ficha {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pyme-conversacion {
+  background: radial-gradient(ellipse at top left, #203a6d88, transparent 60%), var(--card);
+}
+.pyme-conversacion .pill {
+  color: var(--mint);
+  white-space: nowrap;
+  background: #45efcd0c;
+  border-color: #45efcd35;
+}
+.pyme-hilo {
+  flex: 1 1 220px;
+  min-height: 155px;
+  max-height: min(40dvh, 390px);
+  margin: 18px 0;
+  padding-right: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #466792 transparent;
+}
+.pyme-hilo .bubble {
+  width: fit-content;
+  margin: 10px 0;
+  padding: 13px 16px;
+  overflow-wrap: anywhere;
+}
+.pyme-hilo .answer {
+  margin-left: auto;
+  background: linear-gradient(115deg, #214ec1, #423fc0);
+}
+.pyme-controles, .pyme-opciones, .pyme-formulario {
+  display: flex;
+  gap: 10px;
+}
+.pyme-controles {
+  flex-direction: column;
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+}
+.pyme-controles small {
+  font-size: 12px;
+}
+.pyme-opciones {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pyme-opciones:empty, .pyme-error:empty { display: none; }
+.pyme-opciones button {
+  border: 1px solid #679aff70;
+  border-radius: 20px;
+  background: #22438c45;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 550;
+  color: #bcd7ff;
+}
+.pyme-opciones button:hover { background: #2d4f95; color: white; }
+.pyme-formulario {
+  border-radius: 15px;
+  padding: 5px;
+  border: 1px solid #80a3df50;
+  background: #080f24;
+}
+.pyme-formulario:focus-within { border-color: var(--blue); }
+.pyme-formulario input {
+  min-width: 0;
+  flex: 1;
+  border: none;
+  outline: none;
+  padding: 0 10px;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+}
+.pyme-formulario input::placeholder { color: var(--muted); }
+.pyme-formulario .button { padding: 0; width: 42px; min-height: 42px; height: 42px; }
+.pyme-ayuda[aria-busy] button { pointer-events: none; opacity: .6; }
+.pyme-error { color: #ffb6bb; font-size: 13px; }
+.pyme-contador { color: var(--mint); font-size: 14px; }
+.pyme-ficha .track { margin: 15px 0 9px; }
+.pyme-resumen { margin-bottom: auto; }
+.pyme-fila {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+}
+.pyme-fila:disabled { opacity: 1; }
+.pyme-fila strong { grid-column: 1; overflow-wrap: anywhere; }
+.pyme-fila span { grid-column: 2; grid-row: 1 / span 2; font-size: 12px; color: var(--blue); }
+.pyme-fila:disabled span { color: #97a8c3; }
+.pyme-fila[aria-current] small, .pyme-fila:not(:disabled):hover strong { color: var(--mint); }
+.pyme-aviso { padding-top: 16px; font-size: 14px; }
+.pyme-aviso p, .pyme-inicio p { margin-bottom: 14px; }
+.pyme-inicio .bot { margin: 12px 6px 20px; }
+.pyme-resultado { overflow-wrap: anywhere; }
+.pyme-resultado p, .pyme-recomendacion .row, .pyme-propuesta small { font-size: 14px; }
+.pyme-recomendacion + .pyme-recomendacion {
+  border-top: 1px solid var(--edge);
+  margin-top: 20px;
+  padding-top: 20px;
+}
+.pyme-recomendacion p { margin: 5px 0 12px; }
+.pyme-recomendacion .row { color: var(--mint); }
+.pyme-propuesta h2 { font-size: 23px; margin-bottom: 15px; }
+.pyme-propuesta small { margin-top: 16px; }
+@media (max-width: 1030px) {
+  .pyme-ayuda { grid-template-columns: minmax(0, 1fr); }
+  .pyme-hilo { flex-basis: 185px; }
+}
+@media (max-width: 520px) {
+  .pyme-ayuda .row { gap: 8px; }
+  .pyme-conversacion .pill { font-size: 11px; padding: 5px 7px; }
+  .pyme-conversacion .bot { transform: scale(.82); margin: 0; }
+  .pyme-conversacion .row small { font-size: 11px; }
+  .pyme-formulario input { font-size: 16px; }
+}
+.fp {display:grid;gap:16px;margin:18px 0;min-width:0;overflow-wrap:anywhere}
+.fp .formGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.fp label {display:grid;gap:6px;align-content:start;font-weight:600;font-size:14px}
+.fp :is(input,textarea,select) {display:block;width:100%;min-width:0;padding:11px;border-radius:10px;border:1px solid #536687;background:#0a132a;color:var(--fg);font:inherit;font-weight:400}
+.fp textarea {min-height:86px;resize:vertical}
+.fp [role=alert] {color:#ffb7bb}
+.fp [hidden],.fp[hidden]{display:none!important}
+.fp .row,.pyme-propuesta .row{flex-wrap:wrap;gap:10px}
+.fp h3,.fp p{margin:0}
+.fp .card{display:grid;gap:12px;padding:20px}
+.pyme-propuesta button{margin-top:10px}
+
+.fp.indicadores,.fp.etapas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.indicadores button{text-align:left;color:inherit;cursor:pointer}
+.indicadores button:hover{border-color:#2963bf}
+.indicadores strong{font-size:clamp(19px,2.3vw,30px);letter-spacing:-.03em}
+.etapas article{align-content:start;grid-template-rows:auto auto 1fr auto}
+.etapas dl{display:grid;gap:6px;align-content:start;margin:0}
+.etapas dt{color:var(--blue);font-weight:700;margin-top:8px}
+.etapas dd{text-align:left;margin:0;line-height:1.45}
+.fp .sugerencia{padding:16px;background:#192a49;color:var(--fg);border-radius:16px;white-space:pre-wrap}
+.fp .sugerencia p{margin-bottom:12px}
+.fp [data-guardado]{font-size:13px;color:var(--mint)}
+.pyme-ayuda[aria-busy=true] .pyme-controles::before{content:"SIPI está preparando tu respuesta…";display:block;padding:8px;font-size:14px}
+@media(max-width:800px){.fp.etapas{grid-template-columns:1fr}.fp.indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}.fp .formGrid{grid-template-columns:1fr}.fp .button,.etapas button{white-space:normal;height:auto;min-height:44px}.fp.indicadores .card{padding:13px}}
+.fp :is(input,textarea,select):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.fp .sugerencia small {color:var(--mint)}
+
+.fp.perfiles-sugeridos{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));margin:0}
+.perfil-sugerido{align-content:start}
+.perfil-sugerido .cumple{color:var(--mint)}
+.perfil-sugerido .parcial{color:#ffd18b}
+.perfil-sugerido summary{cursor:pointer;color:var(--blue);font-weight:600}
+.perfil-sugerido details p{margin-top:10px}
+[data-recomendaciones]{scroll-margin-top:96px}

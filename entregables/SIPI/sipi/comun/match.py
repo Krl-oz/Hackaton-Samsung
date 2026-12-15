@@ -9,6 +9,7 @@ región y horas. Nunca lee nombre, edad, género, comuna, nacionalidad ni discap
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from dataclasses import dataclass, field
 
@@ -43,10 +44,29 @@ def separar(habilidad: str) -> tuple[str, int]:
     return " ".join(palabras), 1
 
 
+def _competencia(texto: str) -> tuple[str, int]:
+    """Unifica nombres y niveles sin equiparar herramientas específicas entre sí."""
+    original = _normal(texto)
+    t = re.sub(r"[(),.;:]", " ", original)
+    t = re.sub(r"\b(basic|intermedi|avanzad)[oa]s?\b", r"\1o", t)
+    nivel = max((NIVELES.get(p, 1) for p in t.split()), default=1)
+    t = re.sub(r"\b(basico|intermedio|avanzado|nivel)\b", "", t)
+    t = " ".join(t.split())
+    t = re.sub(r"^(?:conocimientos?|manejo|uso|dominio|experiencia|saber usar|saber manejar) "
+               r"(?:(?:de|del|en|con) )?(?:(?:una?|las?) )?", "", t)
+    if re.fullmatch(r"(?:planillas?|hojas?) (?:de )?calculo|planillas?|(?:excel (?:o|/) (?:google )?sheets|(?:google )?sheets (?:o|/) excel)", t):
+        return "planilla", nivel
+    alias = {"microsoft excel":"excel", "ms excel":"excel", "fotografia de producto":"fotografia de productos",
+             "fotos de productos":"fotografia de productos", "servicio al cliente":"atencion al cliente",
+             "atencion de clientes":"atencion al cliente", "atencion a clientes":"atencion al cliente",
+             "edicion de videos":"edicion de video", "analisis de datos":"analisis de datos"}
+    return alias.get(t, t or original), nivel
+
+
 def tiene(habilidades, requisito: str) -> bool:
-    """El joven cumple si tiene la habilidad con un nivel igual o mayor."""
-    nombre, nivel = separar(requisito)
-    return any(n == nombre and v >= nivel for n, v in map(separar, habilidades))
+    nombre, nivel = _competencia(requisito)
+    permitidas = {"excel", "google sheets", "planilla", "libreoffice calc"} if nombre == "planilla" else {nombre}
+    return any(n in permitidas and v >= nivel for n, v in map(_competencia, habilidades))
 
 
 @dataclass
