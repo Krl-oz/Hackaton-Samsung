@@ -37,7 +37,7 @@ from weakref import WeakValueDictionary
 import gradio as gr
 
 from . import ia
-from .match import tiene
+from .match import compute_match, tiene
 from .estado import COSTOS, ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 from .modelos import Oportunidad
 from ..fondos.catalogo import borrador_postulacion
@@ -208,8 +208,26 @@ def sipi_completar_curso(e: Estado, d: dict, _r):
 def sipi_mis_matches(e: Estado, d: dict, _r):
     joven_id = d.get("joven_id", "camila")
     j = e.jovenes[joven_id]
+    evidencias = e.evidencias_de(joven_id)
     return {"matches": e.matches_de_joven(joven_id), "habilidades": j.habilidades,
-            "portafolio": [x.a_dict() for x in e.evidencias_de(joven_id)]}
+            "portafolio": [x.a_dict() for x in evidencias],
+            "impacto": _impacto_portafolio(e, joven_id, evidencias)}
+
+
+def _impacto_portafolio(e: Estado, joven_id: str, evidencias) -> list[dict]:
+    """Empleos activos cuyo match sube gracias a la experiencia revisada, de mayor a menor alza."""
+    if not evidencias:
+        return []
+    joven, filas = e.jovenes[joven_id], []
+    for o in e.oportunidades.values():
+        if not o.activa or o.tipo != "empleo":
+            continue
+        antes = compute_match(joven, o, []).puntaje
+        ahora = compute_match(joven, o, evidencias).puntaje
+        if antes is not None and ahora is not None and ahora > antes:
+            filas.append({"oportunidad_id": o.id, "titulo": o.titulo, "pyme": e.pymes[o.pyme_id].nombre,
+                          "antes": antes, "ahora": ahora})
+    return sorted(filas, key=lambda f: f["antes"] - f["ahora"])
 
 
 # ---------------------------------------------------------------- Pyme

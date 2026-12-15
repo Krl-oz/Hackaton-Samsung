@@ -378,3 +378,46 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---------------- Vista: Mi perfil · portafolio (yprofile.html) ---------------- */
+.portafolio { margin-top: 22px; }
+.portafolio .boxTitle h3 { display: inline-flex; align-items: center; gap: 8px; }
+.portafolio .boxTitle small,
+.portafolioVacio,
+.portafolioItem small { color: var(--muted); }
+.portafolioItem {
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 12px;
+  background: #5dedcf0d;
+}
+.portafolioItem summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.portafolioItem[open] summary { margin-bottom: 8px; }
+.portafolioItem p { margin-top: 6px; color: #c3d3ed; font-size: 14px; }
+.portafolioItem small { display: block; margin-top: 12px; font-size: 12px; }
+.portafolioSello {
+  font-size: 12px;
+  color: var(--mint);
+  border: 1px solid #5dedcf55;
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+.portafolioImpacto {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(115deg, #3574fe26, #9953ff12);
+  border: 1px solid #548eff44;
+}
+.portafolioImpacto small { color: var(--muted); }
+.portafolioAlza { font-size: 22px; font-weight: 700; color: var(--mint); }

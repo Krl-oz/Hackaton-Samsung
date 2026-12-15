@@ -203,7 +203,7 @@ async function irPaso(n, sembrar = false) {
     const r = await sipi("sipi_preparar_paso", {paso: n});
     if (cambio !== cambioPaso) return;
     if (!r.ok) return avisoBarra(r.error);
-    olvidarChat();
+    estadoReiniciado();
     avisoBarra(`Paso ${n} · estado sembrado`);
   } else {
     avisoBarra(`Paso ${n} · ${boton.title.split(" · ")[0]}`);
@@ -350,6 +350,13 @@ function cerrarAsistente() {
   find(".asisAbrir").focus({preventScroll: true});
 }
 
+// El estado del servidor se reemplazó (restablecer o cargar un paso): cada módulo limpia
+// lo que guarda en el navegador escuchando "sipi-reset" en el panel.
+function estadoReiniciado() {
+  olvidarChat();
+  panel.dispatchEvent(new CustomEvent("sipi-reset"));
+}
+
 function olvidarChat() {
   pendientes.clear();
   asisTexto.value = "";
@@ -380,7 +387,7 @@ confirmar.addEventListener("click", async event => {
   boton.disabled = false;
   confirmar.close();
   if (!r.ok) return aviso(r.error, "error");
-  olvidarChat();
+  estadoReiniciado();
   if (!shell.hidden) ir(panel.dataset.vista);
   aviso("Demo restablecida con los datos de ejemplo.", "exito");
 });

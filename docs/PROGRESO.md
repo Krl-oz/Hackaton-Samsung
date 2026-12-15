@@ -157,13 +157,20 @@ En los archivos revisados no encontré texto de usuario o IA insertado directame
 - Revisión en el navegador de `main` (18a0052), con 88 pruebas: portada y selector sin el nombre completo; Camila 71 % → 100 % y +2 créditos; la pyme ve "Camila R." hasta el match; un doble clic en "Agendar entrevista" cobra 1 crédito; botones con su costo; borrador de Fondos −3; asistente por rol; los 4 pasos del modo presentación y "R dos veces" con el saldo correcto. Consola sin errores.
 - `docs/DEMO.md`: guion paso a paso de la demo de 1 minuto, atajos del modo presentación, cómo restablecer y qué hacer si falla la IA o un paso.
 
+- Revisión de `main` tras los PR #23 (entrevista simulada) y #24 (Felipe): 108 pruebas y consola sin errores. El paso 1 solo funciona con la IA real; el plan B sin IA quedó en `docs/DEMO.md`.
+- Paso 4 (hecho por Carlos como integrador, a pedido del equipo): portafolio en "Mi perfil" con la evidencia "Revisado por Dulce Sur" y el alza del match (Asistente de marketing junior, 74 % → 85 %). `sipi_mis_matches` devuelve `impacto`. 109 pruebas.
+- Arreglo: `navegacion.js` envía `sipi-reset` al restablecer o cargar un paso. Sin eso, después de publicar, Mayús + 3 dejaba el mazo de la pyme en "Cargando…".
+- Video de respaldo de la demo (61 s, IA real), grabado con Playwright. No está en Git.
+
 Pendiente
-- Integrar a Felipe (pasos 1 y 3) y a Abraham (paso 4), y ensayar la demo de corrido, del paso 1 al 4, en una sola pestaña.
+- Ensayar la demo de corrido, del paso 1 al 4, en una sola pestaña, con la IA real y con el plan B sin IA.
 - Decidir dónde corre la demo ante el jurado (laptop o Hugging Face Spaces).
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo
 - **Débora, PR #19** — La corrección quedó en `carlos`. `fondos/eventos.js` usa `sipi_borrador_fondos` para recibir el texto y el saldo juntos. Esta versión incorpora las etiquetas de costo del PR #19 y corrige el descuento duplicado.
+- **Abraham:** hice el paso 4 en tu carpeta: `yprofile.html` (sección Portafolio), el final de `eventos.js` y de `estilos.css`. Trae `main` antes de seguir para no chocar.
+- **Felipe:** tu código escuchaba `sipi-reset`, pero nadie lo enviaba; ahora `navegacion.js` lo envía al restablecer o cargar un paso.
 - **Abraham** — En `sipi/joven/eventos.js:127–137`, cambia la frase original tras revisar y pulsa «Aplicar mejora». Si ya no coincide, agrega texto de ejemplo a Experiencia. Pedir confirmación o descartar esa mejora. En las líneas 163–172 y 196–201, desmarcar y volver a marcar el consentimiento durante una revisión habilita otro envío y otro cobro. Mantener el bloqueo hasta que termine y descartar la respuesta si cambió el formulario. Revisar también `r.guardado` cuando actúa el respaldo.
 - **Felipe** — En `sipi/pyme/pyme.html:15,23` y `sipi/pyme/applications.html:4–7`, entrar con una sesión nueva muestra candidatos y una entrevista de ejemplo sin match. La macro compartida ya oculta el nombre completo. Conectar esas vistas al estado para evitar anunciar una reunión previa al match.
 - **Abraham:** en `jobs.html`, `{{ui.mazo('joven')}}` entrega el paso 2 de la demo (curso que sube el % y "Me interesa"). Para "Mis matches" y el portafolio, usa `sipi("sipi_mis_matches", {joven_id: "camila"})`.
