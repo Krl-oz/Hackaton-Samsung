@@ -57,7 +57,9 @@
       <p><strong>Ten a mano:</strong> {{p.documentos|join(', ')}}.</p>
     </details>
     <div class="row fondosAcciones">
-      <button class="button primary" data-fondos-borrador="{{p.id}}">Preparar mi postulación {{ui.icono('FileText',17)}}</button>
+      <button class="button primary" data-fondos-borrador="{{p.id}}">
+        Preparar mi postulación {{ui.icono('FileText',17)}} {{ui.costo_creditos('borrador_fondos')}}
+      </button>
       <a class="button ghost" href="{{p.enlace}}" target="_blank" rel="noopener noreferrer">Sitio oficial {{ui.icono('ArrowUpRight',17)}}</a>
     </div>
   </article>
@@ -69,11 +71,13 @@
     <h3 id="fondos-borrador-titulo" data-fondos-titulo>Borrador de postulación</h3>
     <button class="text" data-fondos-cerrar>Cerrar {{ui.icono('X',15)}}</button>
   </div>
-  <p class="fondosNota">Borrador de apoyo, editable. Revísalo, complétalo con tus datos reales y postula en el sitio oficial. SIPI no envía postulaciones.</p>
-  <textarea rows="16" aria-label="Texto del borrador" data-fondos-texto></textarea>
-  <div class="row fondosAcciones">
-    <button class="button primary" data-fondos-copiar>Copiar texto {{ui.icono('ClipboardList',17)}}</button>
-    <small data-fondos-modo></small>
+  <p class="fondosNota" data-fondos-modo role="status" tabindex="-1"></p>
+  <div data-fondos-resultado hidden>
+    <p class="fondosNota">Borrador de apoyo, editable. Revísalo, complétalo con tus datos reales y postula en el sitio oficial. SIPI no envía postulaciones.</p>
+    <textarea rows="16" aria-label="Texto del borrador" data-fondos-texto></textarea>
+    <div class="row fondosAcciones">
+      <button class="button primary" data-fondos-copiar>Copiar texto {{ui.icono('ClipboardList',17)}}</button>
+    </div>
   </div>
 </section>
 

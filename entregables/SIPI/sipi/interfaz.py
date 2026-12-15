@@ -6,6 +6,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
+from .comun.estado import COSTOS
 from .comun.modelos import nombre_publico
 
 BASE = Path(__file__).resolve().parent
@@ -30,6 +31,7 @@ def construir(modulos):
         personas=[dict(p, name=nombre_publico(p["name"])) for p in perfiles],
         oferta=json.loads(leer("datos/oferta.json")),
         iconos=json.loads(leer("recursos/iconos.json")),
+        costos_creditos={concepto: costo for concepto, (_, costo, _) in COSTOS.items()},
     )
     vistas = {}
     estilos = [leer("comun/estilos.css")]

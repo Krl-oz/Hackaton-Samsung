@@ -153,12 +153,13 @@ Casos corregidos en la base compartida. Las líneas corresponden a `ccf720c`, an
 
 En los archivos revisados no encontré texto de usuario o IA insertado directamente como HTML. `navegacion.js:7` usa las plantillas de Jinja y `../joven/eventos.js:40` interpola un puntaje convertido a número.
 
+- Fondos quedó corregido en `carlos`, a partir de la revisión del PR #19. Una sola acción valida el saldo, genera el borrador con la plantilla y cobra los 3 créditos al terminar. La interfaz bloquea clics repetidos, enfoca el error y limpia el borrador anterior. Los botones de Fondos y de agendar muestran su costo. Pasaron 88 pruebas en Python 3.13. En navegador, un doble clic bajó de 20 a 17. El séptimo intento quedó bloqueado con 2 créditos y sin el mensaje de éxito anterior.
+
 Pendiente
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
-- Volver a probar el PR #19 cuando se ajuste el cobro. Revisé `273c2f5` sin conflictos con `carlos`. Aparte de `fondos/eventos.js` y `fondos/fondos.html`, toca `comun/estilos.css:2092` y `comun/ui.html:155`, de Carlos. Coordinar esos cambios antes de unir.
 
 Avisos para el equipo
-- **Débora, PR #19** — En `sipi/fondos/eventos.js:43–53,72`, el cobro de 3 ocurre antes del borrador y se corta si falla. En Crece, doble clic bajó de 20 a 14 con un solo borrador visible. Bloquear los botones mientras se prepara. Con seis solicitudes quedan 2 créditos. La séptima muestra el error en el cuadro, pero conserva «Generado con una plantilla» y retorna antes de desplazar la vista. Limpiar el mensaje anterior y llevar el foco al error. Si falla la segunda llamada, el descuento ya quedó hecho. Coordinemos una sola acción de servidor para generar y cobrar solo al tener el borrador.
+- **Débora, PR #19** — La corrección quedó en `carlos`. `fondos/eventos.js` usa `sipi_borrador_fondos` para recibir el texto y el saldo juntos. Esta versión incorpora las etiquetas de costo del PR #19 y corrige el descuento duplicado.
 - **Abraham** — En `sipi/joven/eventos.js:127–137`, cambia la frase original tras revisar y pulsa «Aplicar mejora». Si ya no coincide, agrega texto de ejemplo a Experiencia. Pedir confirmación o descartar esa mejora. En las líneas 163–172 y 196–201, desmarcar y volver a marcar el consentimiento durante una revisión habilita otro envío y otro cobro. Mantener el bloqueo hasta que termine y descartar la respuesta si cambió el formulario. Revisar también `r.guardado` cuando actúa el respaldo.
 - **Felipe** — En `sipi/pyme/pyme.html:15,23` y `sipi/pyme/applications.html:4–7`, entrar con una sesión nueva muestra candidatos y una entrevista de ejemplo sin match. La macro compartida ya oculta el nombre completo. Conectar esas vistas al estado para evitar anunciar una reunión previa al match.
 - **Abraham:** en `jobs.html`, `{{ui.mazo('joven')}}` entrega el paso 2 de la demo (curso que sube el % y "Me interesa"). Para "Mis matches" y el portafolio, usa `sipi("sipi_mis_matches", {joven_id: "camila"})`.

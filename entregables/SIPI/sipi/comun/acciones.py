@@ -39,6 +39,7 @@ import gradio as gr
 from . import ia
 from .estado import COSTOS, ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 from .modelos import Oportunidad
+from ..fondos.catalogo import borrador_postulacion
 
 MAX_SESIONES = 200
 MAX_EDAD_SEGUNDOS = 2 * 24 * 3600  # Archivos de sesión más viejos se borran al iniciar.
@@ -429,14 +430,12 @@ def sipi_creditos(e: Estado, d: dict, _r):
 
 
 @accion
-def sipi_gastar_creditos(e: Estado, d: dict, _r):
-    """Para funciones con IA de otros módulos que no pasan por estas acciones, por ejemplo
-    el borrador de postulación a fondos: ``{concepto: "borrador_fondos"}``. Llamarla antes
-    de la función; si responde ``ok: false``, mostrar el error y no seguir."""
-    concepto = d.get("concepto")
-    if concepto not in COSTOS or concepto in COBRAN.values():
-        raise ErrorDemo("Ese concepto no se cobra desde aquí.")
-    return {"gasto": e.gastar(concepto)}
+def sipi_borrador_fondos(e: Estado, d: dict, _r):
+    """Prepara el borrador antes de descontar créditos en la misma acción."""
+    try:
+        return borrador_postulacion(d)
+    except KeyError:
+        raise ErrorDemo("No encontramos el programa de fondos seleccionado.") from None
 
 
 # Acciones que usan créditos (guion del pitch, "Modelo de créditos"). Sin cobros reales.
@@ -444,6 +443,7 @@ COBRAN = {
     "sipi_revisar_cv": "revisar_cv", "sipi_cv_para_oferta": "cv_para_oferta",
     "sipi_preguntas_entrevista": "entrevista", "sipi_diagnosticar": "diagnostico",
     "sipi_publicar": "publicar", "sipi_agendar": "reunion",
+    "sipi_borrador_fondos": "borrador_fondos",
 }
 
 
@@ -451,7 +451,7 @@ COBRAN = {
 GUARDAN = {
     "sipi_completar_curso", "sipi_publicar", "sipi_agendar", "sipi_decidir", "sipi_microproyecto",
     "sipi_restablecer", "sipi_preparar_paso", "sipi_eliminar_datos", "sipi_visibilidad",
-    "sipi_revisar_cv", "sipi_gastar_creditos",
+    "sipi_revisar_cv",
 }
 
 _limpiar_viejas()
@@ -460,6 +460,6 @@ acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
     sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
-    sipi_visibilidad, sipi_creditos, sipi_gastar_creditos,
+    sipi_visibilidad, sipi_creditos, sipi_borrador_fondos,
     sipi_chat, sipi_revisar_cv, sipi_cv_para_oferta, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
 ]

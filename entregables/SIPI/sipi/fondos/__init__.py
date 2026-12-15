@@ -1,10 +1,8 @@
 """Información y fondos. Se integra en el menú de la pyme."""
 
-from .catalogo import borrador_postulacion
-
 rol = "pyme"
 menu = {
     "fondos": ("Fondos y subsidios", "HandCoins"),
     "library": ("Centro de información", "BookOpen"),
 }
-acciones = [borrador_postulacion]  # Disponible en eventos.js como server.borrador_postulacion({id, negocio}).
+acciones = []  # Fondos usa sipi_borrador_fondos para generar y cobrar en una sola acción.

@@ -3,6 +3,7 @@
 import unittest
 
 from sipi import fondos, joven, pyme
+from sipi.comun import acciones as comun
 from sipi.fondos.catalogo import LARGO_MAXIMO, borrador_postulacion, cargar, recomendar
 from sipi.interfaz import construir
 
@@ -75,7 +76,9 @@ class FondosTest(unittest.TestCase):
         contenido = construir((pyme, fondos, joven))["contenido"]
         for p in cargar()["programas"]:
             self.assertIn(f'data-id="{p["id"]}"', contenido)
-        self.assertIn(borrador_postulacion, fondos.acciones)
+        self.assertIn("3 créditos", contenido)
+        self.assertIn(comun.sipi_borrador_fondos, comun.acciones)
+        self.assertNotIn(borrador_postulacion, fondos.acciones)
 
 
 if __name__ == "__main__":

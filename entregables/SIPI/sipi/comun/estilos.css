@@ -2088,3 +2088,11 @@ dialog.confirmar::backdrop {
     display: none;
   }
 }
+.costoCreditos {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .18);
+  font-size: 12px;
+  font-weight: 600;
+}
