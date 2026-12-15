@@ -2,50 +2,83 @@
 
 Registro del avance por rama y de lo que cada integrante debería revisar. Lo mantiene Débora; **cualquiera puede agregar una entrada al final de su sección** por Pull Request.
 
-Última actualización: **2026-12-15**, después de integrar la maqueta de Gradio (PR #1 de `felipe`).
+Última actualización: **2026-12-15 (tarde)**, después de los PR #3 a #7 de `carlos` y con el PR de `debora` sobre becas y fondos.
 
 ## Estado general
 
 | Rama | Estado respecto de `main` | Avance |
 |---|---|---|
-| `main` | — | Maqueta navegable de Gradio con vistas de pyme, joven y fondos. Datos y porcentajes fijos; sin IA ni motor de match todavía. |
-| `felipe` | Integrada (PR #1) · 1 commit atrás | Base de Gradio por módulos, plan y prompt actualizados a Python. |
-| `debora` | PR #2 abierto | Fondos y subsidios funcional, investigación de competencia, guion del pitch. |
-| `carlos` | **Sin commits propios · 3 atrás** | Pendiente: modelos, estado, match e IA. |
-| `abraham` | **Sin commits propios · 3 atrás** | Pendiente: lado joven con datos reales. |
+| `main` | — | Gradio con estado compartido, motor de match con pruebas, IA con respaldo, mazo de swipe, match mutuo, modo presentación, asistente por rol y fondos. |
+| `carlos` | Integrada (PR #3 a #7) | Modelos, estado, match, IA, acciones para las pantallas, toasts, asistente y estado guardado en JSON. |
+| `debora` | PR abierto (becas y fondos) | Fondos revisados, pantalla **Becas y programas** del joven, pitch y deck. |
+| `felipe` | **3 commits sin integrar · 6 atrás** | Asistente guiado de la pyme y diagnóstico dinámico. Falta abrir el PR. |
+| `abraham` | ⚠️ **Sin commits propios · 23 atrás** | Nada subido todavía. Todo el lado del joven depende de esta rama. |
 
-> **Todos:** antes de seguir, traigan `main` a su rama: `git switch TU-RAMA` → `git fetch origin` → `git merge origin/main`. Las ramas `carlos` y `abraham` todavía no tienen la maqueta de Gradio.
+> **Todos:** antes de seguir, traigan `main` a su rama: `git switch TU-RAMA` → `git fetch origin` → `git merge origin/main`.
 
 ## Recordatorio: qué tiene que funcionar sí o sí
 
-La pauta da **2 min de pitch, 1 min de demo y 1 pregunta** (detalle en [`Presentacion/guion-pitch.md`](../Presentacion/guion-pitch.md)). La demo muestra solo 4 pasos, y hoy **ninguno funciona con datos reales**: todo es fijo.
+La pauta da **2 min de pitch, 1 min de demo y 1 pregunta** (detalle en [`Presentacion/guion-pitch.md`](../Presentacion/guion-pitch.md)). El pitch ahora se centra en el valor agregado: **SIPI parte de un problema de la pyme y genera la experiencia** (ver la sección "Nuestro valor agregado" del guion).
 
-| Paso de la demo | Responsable | Estado |
+| Paso de la demo | Responsable | Estado (revisado en el código de `main`) |
 |---|---|---|
-| 1. Dulce Sur publica el microproyecto desde el diagnóstico | Felipe | Pantalla fija, el botón no crea nada |
-| 2. Camila completa un curso y su % de match **sube en vivo** → "Me interesa" | Abraham + Carlos (match) | Porcentajes fijos en `jovenes.json` |
-| 3. Dulce Sur dice "Sí" → **"¡Es un match!"** | Felipe + Carlos (estado) | No existe el match mutuo |
-| 4. Portafolio de Camila con el microproyecto aprobado | Abraham | Pendiente |
+| 1. Dulce Sur publica el microproyecto desde el diagnóstico | Felipe + Carlos | `sipi_publicar` y `sipi_diagnosticar` existen. **Falta el botón que publique desde el diagnóstico** (el diagnóstico de Felipe aún no está en `main` y no crea la oferta). |
+| 2. Camila completa un curso, su % sube en vivo → "Me interesa" | Abraham + Carlos | `sipi_completar_curso` y el mazo compartido existen. Revisar en la app real. |
+| 3. Dulce Sur dice "Sí" → **"¡Es un match!"** | Felipe + Carlos | Match mutuo en `estado.py` y en el mazo compartido. Revisar en la app real. |
+| 4. Portafolio de Camila con el microproyecto aprobado | Abraham | Acción `sipi_mis_matches` → `portafolio` lista; falta la pantalla de Abraham. |
 
-El jurado exige un componente real de **IA o análisis de datos**. El candidato más directo es el motor de match (`match.py`), así que es el camino crítico.
+## Necesidades abiertas (15-12, tarde)
+
+### A. Entrevista simulada adaptada a cada oferta y pyme
+
+La idea del equipo: **la pyme cuenta su problema en el chatbot → la IA arma la oferta → el joven dice "Me interesa" → la IA genera una entrevista para ese cargo y esa pyme**. Hoy cada pieza existe por separado, pero no están unidas:
+
+| Eslabón | Estado | Responsable | Qué falta |
+|---|---|---|---|
+| 1. Chatbot de la pyme → diagnóstico | 🟡 En la rama `felipe`, sin integrar | Felipe | Abrir el PR. Hoy usa reglas locales (`pyme/asistente.py`), no `sipi_diagnosticar`. |
+| 2. Diagnóstico → oferta publicada | 🔴 Falta | Felipe (con Carlos) | Botón **"Publicar como microproyecto"** que llame a `sipi_publicar` con `titulo`, `descripcion` (**con las palabras de la pyme**, por ejemplo "se me pierden los pedidos"), `entregable`, `obligatorias` (del perfil sugerido), `pago_clp`, `plazo_semanas`, `preguntas_pyme` y `que_valora`. |
+| 3. Joven → "Me interesa" | 🟢 En `main` | Carlos | — |
+| 4. Entrevista simulada | 🟡 Motor listo, sin pantalla | Abraham | Mostrar **"Prepárate para esta entrevista"** apenas el joven da "Me interesa" (sin esperar el match). Pantalla: una pregunta a la vez con `sipi_preguntas_entrevista`, cuadro de respuesta y retroalimentación con `sipi_retro_entrevista` (bien, mejorar, respuesta modelo y puntaje). Es privada: la pyme no la ve. |
+
+Para la demo de 1 minuto sigue siendo opcional (P1): va en el anexo y en la respuesta al jurado.
+
+### Reunión por Zoom (decisión del equipo)
+
+El pitch dice que, tras el match, la pyme agenda la reunión **con un enlace de Zoom automático**. En el prototipo basta con mostrarlo: **Carlos**, al agendar (`mazo.js`, aviso "Entrevista agendada para el…"), agregar una línea como *"Te enviamos el enlace de Zoom por correo"* o un enlace de ejemplo. No hace falta integrar la API de Zoom.
+
+### B. Programas para jóvenes y fondos de la pyme
+
+Detalle y fuentes en [`investigacion/programas-jovenes-y-pymes.md`](../investigacion/programas-jovenes-y-pymes.md).
+
+- **Carlos:** el PR de `debora` cambia **una línea de `app.py`** para registrar el módulo `sipi/becas` (menú del joven).
+- **Carlos y Abraham:** en `sipi/datos/semilla.json` los cursos de "Mejorar habilidades" siguen con `"TODO: verificar enlace"` e institución "Por verificar". Propuesta para enlazarlos a programas reales y gratuitos:
+
+  | Recurso | Programa sugerido | Enlace |
+  |---|---|---|
+  | `r-datos` (análisis de datos), `r-excel-intermedio` | Becas Google · Talento Digital (análisis de datos) | https://talentodigitalparachile.cl/ |
+  | `r-web` (desarrollo web) | Cisco Networking Academy o Talento Digital | https://www.netacad.com/ |
+  | `r-canva`, `r-instagram`, `r-fotos`, `r-whatsapp`, `r-redaccion`, `r-atencion`, `r-ingles` | Santander Open Academy (cursos gratuitos) | https://www.santanderopenacademy.com/ |
+
+  Antes de publicar un enlace a un curso específico, abrirlo y confirmar que existe y es gratuito.
+- **Felipe:** el **Programa Aprendices** (SENCE) pide **5 o más trabajadores**: Dulce Sur (3) no califica. Si el simulador o el diagnóstico mencionan subsidios, usar el **SUE**.
+- **Todos (pitch):** la convocatoria de Talento Digital cierra hoy 15-12; no decir que está abierta. El "Subsidio al Empleo Joven" ya no existe: es el **SUE**.
 
 ---
 
 ## Débora (`debora`)
 
 **Hecho**
-- `sipi/fondos/`: pantalla **Fondos y subsidios** con 6 programas verificados (SUE, Crece, Capital Semilla, Centros de Negocios, Franquicia Tributaria y Chile Emprende), filtro por etapa y necesidad, guía paso a paso, documentos, enlace oficial, estado y fecha de revisión.
-- Borrador de postulación desde Python (`server.borrador_postulacion`), por plantilla y sin inventar cifras. Listo para que la IA lo reemplace.
-- `tests/test_fondos.py`: 8 pruebas nuevas. En total pasan 13.
-- `investigacion/competencia.md`: competencia en Chile y referentes internacionales, juntando el documento del equipo y la búsqueda web.
-- `Presentacion/guion-pitch.md`: pitch de 2 min, demo de 1 min y banco de respuestas.
-- Prompt corregido: el **Subsidio al Empleo Joven ya no recibe postulaciones**; lo reemplazó el **Subsidio Unificado al Empleo (SUE)** desde el 1 de octubre de 2026 (Ley 21.808).
+- `sipi/fondos/`: **Fondos y subsidios** con 7 programas revisados (SUE, Aprendices, Crece, Capital Semilla, Centros de Negocios, Franquicia Tributaria y Chile Emprende). Corregido: la Franquicia Tributaria pide planilla **anual** sobre 35 UTM, no mensual.
+- **Arreglado el error de "Preparar mi postulación"** que avisó Carlos: el navegador ahora envía un solo objeto `{id, negocio}` y Python acepta ese formato (con prueba).
+- `sipi/becas/`: pantalla nueva del joven **Becas y programas** con 11 programas (Talento Digital, Becas Google, Forge, Samsung Innovation Campus, Cisco, Santander Open Academy, Laboratoria, SUE, Aprendices, BNE y Capital Semilla), filtro por interés y edad, y 4 pruebas.
+- `Presentacion/`: guion del pitch centrado en el valor agregado y deck `SIPI-pitch.pptx` con notas del orador.
+- `investigacion/`: competencia y programas para jóvenes y pymes, con fuentes.
+- Este documento y `PLAN_DE_TRABAJO.md` actualizados al estado de `main`.
 
 **Pendiente**
-- Probar en el navegador el botón "Preparar mi postulación" dentro de Gradio (se probó en simulación, no en la app real).
-- Verificar las cifras del pitch en el INE y el SII.
-- Hacer 3 a 5 entrevistas rápidas a jóvenes para la evidencia del pitch.
-- Chatbot por ficha ("¿Qué necesito para postular?"): espera la IA de Carlos.
+- Probar en el navegador real "Preparar mi postulación" y la pantalla de becas (se probaron con pruebas y en simulación).
+- Verificar las cifras del pitch en el INE y el SII, en especial "7 de cada 10 pymes sin trabajadores", que sostiene el argumento principal.
+- Entrevistas rápidas a jóvenes para la frase de evidencia de la lámina 2.
 - `docs/DEMO.md` y README final.
 
 ## Carlos (`carlos`)
@@ -119,4 +152,5 @@ Avisos para el equipo
 | Fecha | PR | Rama | Qué entró |
 |---|---|---|---|
 | 2026-12-15 | #1 | `felipe` | Maqueta de Gradio por módulos, plan y prompt en Python. |
-| 2026-12-15 | #2 (abierto) | `debora` | Fondos y subsidios, competencia, guion del pitch, SUE. |
+| 2026-12-15 | #2 | `debora` | Fondos y subsidios, competencia, guion del pitch, SUE. |
+| 2026-12-15 | #3 a #7 | `carlos` | Modelos, estado, match, IA con respaldo, mazo de swipe, modo presentación, asistente, toasts y estado en JSON. |

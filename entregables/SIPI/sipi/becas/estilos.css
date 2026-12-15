@@ -1,0 +1,30 @@
+/* Becas y programas para jóvenes. Selectores limitados a la vista. */
+.screens[data-vista="becas"] .becasFiltro { display: grid; gap: 16px; }
+.screens[data-vista="becas"] .becasChips { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 9px; }
+.screens[data-vista="becas"] .becasChips legend { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.screens[data-vista="becas"] .becasChips label {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px;
+  border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; background: #4b8bff12;
+}
+.screens[data-vista="becas"] .becasChips label:has(input:checked) { border-color: #5dedcf88; background: #50ebc51f; color: var(--mint); }
+.screens[data-vista="becas"] input[type=checkbox] { accent-color: #5dedcf; }
+.screens[data-vista="becas"] .becasEdad { display: grid; gap: 6px; font-size: 13px; color: var(--muted); max-width: 160px; }
+.screens[data-vista="becas"] .becasEdad input {
+  font: inherit; color: var(--fg); background: #0a1227; border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px;
+}
+.screens[data-vista="becas"] .becasEdad input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.screens[data-vista="becas"] .becasResumen { margin: 22px 0 14px; color: var(--muted); }
+.screens[data-vista="becas"] .becasLista { display: flex; flex-direction: column; gap: 16px; }
+.screens[data-vista="becas"] .becasPrograma { display: grid; gap: 12px; }
+.screens[data-vista="becas"] .becasPrograma small { color: var(--muted); }
+.screens[data-vista="becas"] .becasEstado {
+  font-size: 12px; border-radius: 999px; padding: 5px 11px; border: 1px solid var(--edge); text-align: right;
+}
+.screens[data-vista="becas"] .becasEstado.vigente { color: var(--mint); border-color: #42f5bf44; }
+.screens[data-vista="becas"] .becasEstado.cerrado { color: #ffc98a; border-color: #ffc98a44; }
+.screens[data-vista="becas"] .becasEstado.por-confirmar { color: var(--blue); border-color: #86bcff44; }
+.screens[data-vista="becas"] details { border-top: 1px solid var(--edge); padding-top: 10px; }
+.screens[data-vista="becas"] summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.screens[data-vista="becas"] details ul { margin: 8px 0 4px 20px; display: grid; gap: 4px; }
+.screens[data-vista="becas"] a.button { text-decoration: none; }
+.screens[data-vista="becas"] .becasAviso { margin-top: 20px; font-size: 13px; color: var(--muted); }

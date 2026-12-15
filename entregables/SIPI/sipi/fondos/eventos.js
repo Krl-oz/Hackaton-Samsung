@@ -40,7 +40,7 @@ async function borrador(id) {
   q("[data-fondos-titulo]").textContent = "Preparando borrador…";
   texto.value = "";
   try {
-    const resultado = await server.borrador_postulacion(id, negocio());
+    const resultado = await server.borrador_postulacion({id, negocio: negocio()});
     q("[data-fondos-titulo]").textContent = resultado.titulo;
     texto.value = resultado.texto;
     q("[data-fondos-modo]").textContent = resultado.modo === "plantilla"

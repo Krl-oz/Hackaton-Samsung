@@ -15,11 +15,11 @@ Prompt base: [`prompts/prompt-definitivo-Debora.md`](prompts/prompt-definitivo-D
 | **Carlos** | `carlos` | Base del proyecto, datos compartidos, motor de match, IA y swipe. **Integrador:** es quien une todo en `main`. |
 | **Abraham** | `abraham` | Lado del joven: perfil, CV, brechas y cursos, mazo del joven, entrega de microproyectos. |
 | **Felipe** | `felipe` | Lado de la pyme: asistente y diagnóstico, simulador, publicar ofertas y microproyectos, mazo de la pyme, revisión de entregas. |
-| **Débora** | `debora` | Fondos y subsidios, verificación de datos y fuentes, README, guion de demo, pitch y pruebas del recorrido completo. |
+| **Débora** | `debora` | Fondos y subsidios, becas y programas para jóvenes (`sipi/becas/`), verificación de datos y fuentes, README, guion de demo, pitch y pruebas del recorrido completo. |
 
 ## Qué carpetas son de quién
 
-La aplicación se encuentra en [`entregables/SIPI/`](entregables/SIPI/README.md). Las rutas de código de la tabla parten de esa carpeta. Hoy existe la maqueta navegable de Gradio. Las funciones de negocio descritas en el plan son trabajo pendiente.
+La aplicación se encuentra en [`entregables/SIPI/`](entregables/SIPI/README.md). Las rutas de código de la tabla parten de esa carpeta. Las funciones de negocio (modelos, estado, match e IA con respaldo) ya están en `sipi/comun/`; lo que queda es conectarlas en las pantallas de cada módulo.
 
 | Carpeta o archivo | Responsable |
 |---|---|
@@ -29,6 +29,7 @@ La aplicación se encuentra en [`entregables/SIPI/`](entregables/SIPI/README.md)
 | `sipi/joven/`. Incluye `cv.html`, `jobs.html`, `learn.html`, `ychat.html` y los futuros recursos de aprendizaje | Abraham |
 | `sipi/pyme/`. Incluye `chat.html`, `diagnosis.html`, `budget.html`, `offers.html` y `matches.html` | Felipe |
 | `sipi/fondos/`. Incluye `library.html`, `resumen.html` y el futuro catálogo de programas | Débora |
+| `sipi/becas/` (becas y programas para jóvenes, menú del joven) | Débora |
 | Documentación, `README.md`, `docs/`, `Presentacion/` e `investigacion/` en la raíz del repositorio | Débora |
 | `prompts/` en la raíz del repositorio | Cada integrante mantiene su archivo |
 
