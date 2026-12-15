@@ -141,6 +141,9 @@ Pyme:
      "Publicar como microproyecto" o "Publicar como empleo". La oferta se redacta
      con IA y es editable. Advertir si pide más experiencia de la necesaria para
      un cargo de entrada (sin inventar porcentajes).
+   - Campo opcional al publicar: "Preguntas que te gustaría hacer" (hasta 3) y
+     "Qué valoras en quien postule". Se guardan en la oportunidad y alimentan la
+     entrevista simulada adaptada (ver P1).
    - Simulador de contratación con supuestos editables:
        costo mensual = sueldo bruto + costos del empleador (configurable)
        ventas adicionales necesarias = costo mensual / margen de contribución
@@ -166,10 +169,34 @@ Pyme:
 
 ## P1 — Si sobra tiempo (sin romper P0)
 
-- Entrevista simulada con IA: el joven elige una oportunidad; la IA hace 4 o 5
-  preguntas, una a la vez (motivación, conductual STAR, técnica del cargo), con
-  streaming. Al final: retroalimentación por respuesta y una respuesta modelo
-  STAR. Es privada: nunca se comparte con la pyme ni afecta el match.
+- Entrevista simulada ADAPTADA A CADA PYME Y CADA OPORTUNIDAD (la primera de P1):
+  - Se inicia desde la tarjeta o el detalle de una oportunidad con el botón
+    "Practicar entrevista para este puesto". No hay entrevistas genéricas: cada
+    entrevista se arma con los datos de ESA pyme y ESE puesto.
+  - La IA recibe como contexto: nombre, rubro y región de la pyme; su problema
+    o diagnóstico; el cargo o microproyecto (tareas, entregable, criterios de
+    aceptación, habilidades obligatorias y deseables, modalidad); las preguntas
+    propias que la pyme haya agregado al publicar; y el perfil del joven con sus
+    brechas para esa oportunidad.
+  - La IA actúa como la persona que entrevista en esa pyme (por ejemplo, la dueña
+    de Dulce Sur) y hace 4 o 5 preguntas, una a la vez, con streaming:
+    motivación por ESA pyme y ESE rubro; una conductual STAR ligada a las tareas
+    reales del puesto; una técnica o situacional sobre el problema concreto de la
+    pyme (en Dulce Sur: "Un sábado llegan 30 pedidos por WhatsApp, ¿cómo los
+    ordenas?"); una sobre la brecha principal del joven, planteada como
+    oportunidad ("¿Cómo aprenderías X?"); y, si existen, las preguntas propias de
+    la pyme.
+  - Al final: retroalimentación por respuesta (qué estuvo bien, qué mejorar y
+    una respuesta modelo STAR que use solo hechos del perfil, sin inventar
+    experiencia), un puntaje global con rúbrica visible y 2 o 3 cosas para
+    investigar o preparar sobre esa pyme antes de la entrevista real.
+  - Si el joven tiene un match con esa pyme y una entrevista agendada, mostrarle
+    "Prepárate para tu entrevista con [pyme]" en "Mis matches".
+  - Modo de respaldo: preguntas y retroalimentación pregrabadas para Camila con
+    Dulce Sur; para otras oportunidades, preguntas armadas con plantillas a
+    partir de los datos de la oferta (sin IA), nunca una lista fija genérica.
+  - Es privada: nunca se comparte con la pyme, no afecta el match y no se usa
+    para seleccionar. No evaluar voz, rostro ni personalidad.
 - Panel de impacto con los eventos de la demo (matches, microproyectos
   aprobados, fondos explorados), separado de las metas del piloto.
 - Carga de CV en PDF.
@@ -202,6 +229,9 @@ Guion:
 5. En su mazo aparece el microproyecto de Dulce Sur con alto % de match y la
    brecha "Excel intermedio". Marca el curso como completado y el % sube en vivo.
    Da "Me interesa".
+   (Si P1 está listo) Pulsa "Practicar entrevista para este puesto": la IA,
+   como dueña de Dulce Sur, le pregunta cómo ordenaría los pedidos de WhatsApp,
+   y Camila recibe retroalimentación sobre una respuesta.
 6. Rol pyme. Dulce Sur ve a "Camila R." arriba en su mazo y le da "Sí":
    ¡Es un match! Agenda una entrevista.
 7. Avanzar a un estado ya sembrado: Camila entregó, la pyme aprueba y la
@@ -277,8 +307,8 @@ quién. Al final de este prompt te diré quién soy.
 | Persona | Rama | Responsable de |
 |---|---|---|
 | Carlos | carlos | Base del proyecto, configuración y dependencias, lib/types.ts, lib/store, lib/match (computeMatch y pruebas), lib/ai (Claude y respaldo), components/swipe, datos de semilla de jóvenes, pymes y oportunidades. Integrador de main. Funcionalidades 1, 2 y 3, y la lógica de estados de la 5. |
-| Abraham | abraham | app/joven, features/joven, app/api/cv, data/seed/recursos.json. Funcionalidades 4 y 6, mazo del joven, "Mis matches" y entrega de microproyectos. P1: entrevista simulada. |
-| Felipe | felipe | app/pyme (salvo fondos), features/pyme, app/api/pyme. Funcionalidad 7, mazo de candidatos, publicación y revisión de microproyectos. |
+| Abraham | abraham | app/joven, features/joven, app/api/cv, data/seed/recursos.json. Funcionalidades 4 y 6, mazo del joven, "Mis matches" y entrega de microproyectos. P1: entrevista simulada adaptada a cada pyme y oportunidad (usa los datos de la oferta y las preguntas propias de la pyme). |
+| Felipe | felipe | app/pyme (salvo fondos), features/pyme, app/api/pyme. Funcionalidad 7 (incluye el campo de preguntas propias de la pyme), mazo de candidatos, publicación y revisión de microproyectos. |
 | Débora | debora | app/pyme/fondos, features/fondos, app/api/fondos, data/seed/programas.json, README.md y docs/. Funcionalidad 8, README, docs/DEMO.md y pruebas del guion completo. P1: panel de impacto. |
 
 Reglas para no chocar versiones:
@@ -329,3 +359,4 @@ Pendiente de ejecución. Anotar aquí qué devolvió el agente, el enlace al có
 
 - v1 (2026-12-15): versión inicial, que combina los cuatro prompts del equipo.
 - v2 (2026-12-15): nombre SIPI y división del trabajo entre Carlos, Abraham, Felipe y Débora, con una rama por persona.
+- v3 (2026-12-15): entrevista simulada adaptada a cada pyme y oportunidad; la pyme puede agregar sus propias preguntas al publicar.

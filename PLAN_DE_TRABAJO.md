@@ -48,17 +48,17 @@ Las piezas compartidas (tipos, estado, IA, swipe) se **usan** desde cualquier la
 **Carlos:** crea el proyecto Next.js con shadcn, el selector de rol, `lib/types.ts` con todos los tipos, el estado con funciones de mentira (stubs), los datos de semilla básicos y la API de IA con respaldo. Lo sube a `main` y avisa por el grupo.
 
 Mientras tanto, sin tocar código del repo:
-- **Abraham:** prepara el texto del CV de Camila, las 4 mejoras esperadas, los recursos de aprendizaje y el diseño de las pantallas del joven.
-- **Felipe:** prepara las preguntas del asistente, las respuestas de Dulce Sur, el diagnóstico esperado y las fórmulas del simulador con números de prueba.
+- **Abraham:** prepara el texto del CV de Camila, las 4 mejoras esperadas, los recursos de aprendizaje, el diseño de las pantallas del joven y las preguntas y respuestas modelo de la entrevista de Camila con Dulce Sur (para el modo de respaldo).
+- **Felipe:** prepara las preguntas del asistente, las respuestas de Dulce Sur, el diagnóstico esperado, las fórmulas del simulador con números de prueba y las 2 o 3 preguntas propias que Dulce Sur haría en una entrevista.
 - **Débora:** verifica las cifras del pitch y los programas estatales (enlace oficial, institución, para quién es, estado) y arma `programas.json`.
 
 ### Bloque 1: cada uno su módulo (en su rama)
 
 Apenas la base esté en `main`, cada persona trae los cambios a su rama (ver comandos abajo) y construye lo suyo:
 
-- **Carlos:** `computeMatch` con pruebas, el componente de swipe, la lógica de likes y match mutuo, y los estados del microproyecto.
+- **Carlos:** `computeMatch` con pruebas, el componente de swipe, la lógica de likes y match mutuo, y los estados del microproyecto. Incluye desde el inicio en `lib/types.ts` los campos `preguntasPyme` y `queValora` en la oportunidad, para que Felipe y Abraham no tengan que esperar.
 - **Abraham:** perfil y CV con IA, brechas, "marcar curso como completado" que recalcula el match, mazo del joven, "Mis matches" y entrega del microproyecto.
-- **Felipe:** asistente y diagnóstico, simulador de contratación, publicar como empleo o microproyecto, mazo de candidatos y revisión de entregas.
+- **Felipe:** asistente y diagnóstico, simulador de contratación, publicar como empleo o microproyecto (con el campo opcional de preguntas propias de la pyme), mazo de candidatos y revisión de entregas.
 - **Débora:** sección de fondos (cuestionario, fichas, guía paso a paso y borrador de postulación con IA), README y `docs/DEMO.md`.
 
 **Integración frecuente:** cada vez que termines una parte que funciona (idealmente cada 1 a 1,5 horas), abre un Pull Request de tu rama a `main`. Carlos lo revisa y lo une. Ramas cortas = menos choques.
@@ -67,13 +67,31 @@ Apenas la base esté en `main`, cada persona trae los cambios a su rama (ver com
 
 - **Carlos** une todo y arregla lo que no calce.
 - **Débora** recorre el guion de Dulce Sur y Camila de punta a punta, también sin API key, y anota los errores para cada responsable.
-- Los demás corrigen lo suyo y, si sobra tiempo, hacen P1 (entrevista simulada: Abraham; panel de impacto: Débora).
+- Los demás corrigen lo suyo y, si sobra tiempo, hacen P1 (entrevista simulada adaptada: Abraham; panel de impacto: Débora).
 
 ### Bloque 3: congelamiento (última hora antes del pitch)
 
 - **`main` se congela:** solo entran arreglos de errores aprobados por Carlos.
 - Ensayo del pitch con la demo en vivo, al menos dos veces.
 - Respaldo: navegador abierto con la demo, el estado ya avanzado sembrado y una copia local del repo.
+
+## Entrevistas adaptadas a cada pyme y cada puesto
+
+La entrevista simulada **no es genérica**: el joven la inicia desde una oportunidad concreta ("Practicar entrevista para este puesto") y la IA hace de entrevistadora de **esa** pyme.
+
+- **Qué usa la IA:** rubro y problema de la pyme, tareas y requisitos del cargo o microproyecto, las preguntas propias que la pyme escribió al publicar, y el perfil del joven con sus brechas para esa oferta.
+- **Qué pregunta (4 o 5, una a la vez):** motivación por esa pyme, una conductual STAR sobre las tareas reales, una situacional sobre el problema concreto (en Dulce Sur: *"Un sábado llegan 30 pedidos por WhatsApp, ¿cómo los ordenas?"*), una sobre su brecha principal y las preguntas propias de la pyme.
+- **Qué devuelve:** retroalimentación por respuesta, una respuesta modelo STAR sin inventar experiencia, un puntaje con rúbrica y qué preparar antes de la entrevista real con esa pyme.
+- **Privacidad:** es solo para practicar. La pyme no la ve y no afecta el match.
+
+| Quién | Qué hace |
+|---|---|
+| Carlos | Agrega `preguntasPyme` y `queValora` a la oportunidad en `lib/types.ts` y prepara en `lib/ai` la llamada de entrevista con su respaldo. |
+| Felipe | Agrega al formulario de publicación los campos "Preguntas que te gustaría hacer" y "Qué valoras en quien postule". |
+| Abraham | Construye la pantalla de entrevista (botón en la oferta, chat, retroalimentación, aviso en "Mis matches"). |
+| Débora | Prueba la entrevista con al menos 2 ofertas distintas y verifica que las preguntas cambien según la pyme. |
+
+Sigue siendo **P1**: se hace después de que el guion principal funcione.
 
 ## Comandos de Git (copiar y pegar)
 
