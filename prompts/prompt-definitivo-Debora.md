@@ -1,4 +1,4 @@
-# Prompt definitivo: plataforma de match joven ↔ pyme
+# Prompt definitivo: SIPI, match joven ↔ pyme
 
 - **Autor:** Debora (a partir de los prompts de Felipe, Krloz y Abraham)
 - **Fecha:** 2026-12-15
@@ -15,7 +15,9 @@
 | Guía de fondos paso a paso, curso completado que sube el match en vivo | Abraham (Gemini) |
 | Swipe con match mutuo, borrador de postulación a fondos con IA | Nuevo |
 
-**Pendiente de decidir en equipo:** nombre final (aquí se usa `[NOMBRE]`), stack si el equipo prefiere otro, y cifras del pitch (todas marcadas como *por verificar*).
+**Decidido:** el nombre es **SIPI** (Sistema Inteligente de Productividad e Inserción). El trabajo se reparte entre 4 personas según [`PLAN_DE_TRABAJO.md`](../PLAN_DE_TRABAJO.md).
+
+**Pendiente:** cifras del pitch (todas marcadas como *por verificar*).
 
 ## Prompt
 
@@ -31,7 +33,8 @@ Combinamos las dos líneas del desafío:
 - Línea 1 · Acceso al primer empleo: facilitar la inserción laboral de jóvenes sin experiencia.
 - Línea 2 · Pymes que generan empleo: fortalecer a las pymes para que generen más y mejores oportunidades para jóvenes.
 
-Producto: "[NOMBRE]" (nombre provisional, déjalo en una constante fácil de cambiar).
+Producto: "SIPI" (Sistema Inteligente de Productividad e Inserción).
+Eslogan: "Impulsamos pymes, conectamos talentos."
 Concepto: un "tinder" entre jóvenes y pymes. El joven desliza oportunidades
 (empleos, prácticas y microproyectos pagados); la pyme desliza candidatos. Solo
 cuando AMBOS dicen "sí" hay match y se desbloquea el contacto. Alrededor del
@@ -265,13 +268,45 @@ estatales. Incluir el estado ya avanzado del paso 7 como respaldo.
 Además, `docs/DEMO.md` con el guion paso a paso, cómo restablecer y qué hacer si
 falla la API.
 
+# Trabajo en equipo (4 personas, 4 agentes en paralelo)
+
+Somos 4 personas y cada una trabaja con su propio agente, en su propia rama de
+Git. Lee `PLAN_DE_TRABAJO.md` en la raíz del repo: ahí está qué carpetas son de
+quién. Al final de este prompt te diré quién soy.
+
+| Persona | Rama | Responsable de |
+|---|---|---|
+| Carlos | carlos | Base del proyecto, configuración y dependencias, lib/types.ts, lib/store, lib/match (computeMatch y pruebas), lib/ai (Claude y respaldo), components/swipe, datos de semilla de jóvenes, pymes y oportunidades. Integrador de main. Funcionalidades 1, 2 y 3, y la lógica de estados de la 5. |
+| Abraham | abraham | app/joven, features/joven, app/api/cv, data/seed/recursos.json. Funcionalidades 4 y 6, mazo del joven, "Mis matches" y entrega de microproyectos. P1: entrevista simulada. |
+| Felipe | felipe | app/pyme (salvo fondos), features/pyme, app/api/pyme. Funcionalidad 7, mazo de candidatos, publicación y revisión de microproyectos. |
+| Débora | debora | app/pyme/fondos, features/fondos, app/api/fondos, data/seed/programas.json, README.md y docs/. Funcionalidad 8, README, docs/DEMO.md y pruebas del guion completo. P1: panel de impacto. |
+
+Reglas para no chocar versiones:
+- Modifica SOLO las carpetas de la persona que te lo pide. Puedes usar (importar)
+  lo compartido, pero no lo edites.
+- Los archivos compartidos (package.json, configuración, app/layout.tsx,
+  globals.css, components/ui, lib/types.ts, lib/store, lib/ai, components/swipe)
+  son de Carlos. Si falta algo ahí, NO lo cambies: dime exactamente qué tipo,
+  función o paquete falta para pedírselo a Carlos, y mientras tanto usa un dato
+  local temporal dentro de tus carpetas, marcado con `// TODO: mover a compartido`.
+- No instales dependencias salvo que seas Carlos.
+- No hagas push a main, ni push --force, ni resuelvas conflictos sin avisar.
+  Trabaja en la rama de la persona y haz commits pequeños y frecuentes.
+
 # Cómo trabajar
 
-1. Inspecciona el repo. Comunica en pocas líneas el plan, la estructura de
-   carpetas y el modelo de datos (Joven, Pyme, Oportunidad, Like, Match,
-   Microproyecto, Evidencia, Recurso, Programa) y empieza sin esperar.
-2. Construye en el orden de P0. Después de cada bloque, deja la app ejecutable,
-   corre build y pruebas, y di cómo probarlo.
+1. Revisa en qué rama estás e inspecciona el repo.
+   - Si eres el agente de Carlos y el proyecto no existe: crea la base (Next.js,
+     shadcn, selector de rol, lib/types.ts con el modelo completo: Joven, Pyme,
+     Oportunidad, Like, Match, Microproyecto, Evidencia, Recurso, Programa; el
+     store con funciones stub y los datos de semilla mínimos) lo antes posible,
+     para que el equipo la traiga a sus ramas.
+   - Si eres el agente de otra persona: trabaja sobre la base que está en main.
+     Si todavía no existe, avísame y prepara solo contenido (textos, datos de
+     prueba, componentes aislados) dentro de tus carpetas.
+2. Comunica en pocas líneas tu plan y empieza sin esperar. Construye tus partes
+   en el orden de P0. Después de cada bloque, deja la app ejecutable, corre build
+   y pruebas, y di cómo probarlo.
 3. Primero que el guion de la demo funcione perfecto; después P1.
 4. No presentes como hecho nada que no hayas probado. No hagas push ni
    despliegues sin autorización del equipo.
@@ -285,7 +320,7 @@ Pendiente de ejecución. Anotar aquí qué devolvió el agente, el enlace al có
 
 ## Notas y mejoras
 
-- **Antes de ejecutarlo:** reemplazar `[NOMBRE]` (opciones: SIPI, PrimerMatch, Impulso u otro) y confirmar el stack si quien programa prefiere otro.
+- **Al ejecutarlo:** pegar el prompt en el agente, dentro de tu rama, y agregar al final: *"Soy [TU NOMBRE]. Trabaja solo en mis carpetas según `PLAN_DE_TRABAJO.md`."*
 - **Cifras sin verificar:** el prompt no incluye cifras a propósito. Las de Impulso (23,5 % de desempleo juvenil según el CEP y 1.998.178 microemprendedores) sirven como punto de partida, pero hay que comprobarlas en la fuente antes del pitch.
 - **Si falta tiempo, recortar en este orden:** P1 completo, simulador de contratación, borrador de postulación. Nunca recortar el swipe, el match mutuo ni el microproyecto.
 - **Pendiente:** que Abraham vuelva a subir su prompt completo (el archivo quedó cortado).
@@ -293,3 +328,4 @@ Pendiente de ejecución. Anotar aquí qué devolvió el agente, el enlace al có
 ## Versiones
 
 - v1 (2026-12-15): versión inicial, que combina los cuatro prompts del equipo.
+- v2 (2026-12-15): nombre SIPI y división del trabajo entre Carlos, Abraham, Felipe y Débora, con una rama por persona.
