@@ -270,13 +270,14 @@ def sipi_eliminar_datos(e: Estado, d: dict, _r):
 ROLES = ("pyme", "joven")
 MAX_HISTORIAL = 12
 MAX_TEXTO = 4000
+MAX_CV = 6000  # La pantalla "Mi currículum" muestra este mismo límite.
 
 
-def _texto(valor, campo: str) -> str:
+def _texto(valor, campo: str, maximo: int = MAX_TEXTO) -> str:
     texto = " ".join(str(valor or "").split())
     if not texto:
         raise ErrorDemo(f"Falta {campo}.")
-    return texto[:MAX_TEXTO]
+    return texto[:maximo]
 
 
 @accion
@@ -323,7 +324,7 @@ def sipi_revisar_cv(e: Estado, d: dict, _r):
     if d.get("consentimiento") is not True:
         raise ErrorDemo("Antes de revisar tu CV con IA necesitamos tu autorización.")
     joven = e.jovenes[d.get("joven_id", "camila")]
-    resultado = ia.revisar_cv(_texto(d.get("texto"), "el texto del CV"), consentimiento=True)
+    resultado = ia.revisar_cv(_texto(d.get("texto"), "el texto del CV", MAX_CV), consentimiento=True)
     guardado = not resultado["modo_demo"] or joven.id == "camila"
     if guardado:
         joven.perfil_cv = resultado["datos"]["perfil"]

@@ -1,2 +1,4 @@
-{{ui.titulo('Oportunidades','Ofertas de ejemplo para dar tu primer paso')}}
-{% include 'joven/lista.html' %}
+{# Mazo de oportunidades del joven (P0 · punto 3 del prompt).
+   Se conecta automáticamente al estado mediante comun/mazo.js. #}
+{{ui.titulo('Oportunidades','Desliza las ofertas ordenadas según tu compatibilidad con el puesto.',ui.boton('ymatch','Mis matches',true))}}
+{{ui.mazo('joven')}}
