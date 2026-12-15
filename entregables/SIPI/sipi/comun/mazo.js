@@ -201,6 +201,14 @@ function iniciarMazo(raiz) {
       texto.append(el("strong", "", recurso.titulo),
         el("small", "", `${recurso.institucion} · ${recurso.horas} h · ${recurso.costo}`),
         el("small", "", `Tarea práctica: ${recurso.tarea}`));
+      // Solo enlaces https verificados; los pendientes no se muestran como link.
+      if (/^https:\/\//.test(recurso.enlace)) {
+        const enlace = el("a", "mazoEnlace", `Abrir el curso en ${recurso.institucion}`);
+        enlace.href = recurso.enlace;
+        enlace.target = "_blank";
+        enlace.rel = "noopener noreferrer";
+        texto.append(enlace);
+      }
       const boton = el("button", "button ghost", "Marcar como completado");
       boton.addEventListener("click", () => completar(recurso.habilidad, boton));
       li.append(texto, boton);

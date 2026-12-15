@@ -1,8 +1,12 @@
 """Puente entre las pantallas y el estado: sesiones separadas y errores sin caídas."""
 
+import os
+
+# Las pruebas nunca llaman a la API real, aunque haya clave en .env o en el entorno.
+os.environ["ANTHROPIC_API_KEY"] = ""
+
 import inspect
 import json
-import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -118,6 +122,11 @@ class AccionesIATest(unittest.TestCase):
         for (rol, texto), destino in destinos.items():
             r = a.sipi_chat({**self.s, "rol": rol, "historial": [{"de": "usuario", "texto": texto}]})
             self.assertEqual(r["datos"]["accion_sugerida"], destino, texto)
+
+        # Con la lista de pantallas del rol, una sugerencia que no existe se descarta.
+        r = a.sipi_chat({**self.s, "rol": "pyme", "pantallas": {"chat": "Asistente"},
+                         "historial": [{"de": "usuario", "texto": "Sí, ver el borrador"}]})
+        self.assertEqual(r["datos"]["accion_sugerida"], "")
 
         saludo = a.sipi_chat({**self.s, "rol": "joven"})
         self.assertTrue(saludo["datos"]["opciones"])

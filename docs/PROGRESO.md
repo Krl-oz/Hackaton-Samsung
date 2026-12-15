@@ -76,11 +76,14 @@ Hecho
 - Privacidad: el perfil del joven es invisible por defecto (en la semilla solo Camila dio su consentimiento). Mostrarlo exige consentimiento (`sipi_visibilidad`); si un joven oculto dice "Me interesa", el mazo se lo ofrece.
 - La tarjeta del candidato tiene "Resumen con IA" para la pyme: anónimo y sin recomendar contratar ni descartar.
 - Persistencia: cada pestaña guarda su estado en `.sesiones/<id>.json` y lo recupera al recargar o reiniciar el servidor. La semilla no cambia; el chat y el CV no se guardan.
-- 60 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
+- Recursos de aprendizaje con enlaces reales, verificados el 2026-12-15: edX (UPV), Canva Design School, Meta Blueprint, Sercotec y Pymes en Línea, Duolingo, MDN y WhatsApp Business. Todos son gratis; los de Sercotec piden ClaveÚnica o una cuenta Sercotec. Fotografía y redacción son las coincidencias más parciales: no hay un curso gratis y verificado exacto. El mazo muestra el enlace en cada recurso.
+- IA probada con una clave real: las 6 funciones responden con IA, en 3 a 7 s. Se corrigió que la IA leía "suficiente" como "el perfil alcanza". El chat solo puede sugerir pantallas que existen en el rol.
+- La clave va en `entregables/SIPI/.env` (no se sube a Git; `app.py` lo lee). Las pruebas nunca usan la clave real.
+- 62 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
 Pendiente
-- Probar la IA con una clave real (solo se probó el modo demo) y con Python 3.12, como pide el prompt (el entorno local usa 3.13).
-- Enlaces reales de los recursos en `semilla.json` (hoy `TODO: verificar`).
+- Probar con Python 3.12, como pide el prompt (el entorno local usa 3.13).
+- Al integrar: arreglar entre todos "Preparar mi postulación" (ver el aviso para Débora).
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo

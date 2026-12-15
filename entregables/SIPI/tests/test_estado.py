@@ -1,5 +1,10 @@
 """Pruebas del estado de la demo siguiendo el guion de Camila y Dulce Sur."""
 
+import os
+
+# Las pruebas nunca llaman a la API real, aunque haya clave en .env o en el entorno.
+os.environ["ANTHROPIC_API_KEY"] = ""
+
 import json
 import tempfile
 import unittest
@@ -105,6 +110,13 @@ class EstadoTest(unittest.TestCase):
         otra = nuevo_estado()
         self.e.completar_curso("camila", "Excel intermedio")
         self.assertNotIn("Excel intermedio", otra.jovenes["camila"].habilidades)
+
+    def test_recursos_con_enlace_verificado(self):
+        for r in self.e.recursos:
+            with self.subTest(r.id):
+                self.assertTrue(r.enlace.startswith("https://"), r.enlace)
+                self.assertTrue(r.revisado)
+                self.assertIn("Gratis", r.costo)
 
     def test_pasos_de_la_demo(self):
         def ids(e):

@@ -2017,3 +2017,15 @@ dialog.confirmar::backdrop {
   gap: 10px;
   margin-top: 14px;
 }
+
+.mazoEnlace {
+  display: inline-block;
+  margin-top: 4px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.mazoEnlace:hover {
+  color: var(--fg);
+}
