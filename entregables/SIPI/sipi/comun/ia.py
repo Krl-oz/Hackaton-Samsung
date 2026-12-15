@@ -1,7 +1,7 @@
 """IA de SIPI con respaldo: la demo nunca se cae.
 
 Todas las funciones devuelven ``{"datos": {...}, "modo_demo": bool}``. Si no hay
-``ANTHROPIC_API_KEY``, la API falla, tarda más de 15 s o responde algo que no calza
+``ANTHROPIC_API_KEY``, la API falla, supera el tiempo de espera o responde algo que no calza
 con el esquema, se usa una respuesta de respaldo y ``modo_demo`` queda en True para
 mostrarlo discretamente en la UI.
 
@@ -23,8 +23,8 @@ from typing import Any, Callable
 from .match import Resultado
 from .modelos import Joven, Oportunidad, Pyme
 
-MODELO = "claude-sonnet-5-5"
-TIEMPO_MAX = 15  # segundos
+MODELO = os.environ.get("SIPI_MODELO") or "claude-sonnet-5-5"
+TIEMPO_MAX = 40  # segundos para respuestas estructuradas
 log = logging.getLogger(__name__)
 
 SISTEMA = """Eres el asistente de SIPI, una plataforma que conecta jóvenes sin experiencia \
@@ -69,17 +69,17 @@ LISTA_TEXTO = {"type": "array", "items": TEXTO}
 
 
 def ia_disponible() -> bool:
-    return bool(os.environ.get("ANTHROPIC_API_KEY")) and os.environ.get("SIPI_IA", "").lower() != "off"
+    return bool(os.environ.get("ANTHROPIC_API_KEY", "").strip()) and os.environ.get("SIPI_IA", "").lower() != "off"
 
 
 def generar(tarea: str, datos: dict, esquema: dict, respaldo: Callable[[], dict]) -> dict:
     """Pide a Claude un JSON con ``esquema``. Ante cualquier problema usa ``respaldo``."""
     if not ia_disponible():
-        return {"datos": respaldo(), "modo_demo": True}
+        return {"datos": respaldo(), "modo_demo": True, "motivo": "Claude está desactivado o falta configurar ANTHROPIC_API_KEY."}
     try:
         import anthropic
 
-        cliente = anthropic.Anthropic(timeout=TIEMPO_MAX, max_retries=0)
+        cliente = anthropic.Anthropic(timeout=15 if esquema is ESQUEMA_CHAT else TIEMPO_MAX, max_retries=0)
         respuesta = cliente.beta.messages.create(
             model=MODELO,
             max_tokens=4000,
@@ -100,8 +100,30 @@ def generar(tarea: str, datos: dict, esquema: dict, respaldo: Callable[[], dict]
             raise ValueError("La respuesta no cumple el esquema")
         return {"datos": resultado, "modo_demo": False}
     except Exception as error:  # noqa: BLE001 - la demo nunca puede caerse.
-        log.warning("IA no disponible para «%s»: %s. Se usa el respaldo.", tarea, error)
-        return {"datos": respaldo(), "modo_demo": True}
+        tipo = type(error).__name__
+        codigo = getattr(error, "status_code", None)
+        log.warning("Claude no disponible (%s, HTTP %s)", tipo, codigo)
+        if codigo in (401, 403):
+            motivo = "Claude rechazó la autorización. Revisa la clave y los permisos del modelo."
+        elif codigo == 429:
+            motivo = "Claude alcanzó el límite de solicitudes. Inténtalo más tarde."
+        elif "Timeout" in tipo:
+            motivo = "Claude superó el tiempo de espera. Vuelve a intentarlo."
+        elif codigo in (400, 404):
+            motivo = "Claude rechazó la solicitud. Revisa el modelo y la configuración de la API."
+        elif isinstance(error, (ValueError, StopIteration)):
+            motivo = "Claude no devolvió el formato esperado. Vuelve a intentarlo."
+        else:
+            motivo = "No se pudo conectar con Claude. Vuelve a intentarlo."
+        return {"datos": respaldo(), "modo_demo": True, "motivo": motivo}
+
+
+def exigir_claude(respuesta: dict) -> dict:
+    """Evita tratar un respaldo local como contenido generado."""
+    if respuesta.get("modo_demo") is not False:
+        from .estado import ErrorDemo
+        raise ErrorDemo(respuesta.get("motivo") or "Claude no está disponible.")
+    return respuesta
 
 
 def _perfil(joven: Joven) -> dict:
@@ -247,7 +269,7 @@ def diagnosticar_pyme(pyme: Pyme, respuestas: dict) -> dict:
                 "advertencias": ["Respuesta de ejemplo: completa habilidades, entregable y pago antes de publicar."]}
 
     return generar(
-        "Haz un diagnóstico breve de la pyme y propone de 1 a 3 acciones de crecimiento. Para "
+        "Haz un diagnóstico breve y propón una acción de crecimiento concreta. Para "
         "cada una, el perfil joven que podría ejecutarla y un borrador de oferta editable "
         "(microproyecto de 1 a 4 semanas con pago mayor a cero, o empleo). Advierte si se pide "
         "más experiencia de la necesaria para un cargo de entrada. No garantices resultados.",
@@ -364,6 +386,8 @@ def responder_chat(rol: str, historial: list[dict], contexto: dict,
     ``accion_sugerida`` es una clave de pantalla o acción que el usuario debe confirmar.
     """
     return generar(
+        "Si hay una pregunta_base, respeta exactamente su tema y las unidades solicitadas. "
+        "Si el usuario pide aclaración, respóndele primero. Con ficha_completa pide confirmar sin más preguntas. "
         f"Eres el asistente de SIPI para el rol {rol}. Haz una sola pregunta a la vez y, al "
         "final, sugiere una acción que el usuario pueda revisar y confirmar. Ofrece de 2 a 4 "
         "respuestas rápidas en «opciones». Nunca publiques, postules ni digas «sí» por el usuario.",

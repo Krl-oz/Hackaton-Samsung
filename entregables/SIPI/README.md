@@ -10,9 +10,7 @@ app_file: app.py
 
 # SIPI · Impulsamos pymes, conectamos talentos
 
-Prototipo de Gradio con dos vistas. Dulce Sur busca ayuda para ordenar los pedidos y Camila quiere sumar su primera experiencia laboral. **Probar demostración** recorre diez pantallas.
-
-Ya funcionan el motor de compatibilidad, el estado de la demo (likes, match mutuo y microproyectos), la IA con modo de respaldo, el mazo de swipe y la sección **Fondos y subsidios**. Varias pantallas todavía muestran ejemplos fijos mientras cada integrante las conecta al estado. Los pagos nunca se procesan: se muestran como acordados.
+SIPI conecta negocios y jóvenes. La aplicación conserva perfiles y oportunidades iniciales de prueba. El recorrido guiado y la presentación automática se retiraron. No procesa pagos ni envía postulaciones.
 
 ## Iniciar
 
@@ -45,7 +43,7 @@ Para crear el entorno en Windows desde PowerShell, usa `py -3.12 -m venv .venv` 
 
 ## Cómo está construida
 
-`app.py` monta un `gr.Blocks` con un componente `gr.HTML`. Python y Jinja generan las vistas desde los módulos. `sipi/comun/ui.html` contiene elementos compartidos y `sipi/comun/navegacion.js` cambia las pantallas en el navegador. El selector de rol y el índice del recorrido son locales a la pestaña. El recorrido se edita en `sipi/datos/recorrido.json`.
+`app.py` monta un `gr.Blocks` con un componente `gr.HTML`. Python y Jinja generan las vistas desde los módulos. `sipi/comun/ui.html` contiene elementos compartidos y `sipi/comun/navegacion.js` cambia las pantallas en el navegador. El rol seleccionado se conserva en la pestaña.
 
 Cada módulo tiene una lista `acciones` con sus funciones de Python para `server_functions` de Gradio. Las acciones compartidas están en `sipi/comun/acciones.py` (ver la sección siguiente). Si tu pantalla necesita eventos, crea `eventos.js` junto al `__init__.py` de tu módulo. Registra el evento en `panel` y comprueba `panel.dataset.vista` antes de actuar. Por ejemplo, en la vista del CV ese valor es `cv`, y puedes limitar sus estilos con `.screens[data-vista="cv"]`.
 
@@ -98,8 +96,6 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 | `sipi_publicar` | campos de `Oportunidad` | la `oportunidad` publicada (valida pago mayor a cero y 1 a 4 semanas) |
 | `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista (simulada) |
 | `sipi_microproyecto` | `match_id`, `paso` (`iniciar`, `entregar`, `ajustes`, `aprobar`), `texto` | la `ficha` actualizada; al aprobar se crea la evidencia |
-| `sipi_restablecer` | `avanzado` (opcional) | estado inicial, o el paso 7 del guion con la entrega lista |
-| `sipi_preparar_paso` | `paso` (1 a 4) | carga el estado sembrado de ese paso de la demo |
 | `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
 | `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
 
@@ -107,33 +103,15 @@ El estado vive en memoria por pestaña: recargar la página empieza de cero. Par
 
 **Datos para tus plantillas.** Si tu `__init__.py` define un diccionario `globales`, sus claves quedan disponibles en todas las plantillas. Usa nombres propios de tu módulo para no chocar.
 
-**IA.** Sin `ANTHROPIC_API_KEY`, o si la API falla o tarda más de 15 s, cada función de `ia.py` responde con un respaldo y `modo_demo: true`. Con `SIPI_IA=off` se fuerza el modo demo para ensayar.
+## Verificar Claude
 
-## Modo presentación (demo de 1 minuto)
+Arranca el servidor desde una terminal donde esté configurada la variable de entorno `ANTHROPIC_API_KEY`. La clave se usa solo desde Python. Para cambiar de modelo usa `SIPI_MODELO`. Si `SIPI_IA=off`, el servidor desactiva las consultas. No subas claves a Git.
 
-Abre la app con `?presentar` al final de la dirección (por ejemplo `http://127.0.0.1:7860/?presentar`) o pulsa **P**. Aparece una barra con los 4 pasos del guion de [`Presentacion/guion-pitch.md`](../../Presentacion/guion-pitch.md). Los pasos y sus pantallas se editan en `sipi/datos/presentacion.json`.
+En **Pyme → Configuración → Comprobar conexión**, SIPI envía una consulta sin la ficha y valida la respuesta. Cada solicitud a Claude puede generar un cargo. Los chats tienen 15 segundos de espera de red y las respuestas estructuradas 40. El campo interno `modo_demo` distingue un resultado local de una respuesta real.
 
-| Tecla | Qué hace |
-|---|---|
-| **1** a **4** | Va a la pantalla del paso y conserva lo que se hizo en vivo. |
-| **Mayús + 1** a **4**, o **Respaldo** | Carga el estado sembrado de ese paso y va a su pantalla. Es el plan B si algo falla. |
-| **R** dos veces, o **Restablecer** dos veces | Vuelve al paso 1 con el estado inicial. |
-| **P** | Muestra u oculta la barra. |
+Sin Claude se mantiene el formulario manual y el cálculo de compatibilidad. Las pantallas avisan si no se puede generar el diagnóstico, el plan, la mejora de una oferta, el análisis del CV o la entrevista. Fondos permite elegir entre una plantilla y una redacción con Claude. El CV requiere consentimiento explícito y no se guarda en el perfil.
 
-Las teclas no actúan mientras se escribe en un campo.
-
-| Paso | Pantalla | Estado sembrado |
-|---|---|---|
-| 1 · Publicar | `diagnosis` | Dulce Sur con el microproyecto `ds-catalogo` en **borrador** (`activa: false`). Publicarlo con `sipi_publicar` y el mismo `id` lo activa. |
-| 2 · Curso y match | `jobs` | Publicado: Camila lo ve primero, con 71 % y la brecha "Excel intermedio". |
-| 3 · ¡Es un match! | `matches` | Camila completó el curso y dijo "Me interesa": la pyme la ve como "Camila R.". |
-| 4 · Portafolio | `yprofile` | Siempre sembrado ("dos semanas después"): entrega aprobada y evidencia "revisado por Dulce Sur" en el portafolio. |
-
-Al abrir la barra desde la portada, la demo parte sembrada en el paso 1. Si el botón de publicar del paso 1 todavía no está conectado, usa **Mayús + 2** para seguir.
-
-## Compartir la maqueta
-
-Para preparar un Space de Gradio, usa el **contenido de esta carpeta** como raíz del Space. Incluye `app.py`, `README.md`, `requirements.txt` y todo `sipi/`. Deja fuera el entorno virtual y las credenciales. El archivo `.env.example` documenta `ANTHROPIC_API_KEY`, que en el Space se configura como secreto.
+La ficha, el plan y el borrador se conservan en la pestaña. Los datos de los dos perfiles son de prueba. No uses datos personales reales.
 
 ## Recursos visuales
 

@@ -1,5 +1,5 @@
 {% import 'comun/ui.html' as ui %}
-{% set nota = 'Maqueta visual · Datos ficticios' %}
+{% set nota = 'Espacio de trabajo' %}
 <div class="app" lang="es">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <linearGradient id="sipi1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5df0d2"/><stop offset="1" stop-color="#42aaff"/></linearGradient>
@@ -33,38 +33,9 @@
           <button data-go="pyme" data-selector="pyme">{{ui.icono('Store')}}Pyme</button>
           <button data-go="young" data-selector="joven">{{ui.icono('GraduationCap')}}Joven</button>
         </div>
-        <button class="text tourstart" aria-label="Probar demostración" data-paso="0">
-          {{ui.icono('CirclePlay',19)}}<span>Probar demostración</span>
-        </button>
       </div>
       <main class="canvas">
         <small class="mobileNote">{{nota}}</small>
-        <div class="tour" hidden>
-          <button aria-label="Paso anterior" data-accion="anterior">{{ui.icono('ArrowLeft')}}</button>
-          <label>
-            <small></small>
-            <span class="row"><span></span>{{ui.icono('ChevronDown',15)}}</span>
-            <select aria-label="Ir a pantalla">
-              {% for destino, texto in pasos %}<option value="{{destino}}">{{loop.index}} · {{texto}}</option>{% endfor %}
-            </select>
-          </label>
-          <button class="next" data-accion="siguiente"><span></span>{{ui.icono('ArrowRight')}}</button>
-          <button aria-label="Reiniciar recorrido" data-paso="0">{{ui.icono('RotateCcw')}}</button>
-          <button aria-label="Salir del recorrido" data-accion="salir">{{ui.icono('X')}}</button>
-          <i></i>
-        </div>
-        <div class="presentar row" role="toolbar" aria-label="Modo presentación. Teclas 1 a 4: ir al paso. Mayúscula más número: cargar el respaldo. R dos veces: restablecer. P: salir." hidden>
-          <strong class="presentarMarca">{{ui.icono('CirclePlay',17)}}Presentación</strong>
-          {% for p in presentacion %}
-          <button class="presentarPaso" data-presentar="{{loop.index}}" data-destino="{{p.destino}}"{% if p.get('siembra') %} data-siembra{% endif %} title="{{p.titulo}} · tecla {{loop.index}}">
-            <b>{{loop.index}}</b><span>{{p.corto}}</span>
-          </button>
-          {% endfor %}
-          <button class="presentarAccion" data-presentar-respaldo title="Cargar el estado sembrado del paso actual · Mayús + número">{{ui.icono('Layers3',16)}}Respaldo</button>
-          <button class="presentarAccion" data-presentar-reiniciar title="Volver al inicio de la demo · R dos veces">{{ui.icono('RotateCcw',16)}}<span>Restablecer</span></button>
-          <button class="presentarAccion" data-presentar-salir aria-label="Salir del modo presentación · P">{{ui.icono('X',16)}}</button>
-          <small class="presentarEstado" aria-live="polite"></small>
-        </div>
         <div class="screens" tabindex="-1"></div>
       </main>
     </div>
@@ -73,7 +44,7 @@
     <div class="row split"><small class="row">{{ui.icono('Eye',16)}}{{nota}}</small>
       <button aria-label="Cerrar" data-accion="cerrar">{{ui.icono('X')}}</button>
     </div>
-    <h2 id="pick">Elige una vista</h2><p>Explora la experiencia con dos perfiles de ejemplo.</p>
+    <h2 id="pick">Elige una vista</h2><p>Selecciona el perfil que quieres usar.</p>
     <button class="listitem" data-go="pyme">{{ui.ficha('Store')}}
       <span class="grow"><strong>Quiero impulsar mi pyme</strong><small>{{oferta.empresa}} · Santiago</small></span>{{ui.icono('ChevronRight')}}
     </button>
@@ -86,10 +57,3 @@
 {% for clave, vista in vistas.items() %}
 <template id="{{clave}}" data-panel="{{vista.rol}}">{% include vista.archivo %}</template>
 {% endfor %}
-{% for persona in personas %}
-<template id="profile-{{loop.index0}}" data-panel="pyme">
-  {% set indice = loop.index0 %}
-  {% include 'pyme/perfil.html' %}
-</template>
-{% endfor %}
-<template id="summary" data-panel="pyme">{% include 'fondos/resumen.html' %}</template>

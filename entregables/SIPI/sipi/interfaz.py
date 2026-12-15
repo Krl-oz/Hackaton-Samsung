@@ -42,10 +42,7 @@ def construir(modulos):
         if css.is_file():
             estilos.append(css.read_text(encoding="utf-8"))
 
-    contenido = env.get_template("comun/base.html").render(
-        vistas=vistas, pasos=json.loads(leer("datos/recorrido.json")),
-        presentacion=json.loads(leer("datos/presentacion.json")),
-    )
+    contenido = env.get_template("comun/base.html").render(vistas=vistas)
     css = "\n".join(estilos)
     return {
         "contenido": contenido,

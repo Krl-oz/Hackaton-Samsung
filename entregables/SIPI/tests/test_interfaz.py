@@ -59,7 +59,7 @@ class InterfazTest(unittest.TestCase):
     def test_enlaces_y_recorrido(self):
         rutas = self.rutas
         self.assertFalse(rutas.enlaces - {"home"} - rutas.vistas.keys())
-        self.assertTrue(rutas.recorrido)
+        self.assertFalse(rutas.recorrido)
         self.assertFalse(set(rutas.recorrido) - rutas.vistas.keys())
         self.assertEqual(set(rutas.vistas), (rutas.enlaces - {"home"}) | set(rutas.recorrido))
         self.assertCountEqual(rutas.titulos, [None, *rutas.vistas])
@@ -76,14 +76,9 @@ class InterfazTest(unittest.TestCase):
         self.assertIn("data:image/webp;base64,", self.vista["estilos"])
         self.assertTrue(self.vista["fuente"].startswith("d09GMg"))
 
-    def test_presentacion(self):
-        import json
-        from sipi.interfaz import leer
-        pasos = json.loads(leer("datos/presentacion.json"))
-        self.assertEqual(len(pasos), 4)
-        for paso in pasos:
-            self.assertIn(paso["destino"], self.rutas.vistas)
-        self.assertEqual(self.vista["contenido"].count("data-presentar="), 4)
+    def test_sin_presentacion(self):
+        for texto in ("data-presentar=", "data-paso=", "Probar demostración", "Maqueta visual"):
+            self.assertNotIn(texto, self.vista["contenido"])
 
     def test_rutas_duplicadas(self):
         with self.assertRaisesRegex(ValueError, "Ruta repetida"):

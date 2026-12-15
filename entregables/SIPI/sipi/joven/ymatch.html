@@ -1,10 +1,2 @@
-{{ui.titulo('Mis matches','Microproyecto pagado de ejemplo')}}
-<div class="pair">
-  {% include 'comun/oferta.html' %}
-  {% call ui.caja('Compatibilidad de ejemplo') %}
-    {{ui.anillo(personas[0].match,88)}}
-    {{ui.detalles([('Pago acordado',oferta.pago),('Plazo',oferta.plazo),('Experiencia previa','Opcional')])}}
-    {{ui.boton('status','Ver mis postulaciones')}}
-    {{ui.boton('ychat','¿Por qué este porcentaje?', true)}}
-  {% endcall %}
-</div>
+{{ui.titulo('Mis matches','Oportunidades con interés mutuo',ui.boton('jobs','Ver oportunidades'))}}
+<section class="fp" data-mis-matches aria-live="polite">Cargando…</section>

@@ -9,7 +9,7 @@ from sipi.interfaz import construir, leer, navegacion
 
 def crear_app() -> gr.Blocks:
     modulos = (pyme, fondos, joven)
-    with gr.Blocks(title="SIPI · Maqueta visual", fill_width=True, analytics_enabled=False) as demo:
+    with gr.Blocks(title="SIPI · Pymes y talento", fill_width=True, analytics_enabled=False) as demo:
         gr.HTML(
             '<div id="sipi-root"></div>',
             elem_id="sipi-frame",

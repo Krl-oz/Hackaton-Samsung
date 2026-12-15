@@ -1,6 +1,8 @@
 """Panel de la pyme. Cada clave corresponde a una plantilla HTML de esta carpeta."""
 
-from .asistente import pyme_asistente
+from .asistente import pyme_asistente, pyme_revisiones
+
+from .crecimiento import pyme_panel, pyme_plan, pyme_mejorar
 
 rol = "pyme"
 menu = {
@@ -14,4 +16,4 @@ menu = {
     "applications": ("Postulaciones", "CalendarClock"),
     "settings": ("Configuración", "Settings"),
 }
-acciones = [pyme_asistente]
+acciones = [pyme_asistente, pyme_revisiones, pyme_panel, pyme_plan, pyme_mejorar]

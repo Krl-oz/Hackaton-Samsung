@@ -1,24 +1,16 @@
-{% import 'pyme/componentes.html' as negocio %}
 <section class="spotlight">
   <div class="kicker">Panel de mi pyme</div>
-  <h1>Hola, {{oferta.empresa}}</h1><p>Tu próxima oportunidad está en los pedidos digitales.</p>
-  <button class="button primary" data-go="chat">{{ui.icono('Sparkles',18)}}Iniciar diagnóstico</button>
+  <h1>Hola, <span data-negocio>Dulce Sur</span></h1>
+  <p data-pyme-resumen>Cuéntanos qué quieres resolver y arma tu plan de crecimiento.</p>
+  <button class="button primary" data-go="chat">Revisar mi negocio {{ui.icono('ArrowRight',16)}}</button>
 </section>
-<div class="three">
-  {{ui.dato('Wallet','Presupuesto mensual','$400.000','mint')}}
-  {{ui.dato('UsersRound','Talentos destacados', personas|length ~ ' perfiles')}}
-  {{ui.dato('BriefcaseBusiness','Ofertas activas','1 oferta','violet')}}
+<div class="fp indicadores" data-panel-pyme aria-live="polite">
+{% for clave, titulo, destino in [('presupuesto','Presupuesto mensual','budget'),('ofertas','Ofertas activas','offers'),('candidatos','Personas por revisar','offers'),('matches','Matches','applications'),('activos','Proyectos en curso','applications'),('entregas','Entregas por revisar','applications')] %}
+<button class="card" data-go="{{destino}}"><small>{{titulo}}</small><strong data-indicador="{{clave}}">…</strong></button>
+{% endfor %}
 </div>
 <div class="pair">
-  {% call ui.caja('Oportunidades de crecimiento','diagnosis') %}{{negocio.prioridades()}}{% endcall %}
-  {% call ui.caja('Talentos recomendados','matches') %}
-    {% for p in personas[:3] %}{{ui.persona(loop.index0)}}{% endfor %}
-  {% endcall %}
+{% call ui.caja('Candidatos por oferta','offers') %}<div data-pendientes class="fp"></div>{% endcall %}
+{% call ui.caja('Plan de crecimiento','plan') %}<p data-meta>Define objetivos a 30, 60 y 90 días.</p>{{ui.boton('plan','Ver mi plan')}}{% endcall %}
 </div>
-<div class="pair">
-  {% call ui.caja('Diagnóstico del negocio','diagnosis') %}
-    <p data-pyme-resumen>Responde siete preguntas para descubrir qué tareas podrías delegar y qué perfil joven te podría ayudar.</p>
-    <button class="text" data-go="chat">Hablar con SIPI {{ui.icono('ChevronRight',16)}}</button>
-  {% endcall %}
-  {% call ui.caja('Próxima entrevista','applications') %}{{ui.entrevista()}}{% endcall %}
-</div>
+<section class="card box fp"><h3>Entrevistas agendadas</h3><div data-fechas></div></section>

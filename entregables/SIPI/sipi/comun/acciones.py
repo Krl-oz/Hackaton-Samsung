@@ -207,5 +207,5 @@ def sipi_modo_ia(e: Estado, d: dict, _r):
 acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
-    sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
+    sipi_microproyecto, sipi_eliminar_datos, sipi_modo_ia,
 ]

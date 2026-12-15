@@ -1,15 +1,10 @@
-{{ui.titulo('Asistente SIPI','Conversación de ejemplo')}}
-<div class="pair chatPair">
-  <div class="card chat">
-    <div class="row">{{ui.bot()}}<div><h3>SIPI</h3><small>Orientación laboral</small></div></div>
-    <p class="bubble">¡Hola, Camila! ¿Qué te gustaría saber sobre el microproyecto de Dulce Sur?</p>
-    <p class="bubble answer">¿Por qué me aparece este proyecto si solo sé Excel básico?</p>
-    <p class="bubble">Tu experiencia con Instagram sirve para el catálogo. Para la planilla piden Excel intermedio. ¿Quieres ver un curso para practicar?</p>
-    <button class="text" data-go="learn">Ver recurso {{ui.icono('ChevronRight',18)}}</button>
-    <div class="fakeInput row split" aria-disabled="true">Escribe tu respuesta… {{ui.icono('Send',18)}}</div>
-  </div>
-  {% call ui.caja('Tu experiencia') %}
-    {{ui.avatar(0,76)}}<h3>{{personas[0].name}}</h3><p>{{personas[0].area}}</p>
-    {{ui.tags(personas[0].skills)}}
-  {% endcall %}
-</div>
+{{ui.titulo('Asistente SIPI','Orientación laboral con Claude',ui.boton('jobs','Ver oportunidades'))}}
+<section class="card box fp">
+  <div data-hilo-joven class="fp" role="log"></div>
+  <form class="fp" data-consulta-joven>
+    <label>¿Qué quieres consultar?<textarea required maxlength="800" name="texto" placeholder="¿Cómo describo mi primer proyecto en el CV?"></textarea></label>
+    <small>No compartas información personal. El historial de esta conversación se borra al salir de la pantalla.</small>
+    <button class="button primary">Preguntar a Claude</button>
+    <p role="status"></p>
+  </form>
+</section>

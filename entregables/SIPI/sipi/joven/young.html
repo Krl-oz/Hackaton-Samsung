@@ -4,17 +4,10 @@
   <p>Tu talento vale, incluso si todavía no tienes experiencia.</p>
   <button class="button primary" data-go="jobs">{{ui.icono('Sparkles',18)}}Explorar oportunidades</button>
 </section>
-<div class="three">
-  {{ui.dato('UserRound','Mi perfil','85% completo')}}
-  {{ui.dato('Sparkles','Ofertas destacadas','3 oportunidades','violet')}}
-  {{ui.dato('CalendarClock','Postulación activa','1 entrevista','mint')}}
-</div>
 <div class="pair">
-  {% call ui.caja('Tu próxima entrevista','status') %}{{ui.entrevista(true)}}{% endcall %}
-  {% call ui.caja('Tus fortalezas','yprofile') %}
-    <div class="row">{{ui.avatar(0,55)}}<div><strong>{{personas[0].name}}</strong><small>{{personas[0].area}}</small></div></div>
-    {{ui.tags(personas[0].skills)}}
-    <p>Tu experiencia con Instagram puede ayudar a Dulce Sur a crear su catálogo.</p>
+  {% call ui.caja('Coincidencias y entrevistas','status') %}<div data-mis-matches>Cargando…</div>{% endcall %}
+  {% call ui.caja('Preparar mi postulación','cv') %}
+    <p>Revisa tu currículum o practica una entrevista para una oferta activa.</p>
+    {{ui.boton('cv','Revisar mi CV')}} {{ui.boton('ychat','Consultar a Claude',true)}}
   {% endcall %}
 </div>
-{% include 'joven/lista.html' %}

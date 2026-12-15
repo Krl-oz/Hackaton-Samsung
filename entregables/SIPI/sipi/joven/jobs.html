@@ -1,2 +1,9 @@
-{{ui.titulo('Oportunidades','Ofertas de ejemplo para dar tu primer paso')}}
-{% include 'joven/lista.html' %}
+{{ui.titulo('Oportunidades','Revisa las ofertas activas y practica una entrevista.')}}
+<section class="card box fp" data-practica>
+  <label>Preparar entrevista con Claude<select name="puesto" aria-label="Oferta para practicar"></select></label>
+  <button class="button ghost" data-preparar>Preparar entrevista</button>
+  <form hidden class="fp"><label><span data-pregunta></span><textarea name="texto" maxlength="1800" required></textarea></label>
+  <button class="button primary">Revisar respuesta</button></form>
+  <p role="status"></p><div data-feedback></div><button class="button ghost" hidden data-otra>Siguiente pregunta</button>
+</section>
+{{ui.mazo('joven')}}

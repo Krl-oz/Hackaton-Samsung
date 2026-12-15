@@ -200,3 +200,30 @@
   .pyme-conversacion .row small { font-size: 11px; }
   .pyme-formulario input { font-size: 16px; }
 }
+.fp {display:grid;gap:16px;margin:18px 0;min-width:0;overflow-wrap:anywhere}
+.fp .formGrid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.fp label {display:grid;gap:6px;align-content:start;font-weight:600;font-size:14px}
+.fp :is(input,textarea,select) {display:block;width:100%;min-width:0;padding:11px;border-radius:10px;border:1px solid #536687;background:#0a132a;color:var(--fg);font:inherit;font-weight:400}
+.fp textarea {min-height:86px;resize:vertical}
+.fp [role=alert] {color:#ffb7bb}
+.fp [hidden],.fp[hidden]{display:none!important}
+.fp .row,.pyme-propuesta .row{flex-wrap:wrap;gap:10px}
+.fp h3,.fp p{margin:0}
+.fp .card{display:grid;gap:12px;padding:20px}
+.pyme-propuesta button{margin-top:10px}
+
+.fp.indicadores,.fp.etapas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.indicadores button{text-align:left;color:inherit;cursor:pointer}
+.indicadores button:hover{border-color:#2963bf}
+.indicadores strong{font-size:clamp(19px,2.3vw,30px);letter-spacing:-.03em}
+.etapas article{align-content:start;grid-template-rows:auto auto 1fr auto}
+.etapas dl{display:grid;gap:6px;align-content:start;margin:0}
+.etapas dt{color:var(--blue);font-weight:700;margin-top:8px}
+.etapas dd{text-align:left;margin:0;line-height:1.45}
+.fp .sugerencia{padding:16px;background:#192a49;color:var(--fg);border-radius:16px;white-space:pre-wrap}
+.fp .sugerencia p{margin-bottom:12px}
+.fp [data-guardado]{font-size:13px;color:var(--mint)}
+.pyme-ayuda[aria-busy=true] .pyme-controles::before{content:"SIPI está preparando tu respuesta…";display:block;padding:8px;font-size:14px}
+@media(max-width:800px){.fp.etapas{grid-template-columns:1fr}.fp.indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}.fp .formGrid{grid-template-columns:1fr}.fp .button,.etapas button{white-space:normal;height:auto;min-height:44px}.fp.indicadores .card{padding:13px}}
+.fp :is(input,textarea,select):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.fp .sugerencia small {color:var(--mint)}

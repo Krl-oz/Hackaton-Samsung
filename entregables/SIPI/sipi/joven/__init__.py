@@ -11,4 +11,6 @@ menu = {
     "learn": ("Mejorar habilidades", "GraduationCap"),
     "ychat": ("Asistente SIPI", "MessagesSquare"),
 }
-acciones = []
+from .orientacion import joven_orientacion
+
+acciones = [joven_orientacion]

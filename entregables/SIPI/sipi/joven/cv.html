@@ -1,8 +1,8 @@
-{% set p = personas[0] %}
-{{ui.titulo('Mi currículum','Vista de documento · Ejemplo',ui.boton('ychat','Ver asistente'))}}
-<div class="paper">
-  {{ui.avatar(0,78)}}<h2>{{p.name}}</h2><p>{{p.area}} · {{p.city}}</p>
-  <h3>Formación</h3><p>Titulada de Técnico en Administración</p>
-  <h3>Proyectos</h3><p>{{p.project}}</p>
-  <h3>Habilidades</h3><p>{{p.skills|join(' · ')}}</p>
-</div>
+{{ui.titulo('Mi currículum','Revisa el contenido y recibe sugerencias de mejora.',ui.boton('ychat','Ver asistente'))}}
+<form class="card box fp" data-cv-joven>
+  <label>Texto del CV<textarea rows="9" name="texto" maxlength="10000" required placeholder="Pega el CV sin nombre, RUT, teléfono ni datos de contacto."></textarea></label>
+  <label class="row"><input type="checkbox" required name="permiso" style="width:auto">Autorizo enviar este texto a Claude para analizarlo. SIPI no lo guardará en mi perfil.</label>
+  <button class="button primary">Analizar con Claude</button>
+  <p role="status"></p>
+  <div class="fp" data-analisis></div>
+</form>

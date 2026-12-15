@@ -1,9 +1,2 @@
-{{ui.titulo('Mis postulaciones',oferta.titulo)}}
-<div class="pair">
-  {% call ui.caja('Mi próxima entrevista') %}
-    {{ui.entrevista(true)}}{{ui.boton('ymatch','Ver oferta')}}
-  {% endcall %}
-  {% call ui.caja('Proceso de selección') %}
-    {{ui.pasos(['Postulación recibida','Interés mutuo confirmado','Entrevista agendada','Respuesta de la empresa'],3)}}
-  {% endcall %}
-</div>
+{{ui.titulo('Mis postulaciones','Seguimiento de coincidencias y entrevistas',ui.boton('jobs','Ver oportunidades'))}}
+<section class="fp" data-mis-matches aria-live="polite">Cargando…</section>

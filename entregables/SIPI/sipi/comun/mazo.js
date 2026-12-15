@@ -195,7 +195,7 @@ function iniciarMazo(raiz) {
     const d = r.datos;
     q("[data-mazo-texto]").textContent = [d.explicacion, d.desconocido && `No sabemos aún: ${d.desconocido}.`]
       .filter(Boolean).join(" ");
-    q("[data-mazo-modo]").textContent = r.modo_demo ? "Modo demo · explicación generada sin IA" : "Explicación redactada con IA. El % no cambia.";
+    q("[data-mazo-modo]").textContent = r.modo_demo ? "Cálculo local · " + (r.motivo || "Claude no disponible") : "Explicación redactada con IA. El % no cambia.";
     for (const recurso of r.recursos) {
       const li = el("li", "card");
       const texto = el("div");

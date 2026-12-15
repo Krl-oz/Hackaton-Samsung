@@ -1,5 +1,5 @@
 {% set p = personas[0] %}
-{{ui.titulo('Mi perfil','Vista privada de ejemplo',ui.boton('cv','Ver currículum',true))}}
+{{ui.titulo('Mi perfil','Vista privada',ui.boton('cv','Ver currículum',true))}}
 <div class="pair">
   <section class="card bio">
     {{ui.avatar(0,92)}}<h2>{{p.name}}</h2><p>{{p.area}}</p>{{ui.tags(p.skills)}}

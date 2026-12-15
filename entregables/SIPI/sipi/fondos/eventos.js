@@ -33,14 +33,20 @@ function filtrar() {
     : "Ningún programa calza con lo que marcaste. Prueba otra necesidad o mira todos los programas.";
 }
 
-async function borrador(id) {
+async function borrador(id, conIA = false) {
   const caja = q(".fondosBorrador");
   const texto = q("[data-fondos-texto]");
   caja.hidden = false;
   q("[data-fondos-titulo]").textContent = "Preparando borrador…";
   texto.value = "";
   try {
-    const resultado = await server.borrador_postulacion(id, negocio());
+    const resultado = conIA ? await sipi("fondos_claude", {id, negocio: negocio()}) : await server.borrador_postulacion(id, negocio());
+    if (!caja.isConnected) return;
+    if (conIA && !resultado.ok) {
+      q("[data-fondos-titulo]").textContent = "No se generó la postulación";
+      q("[data-fondos-modo]").textContent = resultado.error;
+      return;
+    }
     q("[data-fondos-titulo]").textContent = resultado.titulo;
     texto.value = resultado.texto;
     q("[data-fondos-modo]").textContent = resultado.modo === "plantilla"
@@ -62,6 +68,7 @@ panel.addEventListener("click", event => {
   if (!enFondos()) return;
   const boton = event.target.closest("button");
   if (!boton) return;
+  if (boton.dataset.fondosIa) borrador(boton.dataset.fondosIa, true);
   if (boton.dataset.fondosBorrador) borrador(boton.dataset.fondosBorrador);
   if ("fondosCerrar" in boton.dataset) q(".fondosBorrador").hidden = true;
   if ("fondosCopiar" in boton.dataset) {
