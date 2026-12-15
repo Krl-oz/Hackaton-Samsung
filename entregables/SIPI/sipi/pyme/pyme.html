@@ -2,7 +2,7 @@
 <section class="spotlight">
   <div class="kicker">Panel de mi pyme</div>
   <h1>Hola, {{oferta.empresa}}</h1><p>Tu próxima oportunidad está en los pedidos digitales.</p>
-  <button class="button primary" data-go="chat">{{ui.icono('Sparkles',18)}}Descubrir oportunidades con IA</button>
+  <button class="button primary" data-go="chat">{{ui.icono('Sparkles',18)}}Iniciar diagnóstico</button>
 </section>
 <div class="three">
   {{ui.dato('Wallet','Presupuesto mensual','$400.000','mint')}}
@@ -17,8 +17,8 @@
 </div>
 <div class="pair">
   {% call ui.caja('Diagnóstico del negocio','diagnosis') %}
-    <p>Los pedidos por WhatsApp se mezclan con las consultas. Una vitrina digital puede liberar tiempo para producir.</p>
-    {{negocio.barras(2)}}
+    <p data-pyme-resumen>Responde siete preguntas para descubrir qué tareas podrías delegar y qué perfil joven te podría ayudar.</p>
+    <button class="text" data-go="chat">Hablar con SIPI {{ui.icono('ChevronRight',16)}}</button>
   {% endcall %}
   {% call ui.caja('Próxima entrevista','applications') %}{{ui.entrevista()}}{% endcall %}
 </div>
