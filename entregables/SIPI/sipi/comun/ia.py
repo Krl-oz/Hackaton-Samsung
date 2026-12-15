@@ -117,9 +117,16 @@ ESQUEMA_EXPLICACION = _obj(explicacion=TEXTO, cumplido=TEXTO, brecha=TEXTO,
                            desconocido=TEXTO, siguiente_paso=TEXTO)
 
 
-def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado) -> dict:
-    """"¿Por qué tengo este porcentaje?". Explica, nunca modifica el puntaje."""
+def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado,
+                   para: str = "joven") -> dict:
+    """"¿Por qué tengo este porcentaje?". Explica, nunca modifica el puntaje.
+
+    ``para="pyme"``: resumen del candidato para la pyme, sin nombre ni datos personales
+    y sin recomendar contratar ni descartar (la decisión es humana).
+    """
     r = resultado
+    if para == "pyme":
+        return _resumen_para_pyme(joven, oportunidad, r)
 
     def respaldo():
         if not r.suficiente:
@@ -140,6 +147,31 @@ def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado)
         "Explica al joven, en 2 o 3 frases, por qué tiene este porcentaje. Usa solo el "
         "resultado entregado: un requisito cumplido y la brecha principal si existen. "
         "Distingue lo que falta de lo que se desconoce. No cambies el puntaje.",
+        {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": r.a_dict()},
+        ESQUEMA_EXPLICACION, respaldo)
+
+
+def _resumen_para_pyme(joven: Joven, oportunidad: Oportunidad, r: Resultado) -> dict:
+    def respaldo():
+        if not r.suficiente:
+            return {"explicacion": "Aún no hay datos suficientes para comparar este perfil con tu oferta.",
+                    "cumplido": "", "brecha": "", "desconocido": ", ".join(r.desconocidos),
+                    "siguiente_paso": "Revisa sus habilidades y evidencias antes de decidir."}
+        total = len(r.cumplidos) + len(r.faltantes)
+        texto = (f"{r.puntaje} % de compatibilidad con los criterios de tu oferta: cumple "
+                 f"{len(r.cumplidos)} de {total} requisitos evaluados.")
+        if r.cumplidos:
+            texto += f" Destaca: {r.cumplidos[0]}."
+        if r.faltantes:
+            texto += f" Le falta: {', '.join(r.faltantes)}."
+        return {"explicacion": texto, "cumplido": r.cumplidos[0] if r.cumplidos else "",
+                "brecha": r.brecha_principal or "", "desconocido": ", ".join(r.desconocidos),
+                "siguiente_paso": "El % mide criterios, no la probabilidad de contratación. La decisión es tuya."}
+
+    return generar(
+        "Resume para la pyme, en 2 o 3 frases, por qué este perfil anónimo tiene este "
+        "porcentaje: un requisito cumplido y lo que le falta. No uses nombre ni datos "
+        "personales. No recomiendes contratar ni descartar: la decisión es de la pyme.",
         {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": r.a_dict()},
         ESQUEMA_EXPLICACION, respaldo)
 

@@ -32,7 +32,19 @@ function aviso(mensaje, tipo = "info") {
 
 // Llama a una acción de Python (sipi/comun/acciones.py) con el id de esta pestaña.
 // Siempre resuelve con {ok, ...}: si falla la conexión devuelve {ok: false, error}.
-const SESION = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+// El id se conserva al recargar la pestaña (sessionStorage, solo este id aleatorio) para
+// recuperar su estado guardado. Cada pestaña nueva parte de los datos de ejemplo.
+const SESION = (() => {
+  try {
+    const guardada = sessionStorage.getItem("sipi-sesion");
+    if (guardada) return guardada;
+    const nueva = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+    sessionStorage.setItem("sipi-sesion", nueva);
+    return nueva;
+  } catch {
+    return crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+  }
+})();
 const sipi = (nombre, datos = {}) => server[nombre]({...datos, sesion: SESION})
   .catch(() => ({ok: false, error: "No pudimos conectar con SIPI. Inténtalo de nuevo."}));
 const landing = find(".landing");

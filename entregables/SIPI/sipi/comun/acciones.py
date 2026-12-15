@@ -12,16 +12,24 @@ Reglas:
 - Cada función recibe UN diccionario. Gradio junta varios argumentos en una lista,
   así que un solo objeto evita errores.
 - Todas devuelven ``{"ok": True, ...}`` o ``{"ok": False, "error": "mensaje"}``. Nunca lanzan.
-- El estado vive en memoria, separado por pestaña. Lo que hace la pyme se ve en el
-  joven dentro de la misma pestaña, como pide el guion. Recargar la página empieza de cero.
+- El estado va separado por pestaña. Lo que hace la pyme se ve en el joven dentro de la
+  misma pestaña, como pide el guion.
+- Persistencia: cada acción que cambia algo guarda el estado de esa pestaña en
+  ``.sesiones/<id>.json`` (JSON versionado, escritura atómica). La semilla nunca se modifica.
+  Si el archivo está dañado, se recupera desde la semilla. El chat y el CV no se guardan.
+  ``SIPI_SESIONES=off`` lo desactiva; ``SIPI_SESIONES=<carpeta>`` cambia la carpeta.
 """
 
 from __future__ import annotations
 
 import logging
+import os
+import re
+import time
 from collections import OrderedDict
 from dataclasses import fields
 from functools import wraps
+from pathlib import Path
 from threading import Lock
 
 import gradio as gr
@@ -31,23 +39,64 @@ from .estado import ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estad
 from .modelos import Oportunidad
 
 MAX_SESIONES = 200
+MAX_EDAD_SEGUNDOS = 2 * 24 * 3600  # Archivos de sesión más viejos se borran al iniciar.
+_config = os.environ.get("SIPI_SESIONES", "")
+CARPETA: Path | None = None if _config.lower() == "off" else Path(_config or Path(__file__).parents[2] / ".sesiones")
 log = logging.getLogger(__name__)
 _sesiones: OrderedDict[str, Estado] = OrderedDict()
 _candado = Lock()
+_ID_VALIDO = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
 def _clave(datos: dict, request) -> str:
-    sesion = str(datos.get("sesion") or "")[:64]
-    return sesion or getattr(request, "session_hash", None) or "local"
+    # El id llega del navegador: solo letras, números y guiones, para usarlo como nombre de archivo.
+    sesion = str(datos.get("sesion") or "")
+    if _ID_VALIDO.fullmatch(sesion):
+        return sesion
+    return getattr(request, "session_hash", None) or "local"
+
+
+def _ruta(clave: str) -> Path | None:
+    return CARPETA / f"{clave}.json" if CARPETA else None
+
+
+def _guardar(clave: str) -> None:
+    """Nunca interrumpe la demo: si no se puede escribir, solo se registra."""
+    ruta = _ruta(clave)
+    if not ruta:
+        return
+    try:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        with _candado:
+            estado = _sesiones.get(clave)
+        if estado:
+            estado.guardar(ruta)
+    except OSError:
+        log.exception("No se pudo guardar la sesión %s", clave)
+
+
+def _limpiar_viejas() -> None:
+    if not CARPETA or not CARPETA.is_dir():
+        return
+    limite = time.time() - MAX_EDAD_SEGUNDOS
+    for archivo in CARPETA.glob("*.json"):
+        try:
+            if archivo.stat().st_mtime < limite:
+                archivo.unlink()
+        except OSError:
+            pass
 
 
 def estado_de(clave: str) -> Estado:
-    """Estado de la pestaña. Si hay demasiadas sesiones, se olvida la más antigua."""
+    """Estado de la pestaña: en memoria, o recuperado de su archivo, o la semilla.
+    Si hay demasiadas sesiones, se olvida la más antigua (también su archivo)."""
     with _candado:
         if clave not in _sesiones:
-            _sesiones[clave] = nuevo_estado()
+            _sesiones[clave] = nuevo_estado(_ruta(clave))
             while len(_sesiones) > MAX_SESIONES:
-                _sesiones.popitem(last=False)
+                vieja, _ = _sesiones.popitem(last=False)
+                if (ruta := _ruta(vieja)) and ruta.is_file():
+                    ruta.unlink(missing_ok=True)
         _sesiones.move_to_end(clave)
         return _sesiones[clave]
 
@@ -65,7 +114,10 @@ def accion(fn):
         datos = datos if isinstance(datos, dict) else {}
         try:
             clave = _clave(datos, request)
-            return {"ok": True, **fn(estado_de(clave), datos, clave)}
+            respuesta = {"ok": True, **fn(estado_de(clave), datos, clave)}
+            if fn.__name__ in GUARDAN:
+                _guardar(clave)
+            return respuesta
         except ErrorDemo as error:
             return {"ok": False, "error": str(error)}
         except KeyError as error:
@@ -94,10 +146,13 @@ def sipi_match(e: Estado, d: dict, _r):
 
 @accion
 def sipi_explicar_match(e: Estado, d: dict, _r):
+    """``para``: "joven" (por defecto, con recursos para la brecha) o "pyme" (resumen anónimo)."""
     joven, oportunidad = e.jovenes[d["joven_id"]], e.oportunidades[d["oportunidad_id"]]
+    para = "pyme" if d.get("para") == "pyme" else "joven"
     r = e.match_de(joven.id, oportunidad.id)
-    respuesta = ia.explicar_match(joven, oportunidad, r)
-    recursos = [x.a_dict() for x in e.recursos_para(r.brecha_principal)] if r.brecha_principal else []
+    respuesta = ia.explicar_match(joven, oportunidad, r, para=para)
+    recursos = ([x.a_dict() for x in e.recursos_para(r.brecha_principal)]
+                if r.brecha_principal and para == "joven" else [])
     return {**respuesta, "match": r.a_dict(), "recursos": recursos}
 
 
@@ -158,7 +213,16 @@ def sipi_agendar(e: Estado, d: dict, _r):
 def sipi_decidir(e: Estado, d: dict, _r):
     """Joven: "Me interesa" / "Paso". Pyme: "Sí" / "No". Devuelve el match si es mutuo."""
     m = e.decidir(d["joven_id"], d["oportunidad_id"], d["de"], bool(d["si"]))
-    return {"match": e.ficha_match(m.id) if m else None}
+    # Si el joven dice "Me interesa" con el perfil oculto, la pyme no lo verá: la UI le
+    # ofrece hacerlo visible (con su consentimiento).
+    return {"match": e.ficha_match(m.id) if m else None, "visible": e.jovenes[d["joven_id"]].visible}
+
+
+@accion
+def sipi_visibilidad(e: Estado, d: dict, _r):
+    """Mostrar u ocultar el perfil a las pymes. Mostrarlo exige ``consentimiento: true``."""
+    e.cambiar_visibilidad(d["joven_id"], bool(d.get("visible")), d.get("consentimiento") is True)
+    return {"visible": e.jovenes[d["joven_id"]].visible}
 
 
 @accion
@@ -277,9 +341,17 @@ def sipi_modo_ia(e: Estado, d: dict, _r):
     return {"ia": ia.ia_disponible()}
 
 
+# Acciones que cambian el estado: después de cada una se guarda el archivo de la sesión.
+GUARDAN = {
+    "sipi_completar_curso", "sipi_publicar", "sipi_agendar", "sipi_decidir", "sipi_microproyecto",
+    "sipi_restablecer", "sipi_preparar_paso", "sipi_eliminar_datos", "sipi_visibilidad",
+}
+
+_limpiar_viejas()
+
 acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
     sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
-    sipi_chat, sipi_revisar_cv, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
+    sipi_visibilidad, sipi_chat, sipi_revisar_cv, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
 ]

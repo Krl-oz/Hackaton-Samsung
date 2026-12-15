@@ -256,6 +256,14 @@ class Estado:
         joven.habilidades.setdefault(habilidad, "declarada")
         return joven
 
+    def cambiar_visibilidad(self, joven_id: str, visible: bool, consentimiento: bool = False) -> None:
+        """El perfil es invisible por defecto. Hacerlo visible exige consentimiento explícito;
+        ocultarlo no. Las pymes solo ven perfiles visibles, y anonimizados hasta el match."""
+        joven = self.jovenes[joven_id]
+        if visible and not consentimiento:
+            raise ErrorDemo("Para mostrar tu perfil a las pymes necesitamos tu autorización.")
+        joven.visible = bool(visible)
+
     def eliminar_datos(self, joven_id: str) -> None:
         """Botón "Eliminar mis datos": borra el perfil, sus likes, matches y evidencias."""
         self.jovenes.pop(joven_id, None)

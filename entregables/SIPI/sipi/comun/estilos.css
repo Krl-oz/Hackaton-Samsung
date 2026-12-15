@@ -2003,3 +2003,17 @@ dialog.confirmar::backdrop {
   gap: 10px;
   margin-top: 22px;
 }
+
+/* Aviso de perfil oculto en el mazo del joven */
+.mazoVisible {
+  margin-top: 16px;
+}
+.mazoVisible p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.mazoVisible .row {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
