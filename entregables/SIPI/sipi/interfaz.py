@@ -54,7 +54,7 @@ def construir(modulos):
 
 def navegacion(modulos):
     """Cada módulo puede registrar sus propios eventos sobre el panel persistente."""
-    scripts = [leer("comun/navegacion.js")]
+    scripts = [leer("comun/navegacion.js"), "{\n" + leer("comun/mazo.js") + "\n}"]
     for modulo in modulos:
         script = Path(modulo.__file__).with_name("eventos.js")
         if script.is_file():
