@@ -2043,3 +2043,33 @@ dialog.confirmar::backdrop {
   gap: 8px;
   color: var(--mint);
 }
+
+/* ---------- Créditos (barra superior y costo en botones) ---------- */
+.creditos {
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(93, 240, 210, .12);
+  color: #5df0d2;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.creditos b { font-variant-numeric: tabular-nums; }
+.creditos.bajo { background: rgba(255, 176, 102, .16); color: #ffb066; }
+.creditos.cambio { animation: creditosCambio .6s ease; }
+@keyframes creditosCambio { 40% { transform: scale(1.12); } }
+[data-costo]::after {
+  content: "⚡" attr(data-costo);
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .18);
+  font-size: 12px;
+  font-weight: 600;
+}
+@media (max-width: 720px) {
+  .creditos span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .creditos.cambio { animation: none; }
+}

@@ -45,8 +45,30 @@ const SESION = (() => {
     return crypto.randomUUID?.() ?? String(Math.random()).slice(2);
   }
 })();
+// Créditos: cada respuesta trae el saldo ({joven, pyme}) y, si cobró, el ``costo``.
+function mostrarCreditos(saldos) {
+  for (const item of root.querySelectorAll("[data-creditos]")) {
+    const n = saldos?.[item.dataset.creditos];
+    if (typeof n !== "number") continue;
+    const valor = item.querySelector("b");
+    if (valor.textContent !== String(n)) {
+      valor.textContent = n;
+      item.classList.remove("cambio");
+      void item.offsetWidth;
+      item.classList.add("cambio");
+    }
+    item.classList.toggle("bajo", n < 3);
+  }
+}
 const sipi = (nombre, datos = {}) => server[nombre]({...datos, sesion: SESION})
+  .then(r => {
+    if (r?.creditos) mostrarCreditos(r.creditos);
+    if (r?.ok && r.costo) aviso(`Usaste ${r.costo} ${r.costo === 1 ? "crédito" : "créditos"}`);
+    if (r?.ok && r.premio) aviso(`¡Ganaste ${r.premio} créditos!`, "exito");
+    return r;
+  })
   .catch(() => ({ok: false, error: "No pudimos conectar con SIPI. Inténtalo de nuevo."}));
+void sipi("sipi_creditos");
 const landing = find(".landing");
 const shell = find(".shell");
 const dialog = find('dialog[aria-labelledby="pick"]');

@@ -19,6 +19,7 @@ from datetime import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .creditos import INICIALES, SIN_SALDO
 from .match import Resultado, compute_match, separar
 from .modelos import (Evidencia, Joven, Like, Match, Microproyecto, Oportunidad, Pyme,
                       Recurso)
@@ -51,6 +52,7 @@ class Estado:
     matches: dict[str, Match] = field(default_factory=dict)
     microproyectos: dict[str, Microproyecto] = field(default_factory=dict)  # clave: match id
     evidencias: dict[str, Evidencia] = field(default_factory=dict)
+    creditos: dict[str, int] = field(default_factory=dict)  # clave: "joven:camila"; si falta, saldo inicial
 
     # ---------- Persistencia ----------
 
@@ -62,7 +64,7 @@ class Estado:
             "oportunidades": lista(self.oportunidades), "jovenes": lista(self.jovenes),
             "recursos": lista(self.recursos), "likes": lista(self.likes),
             "matches": lista(self.matches), "microproyectos": lista(self.microproyectos),
-            "evidencias": lista(self.evidencias),
+            "evidencias": lista(self.evidencias), "creditos": dict(self.creditos),
         }
 
     @classmethod
@@ -81,6 +83,7 @@ class Estado:
             for m in datos.get("microproyectos", [])
         }
         e.evidencias = {x["id"]: Evidencia.desde_dict(x) for x in datos.get("evidencias", [])}
+        e.creditos = {str(k): int(v) for k, v in (datos.get("creditos") or {}).items()}
         return e
 
     def guardar(self, ruta: Path) -> None:
@@ -89,6 +92,24 @@ class Estado:
         tmp = ruta.with_suffix(".tmp")
         tmp.write_text(json.dumps(self.a_dict(), ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(ruta)
+
+    # ---------- Créditos (ver creditos.py) ----------
+
+    def saldo(self, cuenta: str, id_: str) -> int:
+        return self.creditos.get(f"{cuenta}:{id_}", INICIALES[cuenta])
+
+    def verificar_saldo(self, cuenta: str, id_: str, costo: int) -> None:
+        if self.saldo(cuenta, id_) < costo:
+            raise ErrorDemo(SIN_SALDO[cuenta])
+
+    def cobrar(self, cuenta: str, id_: str, costo: int) -> int:
+        self.verificar_saldo(cuenta, id_, costo)
+        self.creditos[f"{cuenta}:{id_}"] = self.saldo(cuenta, id_) - costo
+        return self.saldo(cuenta, id_)
+
+    def abonar(self, cuenta: str, id_: str, cantidad: int) -> int:
+        self.creditos[f"{cuenta}:{id_}"] = self.saldo(cuenta, id_) + cantidad
+        return self.saldo(cuenta, id_)
 
     # ---------- Match ----------
 

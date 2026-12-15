@@ -40,7 +40,12 @@ async function borrador(id) {
   q("[data-fondos-titulo]").textContent = "Preparando borrador…";
   texto.value = "";
   try {
-    const resultado = await server.borrador_postulacion({id, negocio: negocio()});
+    const resultado = await sipi("sipi_borrador_postulacion", {id, negocio: negocio()});
+    if (!resultado.ok) {
+      q("[data-fondos-titulo]").textContent = "No pudimos preparar el borrador";
+      texto.value = resultado.error;
+      return;
+    }
     q("[data-fondos-titulo]").textContent = resultado.titulo;
     texto.value = resultado.texto;
     q("[data-fondos-modo]").textContent = resultado.modo === "plantilla"

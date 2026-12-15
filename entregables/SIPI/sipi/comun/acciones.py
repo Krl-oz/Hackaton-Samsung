@@ -34,7 +34,7 @@ from threading import Lock
 
 import gradio as gr
 
-from . import ia
+from . import creditos, ia
 from .estado import ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 from .modelos import Oportunidad
 
@@ -114,9 +114,18 @@ def accion(fn):
         datos = datos if isinstance(datos, dict) else {}
         try:
             clave = _clave(datos, request)
-            respuesta = {"ok": True, **fn(estado_de(clave), datos, clave)}
-            if fn.__name__ in GUARDAN:
+            estado = estado_de(clave)
+            # Créditos: se verifica antes y se descuenta solo si la acción resultó.
+            cobro = creditos.cobro(estado, fn.__name__, datos)
+            if cobro:
+                estado.verificar_saldo(*cobro)
+            respuesta = {"ok": True, **fn(estado, datos, clave)}
+            if cobro:
+                estado.cobrar(*cobro)
+                respuesta["costo"] = cobro[2]
+            if fn.__name__ in GUARDAN or cobro:
                 _guardar(clave)
+            respuesta["creditos"] = creditos.saldos(estado_de(clave))  # Restablecer cambia el estado.
             return respuesta
         except ErrorDemo as error:
             return {"ok": False, "error": str(error)}
@@ -161,9 +170,14 @@ def sipi_completar_curso(e: Estado, d: dict, _r):
     """Devuelve el % antes y después para animar la subida en vivo."""
     oportunidad_id = d.get("oportunidad_id")
     antes = e.match_de(d["joven_id"], oportunidad_id).puntaje if oportunidad_id else None
+    nueva = d["habilidad"] not in e.jovenes[d["joven_id"]].habilidades
     e.completar_curso(d["joven_id"], d["habilidad"])
     despues = e.match_de(d["joven_id"], oportunidad_id).a_dict() if oportunidad_id else None
-    return {"antes": antes, "match": despues, "habilidades": e.jovenes[d["joven_id"]].habilidades}
+    premio = creditos.PREMIOS["curso"] if nueva else 0  # Repetir un curso no da créditos.
+    if premio:
+        e.abonar("joven", d["joven_id"], premio)
+    return {"antes": antes, "match": despues, "habilidades": e.jovenes[d["joven_id"]].habilidades,
+            "premio": premio}
 
 
 @accion
@@ -237,6 +251,8 @@ def sipi_microproyecto(e: Estado, d: dict, _r):
         e.pedir_ajustes(mid, texto)
     elif paso == "aprobar":
         e.aprobar(mid)
+        e.abonar("joven", e.matches[mid].joven_id, creditos.PREMIOS["microproyecto"])
+        return {"ficha": e.ficha_match(mid), "premio": creditos.PREMIOS["microproyecto"]}
     else:
         raise ErrorDemo("Paso desconocido.")
     return {"ficha": e.ficha_match(mid)}
@@ -345,6 +361,12 @@ def sipi_retro_entrevista(e: Estado, d: dict, _r):
 
 
 @accion
+def sipi_creditos(e: Estado, d: dict, _r):
+    """Saldo para la barra superior. ``accion`` ya agrega ``creditos`` a la respuesta."""
+    return {"costos": {k: {"cuenta": c, "costo": n} for k, (c, n) in creditos.COSTOS.items()}}
+
+
+@accion
 def sipi_modo_ia(e: Estado, d: dict, _r):
     return {"ia": ia.ia_disponible()}
 
@@ -361,5 +383,5 @@ acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
     sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
-    sipi_visibilidad, sipi_chat, sipi_revisar_cv, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
+    sipi_visibilidad, sipi_creditos, sipi_chat, sipi_revisar_cv, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
 ]
