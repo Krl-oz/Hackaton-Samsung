@@ -23,13 +23,13 @@ def cargar_env(ruta: Path = Path(__file__).with_name(".env")) -> None:
 
 cargar_env()
 
-from sipi import fondos, joven, pyme
+from sipi import becas, fondos, joven, pyme
 from sipi.comun import acciones as comun
 from sipi.interfaz import construir, leer, navegacion
 
 
 def crear_app() -> gr.Blocks:
-    modulos = (pyme, fondos, joven)
+    modulos = (pyme, fondos, joven, becas)
     with gr.Blocks(title="SIPI · Maqueta visual", fill_width=True, analytics_enabled=False) as demo:
         gr.HTML(
             '<div id="sipi-root"></div>',

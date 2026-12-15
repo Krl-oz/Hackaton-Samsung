@@ -62,6 +62,11 @@ class FondosTest(unittest.TestCase):
         self.assertIn("[completar rubro]", largo)
         self.assertIn("[completar nombre]", borrador_postulacion("cdn", None)["texto"])
 
+    def test_borrador_como_lo_llama_el_navegador(self):
+        r = borrador_postulacion({"id": "sue", "negocio": {"nombre": "Dulce Sur"}})
+        self.assertIn("Dulce Sur", r["texto"])
+        self.assertIn("[completar", borrador_postulacion({"id": "crece", "negocio": None})["texto"])
+
     def test_programa_desconocido(self):
         with self.assertRaises(KeyError):
             borrador_postulacion("no-existe", DULCE_SUR)
