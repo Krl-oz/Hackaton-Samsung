@@ -7,4 +7,4 @@ menu = {
     "fondos": ("Fondos y subsidios", "HandCoins"),
     "library": ("Centro de información", "BookOpen"),
 }
-acciones = [borrador_postulacion]  # Disponible en eventos.js como server.borrador_postulacion(id, negocio).
+acciones = [borrador_postulacion]  # Disponible en eventos.js como server.borrador_postulacion({id, negocio}).
