@@ -2,6 +2,13 @@
 // Usa delegación sobre el panel persistente y solo actúa en la vista "fondos".
 const enFondos = () => panel.dataset.vista === "fondos";
 const q = selector => panel.querySelector(selector);
+let preparandoBorrador = false;
+
+function bloquearBorradores(bloqueados) {
+  for (const boton of panel.querySelectorAll("[data-fondos-borrador]")) {
+    boton.disabled = bloqueados;
+  }
+}
 
 function negocio() {
   const datos = {};
@@ -34,24 +41,37 @@ function filtrar() {
 }
 
 async function borrador(id) {
+  if (preparandoBorrador) return;
   const caja = q(".fondosBorrador");
-  const texto = q("[data-fondos-texto]");
+  const titulo = caja.querySelector("[data-fondos-titulo]");
+  const estado = caja.querySelector("[data-fondos-modo]");
+  const resultado = caja.querySelector("[data-fondos-resultado]");
+  const texto = caja.querySelector("[data-fondos-texto]");
+  preparandoBorrador = true;
+  bloquearBorradores(true);
   caja.hidden = false;
-  q("[data-fondos-titulo]").textContent = "Preparando borrador…";
+  titulo.textContent = "Preparando borrador…";
+  estado.textContent = "";
+  resultado.hidden = true;
   texto.value = "";
   try {
-    const resultado = await server.borrador_postulacion({id, negocio: negocio()});
-    q("[data-fondos-titulo]").textContent = resultado.titulo;
-    texto.value = resultado.texto;
-    q("[data-fondos-modo]").textContent = resultado.modo === "plantilla"
-      ? "Generado con una plantilla a partir de tus datos (sin IA)."
-      : "Redactado con IA a partir de tus datos. Revísalo antes de usarlo.";
-  } catch (error) {
-    q("[data-fondos-titulo]").textContent = "No pudimos preparar el borrador";
-    texto.value = "Inténtalo de nuevo en unos segundos.";
+    const respuesta = await sipi("sipi_borrador_fondos", {id, negocio: negocio()});
+    if (!caja.isConnected || caja.hidden) return;
+    if (respuesta.ok) {
+      titulo.textContent = respuesta.titulo;
+      texto.value = respuesta.texto;
+      estado.textContent = "Generado con una plantilla a partir de tus datos (sin IA).";
+      resultado.hidden = false;
+    } else {
+      titulo.textContent = "No pudimos preparar el borrador";
+      estado.textContent = respuesta.error;
+    }
+    caja.scrollIntoView({behavior: "smooth", block: "start"});
+    (respuesta.ok ? texto : estado).focus({preventScroll: true});
+  } finally {
+    preparandoBorrador = false;
+    bloquearBorradores(false);
   }
-  caja.scrollIntoView({behavior: "smooth", block: "start"});
-  texto.focus({preventScroll: true});
 }
 
 panel.addEventListener("change", event => {
@@ -62,11 +82,16 @@ panel.addEventListener("click", event => {
   if (!enFondos()) return;
   const boton = event.target.closest("button");
   if (!boton) return;
-  if (boton.dataset.fondosBorrador) borrador(boton.dataset.fondosBorrador);
+  if (boton.dataset.fondosBorrador && event.detail <= 1) borrador(boton.dataset.fondosBorrador);
   if ("fondosCerrar" in boton.dataset) q(".fondosBorrador").hidden = true;
   if ("fondosCopiar" in boton.dataset) {
     const texto = q("[data-fondos-texto]");
-    const avisar = mensaje => { q("[data-fondos-modo]").textContent = mensaje; };
+    const estado = q("[data-fondos-modo]");
+    const avisar = mensaje => {
+      if (!preparandoBorrador && texto.value && !texto.closest(".fondosBorrador").hidden) {
+        estado.textContent = mensaje;
+      }
+    };
     const seleccionar = () => { texto.select(); avisar("Selecciona y copia con Ctrl+C."); };
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(texto.value).then(() => avisar("Texto copiado."), seleccionar);
@@ -76,5 +101,8 @@ panel.addEventListener("click", event => {
   }
 });
 
-new MutationObserver(() => { if (enFondos() && q(".fondosPrograma")) filtrar(); })
-  .observe(panel, {childList: true});
+new MutationObserver(() => {
+  if (!enFondos() || !q(".fondosPrograma")) return;
+  filtrar();
+  bloquearBorradores(preparandoBorrador);
+}).observe(panel, {childList: true});

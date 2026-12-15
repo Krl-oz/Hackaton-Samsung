@@ -47,11 +47,8 @@ def _limpiar(negocio):
 def borrador_postulacion(identificador, negocio=None):
     """Arma un borrador editable con los datos que escribió la pyme.
 
-    Desde el navegador llega un solo objeto ``{"id": ..., "negocio": {...}}``: las
-    funciones de servidor de Gradio reciben un único argumento.
-
-    Modo plantilla: no usa IA ni inventa cifras. Cuando exista sipi/comun/ia.py,
-    la IA podrá redactarlo a partir de este mismo esquema, con este texto como respaldo.
+    La acción compartida recibe ``{"id": ..., "negocio": {...}}`` y aplica el cobro
+    después de generar el texto. El borrador usa una plantilla y no llama a la IA.
     """
     if isinstance(identificador, dict):
         identificador, negocio = identificador.get("id"), identificador.get("negocio")

@@ -152,8 +152,16 @@
     </div>
     <div class="row mazoAcciones">
       <button class="button ghost" data-mazo-match-cerrar>Ahora no</button>
-      <button class="button primary" data-mazo-agendar>{{icono('CalendarClock',18)}}Agendar entrevista</button>
+      <button class="button primary" data-mazo-agendar>
+        {{icono('CalendarClock',18)}}Agendar entrevista
+        {{costo_creditos('reunion')}}
+      </button>
     </div>
   </dialog>
 </section>
+{%- endmacro %}
+
+{% macro costo_creditos(concepto) -%}
+{% set costo = costos_creditos[concepto] %}
+<span class="costoCreditos">{{costo}} {{'crédito' if costo == 1 else 'créditos'}}</span>
 {%- endmacro %}

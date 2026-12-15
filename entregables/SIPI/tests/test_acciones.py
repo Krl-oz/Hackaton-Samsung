@@ -94,7 +94,7 @@ class AccionesTest(unittest.TestCase):
 
     def test_desalojar_de_memoria_conserva_saldo_en_disco(self):
         with mock.patch.object(a, "MAX_SESIONES", 1):
-            a.sipi_gastar_creditos({"sesion": "A", "concepto": "borrador_fondos"})
+            a.sipi_borrador_fondos({"sesion": "A", "id": "crece"})
             a.sipi_creditos({"sesion": "B"})
             self.assertNotIn("A", a._sesiones)
             self.assertEqual(a.sipi_creditos({"sesion": "A"})["creditos"]["pyme"], 17)
@@ -235,15 +235,42 @@ class AccionesIATest(unittest.TestCase):
         self.assertEqual(curso["ganancia"], {"joven": 2})
         self.assertEqual(curso["creditos"]["joven"], 2)
         self.assertTrue(a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "ds-catalogo"})["ok"])
-        # Pyme: el borrador de fondos se cobra con sipi_gastar_creditos; publicar, no.
-        fondos = a.sipi_gastar_creditos({**self.s, "concepto": "borrador_fondos"})
+        # Pyme: el borrador cobra solo cuando se termina de preparar.
+        fondos = a.sipi_borrador_fondos({**self.s, "id": "crece", "negocio": {"nombre": "Dulce Sur"}})
+        self.assertTrue(fondos["ok"])
+        self.assertIn("Dulce Sur", fondos["texto"])
+        self.assertEqual(fondos["gasto"], {"rol": "pyme", "creditos": 3, "concepto": "borrador_fondos"})
         self.assertEqual(fondos["creditos"]["pyme"], 17)
-        self.assertFalse(a.sipi_gastar_creditos({**self.s, "concepto": "publicar"})["ok"])
         self.assertIn("costos", a.sipi_creditos(self.s))
         # Restablecer vuelve al saldo inicial sin contarlo como ganancia.
         reinicio = a.sipi_restablecer(self.s)
         self.assertEqual(reinicio["creditos"], {"joven": 10, "pyme": 20})
         self.assertNotIn("ganancia", reinicio)
+
+    def test_borrador_fallido_no_descuenta_creditos(self):
+        r = a.sipi_borrador_fondos({**self.s, "id": "desconocido"})
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["creditos"]["pyme"], 20)
+        with mock.patch.object(a, "borrador_postulacion", side_effect=RuntimeError("falló el generador")):
+            with self.assertLogs(a.log, level="ERROR"):
+                r = a.sipi_borrador_fondos({**self.s, "id": "crece"})
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["creditos"]["pyme"], 20)
+        self.assertNotIn("gasto", r)
+
+    def test_borrador_concurrente_valida_saldo_antes_de_generar(self):
+        a.estado_de(self.s["sesion"]).creditos["pyme"] = 3
+        solicitudes = [{**self.s, "id": "crece"}, {**self.s, "id": "sue"}]
+        with mock.patch.object(a, "borrador_postulacion", wraps=a.borrador_postulacion) as generar:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                respuestas = list(pool.map(a.sipi_borrador_fondos, solicitudes))
+        generar.assert_called_once()
+        self.assertEqual(sum(r["ok"] for r in respuestas), 1)
+        fallo = next(r for r in respuestas if not r["ok"])
+        self.assertIn("Te faltan créditos", fallo["error"])
+        self.assertEqual(fallo["creditos"]["pyme"], 0)
+        a._sesiones.clear()
+        self.assertEqual(a.sipi_creditos(self.s)["creditos"]["pyme"], 0)
 
     def test_diagnostico_ofrece_el_borrador(self):
         a.sipi_preparar_paso({**self.s, "paso": 1})
