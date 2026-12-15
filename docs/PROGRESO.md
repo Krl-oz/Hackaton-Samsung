@@ -56,6 +56,12 @@ Decisión del equipo: **el joven sube su CV una vez y la IA lo reescribe para ca
 | Reescribir el CV para una oferta | 🔴 Falta | Carlos | `ia.cv_para_oferta(joven, oportunidad, pyme)` con esquema (`resumen`, `habilidades` ordenadas, `proyectos` relevantes, `palabras_clave`, `cambios` con su motivo, `brechas` aparte), respaldo por plantilla y acción `sipi_cv_para_oferta`. Prueba: el CV **no agrega habilidades que el joven no tiene**. |
 | Pantalla | 🔴 Falta (`cv.html` es estático) | Abraham | En "Mi currículum": pegar el CV, consentimiento y perfil extraído. En cada oferta o match: botón **"Generar mi CV para este cargo"** con vista de documento, "Copiar" y enlace a "Practicar entrevista". Las brechas enlazan a "Becas y programas". |
 
+### D. Modelo de créditos (decisión del equipo, viabilidad)
+
+El joven parte con **10 créditos gratis** y gana más al aprender (+2 por curso, +5 por microproyecto aprobado); **la pyme compra paquetes** desde $9.990. Tabla completa en [`Presentacion/guion-pitch.md`](../Presentacion/guion-pitch.md#modelo-de-créditos-viabilidad). Para el prototipo **no se cobra nada de verdad**; basta con mostrarlo:
+- **Carlos:** un contador de créditos en la barra superior de cada rol (joven: 10; pyme: 20 del paquete Inicio) que descuente al usar cada acción con IA. Nunca pedir datos de pago.
+- **Abraham y Felipe:** mostrar el costo en créditos junto a cada botón con IA ("Generar mi CV para este cargo · 2 créditos").
+
 ### B. Programas para jóvenes y fondos de la pyme
 
 Detalle y fuentes en [`investigacion/programas-jovenes-y-pymes.md`](../investigacion/programas-jovenes-y-pymes.md).

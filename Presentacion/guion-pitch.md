@@ -39,6 +39,28 @@
 
 > **Enlace de Zoom:** en el prototipo la reunión se agenda con fecha y hora, y la app avisa que se envía el enlace de Zoom. La integración real con Zoom es el siguiente paso.
 
+## Modelo de créditos (viabilidad)
+
+Valores de referencia para el piloto; el equipo puede ajustarlos.
+
+| Joven: 10 créditos gratis | Créditos |
+|---|---|
+| Análisis de CV con IA | 1 |
+| CV adaptado a un cargo | 2 |
+| Entrevista simulada | 3 |
+| Deslizar, match, becas y descargar el CV | Gratis |
+| **Gana:** curso completado +2 · microproyecto aprobado +5 | — |
+
+| Pyme: paquetes | Precio | Por crédito |
+|---|---|---|
+| Inicio · 20 créditos | $9.990 | $500 |
+| Crece · 60 créditos | $24.990 | $417 |
+| Equipo · 150 créditos | $49.990 | $333 |
+
+Consumo de la pyme: diagnóstico con IA 3 · publicar proyecto 5 · borrador de postulación a fondos 3 · reunión por Zoom 1. Fondos, becas y simulador, gratis. **Dulce Sur completa el ciclo con 12 créditos (menos de $10.000).**
+
+Referencia de mercado: SacaPega (competidor, ver `investigacion/competencia.md`) cobra al joven entre $4.990 (7 créditos) y $49.990 (200 créditos), y da 3 créditos gratis. **Nuestra diferencia: el joven no paga; paga la pyme, que es quien obtiene el trabajo resuelto.**
+
 ## Pitch (2 minutos, ~290 palabras)
 
 > Ritmo de referencia: unas 140 palabras por minuto. **Cronometrarlo** en el ensayo.
@@ -53,7 +75,7 @@
 > SIPI parte por fortalecer: a la pyme le muestra los fondos y subsidios que calzan con su negocio, y al joven, becas y cursos gratuitos para cerrar sus brechas. Camila sube su CV una vez y la IA lo reescribe para cada cargo, sin inventar nada. Después conecta: Dulce Sur le cuenta su problema al asistente y la inteligencia artificial lo convierte en un proyecto concreto que se ofrece a los jóvenes. Si a Camila le interesa, la IA le arma una entrevista simulada para ese proyecto y esa pyme. Y concreta: Dulce Sur ve lo que Camila ofrece, las dos dicen que sí, hay match, y la pyme agenda la reunión con un enlace de Zoom automático. Un portal parte de una vacante. SIPI parte de un problema y genera la experiencia.
 
 **[1:15 – 1:45] Viabilidad**
-> Para la pyme, probar con un microproyecto cuesta menos y arriesga menos que contratar a ciegas. Los jóvenes usan SIPI gratis; las pymes publican gratis y pagan por funciones de gestión, y municipios y OMIL pueden sostenerlo dentro de sus programas de empleo. El primer paso es un piloto de tres meses en una comuna, con un instituto técnico y diez pymes. Y cuidamos los datos: el perfil es anónimo hasta que hay match, pedimos consentimiento antes de usar IA, el match no considera edad, género ni comuna, y la decisión de contratar siempre es humana.
+> Funcionamos con créditos. El joven nunca paga: parte con 10 créditos gratis y gana más al completar cursos y microproyectos. La pyme compra paquetes desde $9.990: con eso hace el diagnóstico, publica su proyecto y agenda la reunión. Y municipios y OMIL pueden comprar créditos para las pymes de su comuna. El primer paso es un piloto de tres meses en una comuna, con un instituto técnico y diez pymes. Y cuidamos los datos: el perfil es anónimo hasta que hay match, pedimos consentimiento antes de usar IA, el match no considera edad, género ni comuna, y la decisión de contratar siempre es humana.
 
 **[1:45 – 2:00] Impacto y cierre**
 > Cada microproyecto cuenta dos veces: un joven gana experiencia y una pyme resuelve un problema. Cien microproyectos en el piloto son cien jóvenes que dejan de decir "no tengo experiencia" y cien pymes que crecen. Camila no necesita otro portal de empleos: necesita su primera oportunidad. SIPI: impulsamos pymes, conectamos talentos.
@@ -79,7 +101,7 @@
 |---|---|---|
 | ¿Por qué no usar la Bolsa Nacional de Empleo? | Débora | La BNE junta ofertas que ya existen, y 7 de cada 10 pymes nunca van a publicar una. SIPI ayuda a la pyme a **crear** la oportunidad y al joven a tener la experiencia para tomarla. Nuestro siguiente paso es integrarnos con la BNE y las OMIL, no competir. |
 | ¿Cómo evitan que las pymes usen a los jóvenes como mano de obra barata? | Felipe | Todo microproyecto exige pago mayor a cero, alcance y plazo acotados, entregable y criterios de aceptación definidos antes de empezar. No reemplaza un puesto permanente: es la puerta de entrada. En el piloto revisaríamos la forma contractual con asesoría. |
-| ¿Quién paga? | Felipe | Jóvenes, gratis. Pymes: publicación gratis y funciones de gestión pagadas. Municipios y OMIL como sostenedores del piloto. Nunca vendemos datos ni cobramos por postular. |
+| ¿Quién paga? | Felipe | Créditos. El joven nunca paga: 10 gratis y gana +2 por curso completado y +5 por microproyecto aprobado. La pyme compra paquetes (Inicio 20 créditos a $9.990, Crece 60 a $24.990, Equipo 150 a $49.990); Dulce Sur completa el ciclo con 12 créditos. Municipios y OMIL pueden financiar créditos para sus pymes. Deslizar, hacer match y postular siempre es gratis. |
 | ¿Qué los diferencia de Tasky u otras apps? | Abraham | Tasky conecta universitarios con tareas sueltas. En SIPI el microproyecto nace de un problema de crecimiento de la pyme, incluye a técnicos y egresados, y deja experiencia que sube el match para un empleo. |
 | ¿Cómo protegen los datos? | Débora | Mínimo de datos (sin RUT ni foto), consentimiento antes de usar IA, perfil anónimo hasta el match, botón para borrar todo, y no usamos los datos para entrenar modelos. |
 | ¿El match tiene sesgos? | Carlos | El puntaje se calcula con reglas transparentes y solo con criterios del trabajo. Edad, género, comuna y nacionalidad no entran, y tenemos pruebas que verifican que cambiarlos no altera el resultado. La IA solo explica; decide una persona. |
