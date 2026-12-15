@@ -1,7 +1,14 @@
-"""Asistente de pymes. Cada petición contiene únicamente la ficha de la pestaña actual."""
+"""Asistente de pymes conectado al estado por sesión y a Claude (con respaldo)."""
+
+from __future__ import annotations
 
 import re
 import unicodedata
+
+from sipi.comun import ia
+from sipi.comun.acciones import accion
+from sipi.comun.estado import ErrorDemo, Estado
+from sipi.comun.modelos import Pyme
 
 PREGUNTAS = (
     ("problema", "Prioridad", "¿Qué problema te gustaría resolver en tu negocio?",
@@ -9,7 +16,7 @@ PREGUNTAS = (
     ("rubro", "Rubro", "¿A qué se dedica tu negocio?",
      ["Pastelería artesanal", "Comercio", "Servicios"]),
     ("region", "Región", "¿En qué región de Chile trabajas?",
-     ["Metropolitana", "Valparaíso", "Biobío"]),
+     ["RM", "Valparaíso", "Biobío"]),
     ("equipo", "Equipo", "¿Cuántas personas trabajan en tu negocio, incluyéndote?",
      ["1", "3", "5", "10"]),
     ("ventas", "Ventas al mes", "¿Cuánto vendes al mes aproximadamente, en pesos chilenos?",
@@ -23,15 +30,14 @@ CAMPOS = {clave for clave, *_ in PREGUNTAS}
 DULCE_SUR = {
     "problema": "Ordenar pedidos",
     "rubro": "Pastelería artesanal",
-    "region": "Metropolitana",
+    "region": "RM",
     "equipo": 3,
     "ventas": 3_000_000,
     "digital": "WhatsApp e Instagram",
     "presupuesto": 400_000,
 }
 
-
-def validar(clave, valor):
+def validar(clave: str, valor) -> str | int:
     if not isinstance(valor, (str, int)) or isinstance(valor, bool):
         raise ValueError("Escribe una respuesta o elige una opción.")
     texto = " ".join(str(valor).split())
@@ -54,89 +60,87 @@ def validar(clave, valor):
     return texto
 
 
-def _normalizar(texto):
+def _normalizar(texto: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFD", texto.lower())
                    if not unicodedata.combining(c))
 
 
-def diagnosticar(ficha):
-    """Respaldo local para la demo. Los resultados son propuestas, nunca publicaciones."""
-    problema = _normalizar(ficha["problema"])
-    herramientas = _normalizar(ficha["digital"])
-    if re.search(r"pedido|reserva|encargo|despacho|catalogo", problema):
-        prioridad = "Digitalizar pedidos y catálogo"
-        canal = "Instagram" if "instagram" in herramientas else "un enlace compartido"
-        registro = ("Unifica los campos y revisa los pedidos repetidos."
-                    if "planilla" in herramientas or "sistema" in herramientas
-                    else "Registra cada pedido con fecha de retiro, monto y estado en una planilla.")
-        acciones = [
-            ("Organizar los pedidos", registro, "Técnico/a en administración con Excel"),
-            ("Preparar el catálogo", f"Reúne precios y fotos para compartir por {canal}.",
-             "Asistente de marketing digital con Canva"),
-        ]
-        proyecto = f"Catálogo digital en {canal} + planilla de pedidos"
-    elif re.search(r"venta|vender|cliente|redes|publicidad|promocion|marketing", problema):
-        prioridad = "Convertir consultas en ventas"
-        acciones = [
-            ("Preparar una vitrina digital", "Elige tres productos o servicios y muestra cómo pedirlos.",
-             "Asistente de contenido digital"),
-            ("Medir consultas", "Registra la fuente de cada consulta y cuáles terminan en venta.",
-             "Asistente comercial con manejo de planillas"),
-        ]
-        proyecto = "Vitrina digital y registro de consultas"
-    elif re.search(r"contrat|personal|equipo|trabajador|ayudante", problema):
-        prioridad = "Definir a quién sumar al equipo"
-        acciones = [
-            ("Identificar tareas delegables", "Anota las tareas repetitivas y el tiempo semanal que ocupan.",
-             "Técnico/a en administración"),
-            ("Acotar el primer encargo", "Elige una tarea y define un resultado concreto que puedas revisar.",
-             "Asistente de operaciones"),
-        ]
-        proyecto = "Mapa de tareas y propuesta de apoyo semanal"
-    elif re.search(r"inventario|stock|bodega|insumo", problema):
-        prioridad = "Mejorar el control de inventario"
-        acciones = [
-            ("Registrar entradas y salidas", "Crea una ficha por producto y marca los que necesitan reposición.",
-             "Asistente de logística con Excel"),
-        ]
-        proyecto = "Planilla de inventario con alertas de reposición"
-    else:
-        prioridad = "Delimitar un primer proyecto"
-        acciones = [
-            ("Documentar el problema", "Describe un caso reciente, los pasos y dónde se perdió tiempo.",
-             "Asistente de procesos"),
-            ("Probar una mejora", "Elige un cambio pequeño y compara el tiempo antes y después.",
-             "Técnico/a en administración"),
-        ]
-        proyecto = "Registro del proceso y prueba de una mejora"
+def _digitalizacion(texto: str) -> str:
+    norm = _normalizar(texto)
+    if "sistema" in norm or "planilla" in norm:
+        return "media"
+    return "baja"
 
-    presupuesto = ficha["presupuesto"]
-    if presupuesto == 0:
-        siguiente = "Antes de ofrecer trabajo, define cómo financiar un encargo pagado."
-    elif presupuesto < 120_000:
-        siguiente = "Acota el entregable y acuerda un pago positivo que puedas financiar."
+
+def _pyme_para_diagnostico(e: Estado, ficha: dict, pyme_id: str | None) -> Pyme:
+    if pyme_id and pyme_id in e.pymes and ficha == DULCE_SUR and pyme_id == "dulce-sur":
+        return e.pymes[pyme_id]
+    base = e.pymes.get(pyme_id or "")
+    return Pyme(
+        id=base.id if (base and pyme_id != "dulce-sur") else "pyme-sesion",
+        nombre=base.nombre if (base and pyme_id != "dulce-sur") else "Tu pyme",
+        rubro=ficha["rubro"],
+        region=ficha["region"],
+        trabajadores=ficha["equipo"],
+        ventas_mensuales=ficha["ventas"],
+        margen=base.margen if base else 0.35,
+        presupuesto_mensual=ficha["presupuesto"],
+        problemas=[ficha["problema"]],
+        digitalizacion=_digitalizacion(ficha["digital"]),
+    )
+
+
+def _mensaje_turno(ficha: dict, actual: tuple | None, historial: list[dict]) -> dict:
+    """Pide a Claude un mensaje conversacional para la pregunta actual, con respaldo local."""
+    if actual:
+        _, _, pregunta, opciones = actual
+        respaldo = lambda: {"mensaje": pregunta, "opciones": list(opciones), "accion_sugerida": ""}
+        contexto = {
+            "respuestas": ficha,
+            "siguiente_campo": actual[0],
+            "pregunta_base": pregunta,
+            "opciones_sugeridas": list(opciones),
+        }
     else:
-        siguiente = "Revisa el alcance y acuerda el pago con la persona antes de comenzar."
-    return {
-        "prioridad": prioridad,
-        "acciones": [
-            {"titulo": titulo, "detalle": detalle, "perfil": perfil}
-            for titulo, detalle, perfil in acciones
-        ],
-        "proyecto": proyecto,
-        "siguiente": siguiente,
+        respaldo = lambda: {
+            "mensaje": "Revisa la ficha del negocio. Puedes editar cualquier respuesta antes de confirmar.",
+            "opciones": [],
+            "accion_sugerida": "confirmar",
+        }
+        contexto = {"respuestas": ficha, "ficha_completa": True}
+    return ia.responder_chat("pyme", historial, contexto, respaldo)
+
+
+def _diagnosticar_con_ia(e: Estado, ficha: dict, pyme_id: str | None) -> dict:
+    pyme = _pyme_para_diagnostico(e, ficha, pyme_id)
+    respuesta = ia.diagnosticar_pyme(pyme, ficha)
+    datos = respuesta["datos"]
+    resultado = {
+        "diagnostico": datos["diagnostico"],
+        "acciones": datos["acciones"],
+        "advertencias": datos.get("advertencias", []),
+        "modo_demo": respuesta["modo_demo"],
         "ejemplo": ficha == DULCE_SUR,
     }
+    return resultado
 
 
-def pyme_asistente(solicitud):
-    """Valida la ficha y genera el diagnóstico solo después de la confirmación."""
-    if not isinstance(solicitud, dict):
-        return {"error": "No se pudo leer la solicitud."}
+def _campos_respuesta() -> list[dict]:
+    return [
+        {"id": k, "nombre": nombre, "pregunta": pregunta, "opciones": opciones}
+        for k, nombre, pregunta, opciones in PREGUNTAS
+    ]
+
+
+@accion
+def pyme_asistente(e: Estado, solicitud: dict, _clave: str) -> dict:
+    """Valida la ficha, consulta a Claude para conversar y genera diagnóstico al confirmar."""
     recibidas = solicitud.get("respuestas", {})
     if not isinstance(recibidas, dict) or not recibidas.keys() <= CAMPOS:
-        return {"error": "La ficha contiene datos desconocidos."}
-    ficha = DULCE_SUR.copy() if solicitud.get("ejemplo") is True else {}
+        raise ErrorDemo("La ficha contiene datos desconocidos.")
+
+    ejemplo = solicitud.get("ejemplo") is True
+    ficha = DULCE_SUR.copy() if ejemplo else {}
     for clave, valor in recibidas.items():
         try:
             ficha[clave] = validar(clave, valor)
@@ -147,12 +151,34 @@ def pyme_asistente(solicitud):
     confirmar = solicitud.get("confirmar") is True
     if confirmar and faltante:
         return {"error": "Completa la ficha antes de confirmar.", "campo": faltante}
+
+    if solicitud.get("reiniciar") is True:
+        ficha = {}
+        faltante = PREGUNTAS[0][0]
+
+    pyme_id = "dulce-sur" if ficha == DULCE_SUR else None
+    if confirmar:
+        if ejemplo and solicitud.get("presentacion") is True and ficha == DULCE_SUR:
+            resultado = {**ia.DIAGNOSTICO_DULCE_SUR, "modo_demo": True, "ejemplo": True}
+        else:
+            resultado = _diagnosticar_con_ia(e, ficha, pyme_id)
+        return {
+            "campos": _campos_respuesta(),
+            "respuestas": ficha,
+            "faltante": None,
+            "resultado": resultado,
+            "modo_demo": resultado["modo_demo"],
+        }
+
+    actual = next((p for p in PREGUNTAS if p[0] == (solicitud.get("editar") or faltante)), None)
+    historial = solicitud.get("historial") if isinstance(solicitud.get("historial"), list) else []
+    turno = _mensaje_turno(ficha, actual, historial)
     return {
-        "campos": [
-            {"id": k, "nombre": nombre, "pregunta": pregunta, "opciones": opciones}
-            for k, nombre, pregunta, opciones in PREGUNTAS
-        ],
+        "campos": _campos_respuesta(),
         "respuestas": ficha,
         "faltante": faltante,
-        "resultado": diagnosticar(ficha) if confirmar else None,
+        "mensaje": turno["datos"]["mensaje"],
+        "opciones": turno["datos"]["opciones"] or (list(actual[3]) if actual else []),
+        "modo_demo": turno["modo_demo"],
+        "resultado": None,
     }

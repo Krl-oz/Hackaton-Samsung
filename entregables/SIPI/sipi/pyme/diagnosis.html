@@ -1,4 +1,4 @@
-{{ui.titulo('Diagnóstico empresarial','Recomendaciones en modo demo · Análisis con reglas locales',ui.boton('chat','Revisar respuestas',true))}}
+{{ui.titulo('Diagnóstico empresarial','Recomendaciones para tu negocio',ui.boton('chat','Revisar respuestas',true))}}
 <section class="card pyme-inicio">
   {{ui.bot()}}
   <h3>Cuéntanos qué necesita tu negocio</h3>
@@ -7,7 +7,7 @@
 </section>
 <div class="callout row pyme-resultado" hidden>
   {{ui.bot()}}
-  <div><strong data-prioridad></strong><p data-contexto></p></div>
+  <div><small data-modo></small><strong data-prioridad></strong><p data-contexto></p></div>
 </div>
 <div class="pair pyme-resultado" hidden>
   <section class="card box">
@@ -15,10 +15,10 @@
     <div data-acciones></div>
   </section>
   <section class="card box pyme-propuesta">
-    <div class="row split boxTitle"><h3>Primer microproyecto</h3>{{ui.ficha('BriefcaseBusiness','violet')}}</div>
+    <div class="row split boxTitle"><h3>Primera propuesta</h3>{{ui.ficha('BriefcaseBusiness','violet')}}</div>
     <h2 data-proyecto></h2>
-    <div class="tags" data-ejemplo hidden><span>2 semanas</span><span>$120.000 CLP · Ejemplo</span></div>
-    <p data-siguiente></p>
+    <div class="tags" data-ejemplo hidden><span></span></div>
+    <p data-siguiente></p><p data-advertencias></p>
     <dl>
       <div class="row split"><dt>Presupuesto mensual</dt><dd data-presupuesto></dd></div>
       <div class="row split"><dt>Ventas al mes</dt><dd data-ventas></dd></div>

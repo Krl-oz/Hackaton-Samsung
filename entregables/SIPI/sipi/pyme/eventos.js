@@ -43,12 +43,15 @@ function resumen(datos) {
   buscar(".pyme-aviso").hidden = true;
 }
 
+const modo = demo => demo ? "Modo demo · Respuesta de ejemplo" : "Generado con Claude";
+
 function conversar(datos, enfocar = false) {
   const hilo = buscar(".pyme-hilo");
   const opciones = buscar(".pyme-opciones");
   const entrada = buscar("#pyme-texto");
   const actual = datos.campos.find(c => c.id === (editar || datos.faltante));
   resumen(datos);
+  buscar("[data-modo]").textContent = modo(datos.modo_demo);
   hilo.replaceChildren();
   opciones.replaceChildren();
   buscar("#pyme-error").textContent = "";
@@ -62,8 +65,8 @@ function conversar(datos, enfocar = false) {
     hilo.append(crear("p", mostrarValor(campo.id, datos.respuestas[campo.id]), "bubble answer"));
   }
   if (actual) {
-    hilo.append(crear("p", actual.pregunta, "bubble"));
-    for (const texto of actual.opciones) {
+    hilo.append(crear("p", editar ? actual.pregunta : datos.mensaje || actual.pregunta, "bubble"));
+    for (const texto of (editar || !datos.opciones?.length ? actual.opciones : datos.opciones)) {
       const opcion = crear("button", texto);
       opcion.dataset.respuesta = texto;
       opciones.append(opcion);
@@ -79,7 +82,7 @@ function conversar(datos, enfocar = false) {
       entrada.select();
     }
   } else {
-    hilo.append(crear("p", "Revisa la ficha del negocio. Puedes editar cualquier respuesta antes de confirmar.", "bubble"));
+    hilo.append(crear("p", datos.mensaje || "Revisa la ficha del negocio. Puedes editar cualquier respuesta antes de confirmar.", "bubble"));
     if (enfocar) buscar('[data-pyme="confirmar"]').focus();
   }
   hilo.scrollTop = hilo.scrollHeight;
@@ -91,21 +94,31 @@ function mostrarDiagnostico(datos) {
   const valores = datos.respuestas;
   buscar(".pyme-inicio").hidden = true;
   panel.querySelectorAll(".pyme-resultado").forEach(n => n.hidden = false);
-  buscar("[data-prioridad]").textContent = resultado.prioridad;
+  buscar("[data-prioridad]").textContent = resultado.diagnostico;
   buscar("[data-contexto]").textContent = [valores.rubro, valores.region,
     mostrarValor("equipo", valores.equipo), valores.problema].join(" · ");
-  buscar("[data-proyecto]").textContent = resultado.proyecto;
-  buscar("[data-ejemplo]").hidden = !resultado.ejemplo;
-  buscar("[data-siguiente]").textContent = resultado.siguiente;
+  buscar("[data-modo]").textContent = modo(resultado.modo_demo);
+  const primera = resultado.acciones[0];
+  const oferta = primera?.oferta;
+  buscar("[data-proyecto]").textContent = oferta?.titulo || "Sin propuesta";
+  const detalle = buscar("[data-ejemplo]");
+  detalle.hidden = !oferta;
+  if (oferta) {
+    detalle.querySelector("span").textContent = [
+      primera.tipo, oferta.plazo_semanas + " sem.", pesos.format(oferta.pago_clp) + " CLP"
+    ].join(" · ");
+  }
+  buscar("[data-siguiente]").textContent = oferta?.entregable || "";
+  buscar("[data-advertencias]").textContent = resultado.advertencias.join(" ");
   buscar("[data-ventas]").textContent = pesos.format(valores.ventas);
   buscar("[data-presupuesto]").textContent = pesos.format(valores.presupuesto);
   const lista = buscar("[data-acciones]");
   lista.replaceChildren();
   for (const accion of resultado.acciones) {
     const item = buscar("[data-plantilla-accion] .pyme-recomendacion").cloneNode(true);
-    item.querySelector("strong").textContent = accion.titulo;
-    item.querySelector("p").textContent = accion.detalle;
-    item.querySelector("span").textContent = accion.perfil;
+    item.querySelector("strong").textContent = accion.accion;
+    item.querySelector("p").textContent = accion.oferta.descripcion;
+    item.querySelector("span").textContent = accion.perfil_joven;
     lista.append(item);
   }
 }
@@ -119,8 +132,8 @@ async function consultar(peticion, enfocar = false) {
   let espera;
   try {
     const datos = await Promise.race([
-      server.pyme_asistente(peticion),
-      new Promise((_, error) => { espera = setTimeout(error, 15000); }),
+      sipi("pyme_asistente", peticion),
+      new Promise((_, error) => { espera = setTimeout(error, 25000); }),
     ]);
     if (turno !== solicitud || !chat.isConnected) return;
     if (datos.error) {
@@ -171,8 +184,8 @@ panel.addEventListener("click", evento => {
   }
   if (pyme === "borrar") {
     editar = null;
-    ficha = {...ficha, respuestas: {}, faltante: ficha.campos[0].id, resultado: null};
-    conversar(ficha);
+    ficha = null;
+    consultar({reiniciar: true});
   }
 });
 
@@ -184,7 +197,7 @@ new MutationObserver(async () => {
   const vista = panel.dataset.vista;
   if (shell.hidden) return;
   if (vista === "pyme" && ficha?.resultado && tour.hidden) {
-    buscar("[data-pyme-resumen]").textContent = ficha.resultado.prioridad;
+    buscar("[data-pyme-resumen]").textContent = ficha.resultado.diagnostico;
   }
   if (vista === "chat") {
     if (ficha) conversar(ficha);
@@ -193,7 +206,7 @@ new MutationObserver(async () => {
   if (vista === "diagnosis") {
     if (tour.hidden) return mostrarDiagnostico(ficha);
     try {
-      const ejemplo = await server.pyme_asistente({ejemplo:true, confirmar:true});
+      const ejemplo = await sipi("pyme_asistente", {ejemplo:true, confirmar:true, presentacion:true});
       if (turno === solicitud) mostrarDiagnostico(ejemplo);
     } catch {
       // El acceso al asistente sigue disponible si Gradio no responde.
