@@ -10,7 +10,7 @@ Registro del avance por rama y de lo que cada integrante debería revisar. Lo ma
 |---|---|---|
 | `main` | — | Maqueta navegable de Gradio con vistas de pyme, joven y fondos. Datos y porcentajes fijos; sin IA ni motor de match todavía. |
 | `felipe` | Integrada (PR #1) · 1 commit atrás | Base de Gradio por módulos, plan y prompt actualizados a Python. |
-| `debora` | PR #2 abierto | Fondos y subsidios funcional, investigación de competencia, guion del pitch. |
+| `debora` | Integrada (PR #2) | Fondos y subsidios funcional, investigación de competencia, guion del pitch. |
 | `carlos` | **Sin commits propios · 3 atrás** | Pendiente: modelos, estado, match e IA. |
 | `abraham` | **Sin commits propios · 3 atrás** | Pendiente: lado joven con datos reales. |
 
@@ -86,4 +86,4 @@ El jurado exige un componente real de **IA o análisis de datos**. El candidato 
 | Fecha | PR | Rama | Qué entró |
 |---|---|---|---|
 | 2026-12-15 | #1 | `felipe` | Maqueta de Gradio por módulos, plan y prompt en Python. |
-| 2026-12-15 | #2 (abierto) | `debora` | Fondos y subsidios, competencia, guion del pitch, SUE. |
+| 2026-12-15 | #2 | `debora` | Fondos y subsidios, competencia, guion del pitch, SUE. |

@@ -4,6 +4,8 @@
 - **Fecha:** 2026-12-15
 - **Estado:** borrador. Las cifras marcadas con ⚠️ hay que verificarlas en la fuente oficial antes de presentar.
 
+**Láminas:** [`SIPI-pitch.pptx`](SIPI-pitch.pptx) (el guion de cada lámina está en las notas del orador).
+
 ## Formato oficial
 
 | Momento | Duración | Qué hacemos |
