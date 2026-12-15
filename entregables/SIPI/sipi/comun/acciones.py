@@ -32,6 +32,7 @@ from dataclasses import fields
 from functools import wraps
 from pathlib import Path
 from threading import Lock
+from weakref import WeakValueDictionary
 
 import gradio as gr
 
@@ -46,6 +47,8 @@ CARPETA: Path | None = None if _config.lower() == "off" else Path(_config or Pat
 log = logging.getLogger(__name__)
 _sesiones: OrderedDict[str, Estado] = OrderedDict()
 _candado = Lock()
+# Cada petición mantiene vivo su candado hasta terminar la escritura del JSON.
+_candados_sesion = WeakValueDictionary()
 _ID_VALIDO = re.compile(r"[A-Za-z0-9_-]{1,64}")
 
 
@@ -54,7 +57,8 @@ def _clave(datos: dict, request) -> str:
     sesion = str(datos.get("sesion") or "")
     if _ID_VALIDO.fullmatch(sesion):
         return sesion
-    return getattr(request, "session_hash", None) or "local"
+    alternativa = str(getattr(request, "session_hash", None) or "")
+    return alternativa if _ID_VALIDO.fullmatch(alternativa) else "local"
 
 
 def _ruta(clave: str) -> Path | None:
@@ -90,14 +94,15 @@ def _limpiar_viejas() -> None:
 
 def estado_de(clave: str) -> Estado:
     """Estado de la pestaña: en memoria, o recuperado de su archivo, o la semilla.
-    Si hay demasiadas sesiones, se olvida la más antigua (también su archivo)."""
+    Al liberar memoria se conserva el archivo para recuperar la pestaña."""
     with _candado:
         if clave not in _sesiones:
             _sesiones[clave] = nuevo_estado(_ruta(clave))
             while len(_sesiones) > MAX_SESIONES:
-                vieja, _ = _sesiones.popitem(last=False)
-                if (ruta := _ruta(vieja)) and ruta.is_file():
-                    ruta.unlink(missing_ok=True)
+                vieja = next((k for k in _sesiones if k != clave and k not in _candados_sesion), None)
+                if vieja is None:
+                    break
+                del _sesiones[vieja]
         _sesiones.move_to_end(clave)
         return _sesiones[clave]
 
@@ -110,13 +115,14 @@ def _reemplazar(clave: str, estado: Estado) -> None:
 def accion(fn):
     """Convierte errores en ``{"ok": False}`` para que la demo nunca se caiga."""
 
-    @wraps(fn)
-    def envoltura(datos=None, request: gr.Request = None):
-        datos = datos if isinstance(datos, dict) else {}
+    def ejecutar(datos, clave):
         try:
-            clave = _clave(datos, request)
             e = estado_de(clave)
             concepto = COBRAN.get(fn.__name__)
+            if concepto == "reunion":
+                m = e.matches.get(datos.get("match_id"))
+                if m and m.reunion and m.entrevista == datos.get("fecha_hora"):
+                    return {"ok": True, "match": m.a_dict(), "creditos": dict(e.creditos)}
             if concepto:
                 e.puede_gastar(concepto)  # Si no alcanza, la acción no se hace.
             antes = dict(e.creditos)
@@ -133,13 +139,26 @@ def accion(fn):
             if fn.__name__ in GUARDAN or concepto:
                 _guardar(clave)
             return respuesta
-        except ErrorDemo as error:
-            return {"ok": False, "error": str(error)}
+        except (ErrorDemo, ia.DatosPrivados) as error:
+            mensaje = str(error)
         except KeyError as error:
-            return {"ok": False, "error": f"No encontramos {error}."}
+            mensaje = f"No encontramos {error}."
         except Exception:  # noqa: BLE001
             log.exception("Error en %s", fn.__name__)
-            return {"ok": False, "error": "Algo falló. Inténtalo de nuevo."}
+            mensaje = "Algo falló. Inténtalo de nuevo."
+        with _candado:
+            estado = _sesiones.get(clave)
+            return {"ok": False, "error": mensaje, "creditos": dict(estado.creditos) if estado else None}
+
+    @wraps(fn)
+    def envoltura(datos=None, request: gr.Request = None):
+        datos = datos if isinstance(datos, dict) else {}
+        clave = _clave(datos, request)
+        # Validación, acción, cobro y guardado en orden, sin bloquear otras pestañas.
+        with _candado:
+            candado = _candados_sesion.setdefault(clave, Lock())
+        with candado:
+            return ejecutar(datos, clave)
 
     # Gradio inyecta gr.Request mirando la firma: debe ser la de la envoltura, no la de fn.
     del envoltura.__wrapped__
@@ -164,6 +183,8 @@ def sipi_explicar_match(e: Estado, d: dict, _r):
     """``para``: "joven" (por defecto, con recursos para la brecha) o "pyme" (resumen anónimo)."""
     joven, oportunidad = e.jovenes[d["joven_id"]], e.oportunidades[d["oportunidad_id"]]
     para = "pyme" if d.get("para") == "pyme" else "joven"
+    if para == "pyme":
+        e.validar_candidato(joven.id, oportunidad.id)
     r = e.match_de(joven.id, oportunidad.id)
     respuesta = ia.explicar_match(joven, oportunidad, r, para=para)
     recursos = ([x.a_dict() for x in e.recursos_para(r.brecha_principal)]
@@ -211,9 +232,13 @@ def sipi_publicar(e: Estado, d: dict, _r):
     datos = {k: v for k, v in d.items() if k in validos}
     datos.setdefault("pyme_id", "dulce-sur")
     datos.setdefault("id", f"{datos['pyme_id']}-{len(e.oportunidades) + 1}")
+    if datos.get("activa", True) is not True:
+        raise ErrorDemo("Para publicar la oportunidad debe estar activa.")
     for campo in ("pago_clp", "plazo_semanas", "horas_semana", "experiencia_meses"):
         if datos.get(campo) not in (None, ""):
             datos[campo] = int(datos[campo])
+        else:
+            datos.pop(campo, None)
     return {"oportunidad": e.publicar(Oportunidad.desde_dict(datos)).a_dict()}
 
 
@@ -227,7 +252,9 @@ def sipi_agendar(e: Estado, d: dict, _r):
 @accion
 def sipi_decidir(e: Estado, d: dict, _r):
     """Joven: "Me interesa" / "Paso". Pyme: "Sí" / "No". Devuelve el match si es mutuo."""
-    m = e.decidir(d["joven_id"], d["oportunidad_id"], d["de"], bool(d["si"]))
+    if not isinstance(d.get("si"), bool):
+        raise ErrorDemo("Confirma tu decisión con Sí o No.")
+    m = e.decidir(d["joven_id"], d["oportunidad_id"], d["de"], d["si"])
     # Si el joven dice "Me interesa" con el perfil oculto, la pyme no lo verá: la UI le
     # ofrece hacerlo visible (con su consentimiento).
     return {"match": e.ficha_match(m.id) if m else None, "visible": e.jovenes[d["joven_id"]].visible}
@@ -236,7 +263,9 @@ def sipi_decidir(e: Estado, d: dict, _r):
 @accion
 def sipi_visibilidad(e: Estado, d: dict, _r):
     """Mostrar u ocultar el perfil a las pymes. Mostrarlo exige ``consentimiento: true``."""
-    e.cambiar_visibilidad(d["joven_id"], bool(d.get("visible")), d.get("consentimiento") is True)
+    if not isinstance(d.get("visible"), bool):
+        raise ErrorDemo("Indica si quieres mostrar u ocultar tu perfil.")
+    e.cambiar_visibilidad(d["joven_id"], d["visible"], d.get("consentimiento") is True)
     return {"visible": e.jovenes[d["joven_id"]].visible}
 
 
@@ -311,6 +340,11 @@ def sipi_chat(e: Estado, d: dict, _r):
     if pantallas:
         contexto["pantallas"] = pantallas
     if rol == "joven":
+        if any(m["de"] == "usuario" and re.search(
+                r"\b(?:cv|curr[ií]culum(?: vitae)?)\s*[:\n]|"
+                r"\b(?:experiencia (?:laboral|profesional)|formaci[oó]n acad[eé]mica)\s*:",
+                m["texto"], re.IGNORECASE) for m in historial):
+            raise ErrorDemo("Para revisar tu CV, usa Mi currículum y autoriza el envío ahí.")
         joven_id, oportunidad_id = d.get("joven_id", "camila"), d.get("oportunidad_id", "ds-catalogo")
         if joven_id in e.jovenes and oportunidad_id in e.oportunidades:
             r = e.match_de(joven_id, oportunidad_id)
@@ -332,14 +366,13 @@ def sipi_revisar_cv(e: Estado, d: dict, _r):
     """Necesita ``consentimiento: true``. Se guarda en el joven el perfil estructurado que
     devuelve la IA (``perfil_cv``), nunca el texto original del CV (minimización de datos).
 
-    En modo demo la respuesta es el CV de ejemplo de Camila: solo se guarda para Camila,
-    para no ponerle a otro joven un perfil que no es suyo.
+    En modo demo solo se guarda el ejemplo para Camila si no tiene un perfil previo.
     """
     if d.get("consentimiento") is not True:
         raise ErrorDemo("Antes de revisar tu CV con IA necesitamos tu autorización.")
     joven = e.jovenes[d.get("joven_id", "camila")]
     resultado = ia.revisar_cv(_texto(d.get("texto"), "el texto del CV", MAX_CV), consentimiento=True)
-    guardado = not resultado["modo_demo"] or joven.id == "camila"
+    guardado = not resultado["modo_demo"] or (joven.id == "camila" and joven.perfil_cv is None)
     if guardado:
         joven.perfil_cv = resultado["datos"]["perfil"]
     return {**resultado, "guardado": guardado}

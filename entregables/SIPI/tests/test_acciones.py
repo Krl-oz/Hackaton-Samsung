@@ -6,6 +6,7 @@ import os
 os.environ["ANTHROPIC_API_KEY"] = ""
 
 import inspect
+from concurrent.futures import ThreadPoolExecutor
 import json
 import tempfile
 import unittest
@@ -65,7 +66,9 @@ class AccionesTest(unittest.TestCase):
 
     def test_errores_como_mensajes(self):
         r = a.sipi_decidir({"sesion": "x", "joven_id": "camila", "oportunidad_id": "ds-catalogo", "de": "pyme", "si": True})
-        self.assertEqual(r, {"ok": False, "error": "La pyme solo puede responder a quien mostró interés."})
+        self.assertFalse(r["ok"])
+        self.assertIn("mostró interés", r["error"])
+        self.assertEqual(r["creditos"], {"joven": 10, "pyme": 20})
         self.assertFalse(a.sipi_match({"sesion": "x"})["ok"])
         self.assertFalse(a.sipi_publicar({"sesion": "x", "tipo": "microproyecto", "titulo": "Gratis", "pago_clp": 0})["ok"])
         self.assertTrue(a.sipi_mazo_joven(["no", "es", "dict"])["ok"])
@@ -88,6 +91,41 @@ class AccionesTest(unittest.TestCase):
         for i in range(a.MAX_SESIONES + 5):
             a.sipi_modo_ia({"sesion": f"s{i}"})
         self.assertEqual(len(a._sesiones), a.MAX_SESIONES)
+
+    def test_desalojar_de_memoria_conserva_saldo_en_disco(self):
+        with mock.patch.object(a, "MAX_SESIONES", 1):
+            a.sipi_gastar_creditos({"sesion": "A", "concepto": "borrador_fondos"})
+            a.sipi_creditos({"sesion": "B"})
+            self.assertNotIn("A", a._sesiones)
+            self.assertEqual(a.sipi_creditos({"sesion": "A"})["creditos"]["pyme"], 17)
+
+    def test_agendar_dos_veces_cobra_una_reunion(self):
+        a.sipi_preparar_paso({"sesion": "zoom", "paso": 3})
+        a.sipi_decidir({"sesion": "zoom", "joven_id": "camila", "oportunidad_id": "ds-catalogo",
+                        "de": "pyme", "si": True})
+        datos = {"sesion": "zoom", "match_id": "camila:ds-catalogo", "fecha_hora": "2026-12-18T10:30"}
+        self.assertFalse(a.sipi_agendar({**datos, "fecha_hora": "2026-12-18"})["ok"])
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            resultados = list(pool.map(a.sipi_agendar, [datos, datos]))
+        self.assertTrue(all(r["ok"] for r in resultados))
+        self.assertEqual(sum("gasto" in r for r in resultados), 1)
+        a._sesiones.clear()
+        self.assertEqual(a.sipi_creditos(datos)["creditos"]["pyme"], 11)
+
+    def test_publicacion_invalida_no_cobra_ni_rompe_el_mazo(self):
+        for campo in ({"activa": False}, {"modalidad": "otra"}, {"tipo": "otro"}, {"obligatorias": "Excel"}):
+            r = a.sipi_publicar({"sesion": "p", "tipo": "empleo", "titulo": "Apoyo", **campo})
+            self.assertFalse(r["ok"])
+            self.assertEqual(r["creditos"]["pyme"], 20)
+        self.assertTrue(a.sipi_mazo_joven({"sesion": "p"})["ok"])
+
+    def test_curso_del_catalogo_suma_solo_una_vez(self):
+        d = {"sesion": "curso", "joven_id": "camila"}
+        self.assertFalse(a.sipi_completar_curso({**d, "habilidad": "Inventada"})["ok"])
+        for habilidad in ("Excel intermedio", " EXCEL   intermedio "):
+            r = a.sipi_completar_curso({**d, "habilidad": habilidad})
+            self.assertTrue(r["ok"])
+            self.assertEqual(r["creditos"]["joven"], 12)
 
 
 if __name__ == "__main__":
@@ -140,6 +178,26 @@ class AccionesIATest(unittest.TestCase):
         self.assertTrue(con["ok"])
         self.assertEqual(con["datos"]["puntaje"], 58)
         self.assertFalse(a.sipi_revisar_cv({**self.s, "texto": "  ", "consentimiento": True})["ok"])
+
+    def test_datos_privados_y_cv_por_chat_no_salen_ni_cobran(self):
+        with mock.patch("anthropic.Anthropic") as cliente, mock.patch.object(a.ia, "ia_disponible", return_value=True):
+            for texto in ("Tengo 22 años", "Género: femenino", "Comuna: Santiago", "Nacionalidad: chilena"):
+                r = a.sipi_revisar_cv({**self.s, "texto": texto, "consentimiento": True})
+                self.assertFalse(r["ok"])
+                self.assertEqual(r["creditos"]["joven"], 10)
+            for texto in ("Mi CV: experiencia en redes", "Tengo 22 años"):
+                r = a.sipi_chat({**self.s, "rol": "joven", "historial": [{"de": "usuario", "texto": texto}]})
+                self.assertFalse(r["ok"])
+            cliente.assert_not_called()
+
+    def test_respaldo_no_pisa_perfil_anterior(self):
+        joven = a.estado_de("ia").jovenes["camila"]
+        joven.perfil_cv = {"habilidades": ["Python"], "proyectos": ["Mi proyecto"]}
+        r = a.sipi_revisar_cv({**self.s, "texto": "Ejemplo", "consentimiento": True})
+        self.assertFalse(r["guardado"])
+        cv = a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "ds-catalogo"})["datos"]
+        self.assertIn("Python", cv["habilidades"])
+        self.assertIn("Mi proyecto", cv["proyectos"])
 
     def test_cv_guarda_el_perfil_no_el_texto(self):
         texto = "Camila Rojas, Pasaje Secreto 123, teléfono 5551234"
@@ -226,6 +284,8 @@ class PrivacidadYPersistenciaTest(unittest.TestCase):
 
     @mock.patch.dict(os.environ, {"SIPI_IA": "off"})
     def test_resumen_para_la_pyme(self):
+        a.sipi_decidir({**self.s, "joven_id": "camila", "oportunidad_id": "ds-catalogo",
+                        "de": "joven", "si": True})
         r = a.sipi_explicar_match({**self.s, "joven_id": "camila", "oportunidad_id": "ds-catalogo", "para": "pyme"})
         self.assertTrue(r["ok"])
         texto = r["datos"]["explicacion"]
@@ -233,6 +293,15 @@ class PrivacidadYPersistenciaTest(unittest.TestCase):
         self.assertNotIn("Camila", texto)
         self.assertEqual(r["recursos"], [])
         self.assertIn("decisión es tuya", r["datos"]["siguiente_paso"])
+
+    def test_sin_visibilidad_o_interes_no_hay_resumen_ni_match(self):
+        d = {**self.s, "joven_id": "diego", "oportunidad_id": "ds-catalogo"}
+        self.assertFalse(a.sipi_decidir({**d, "de": "joven", "si": "false"})["ok"])
+        self.assertFalse(a.sipi_explicar_match({**d, "para": "pyme"})["ok"])
+        a.sipi_decidir({**d, "de": "joven", "si": True})
+        self.assertFalse(a.sipi_explicar_match({**d, "para": "pyme"})["ok"])
+        self.assertFalse(a.sipi_decidir({**d, "de": "pyme", "si": True})["ok"])
+        self.assertEqual(a.sipi_mis_matches(d)["matches"], [])
 
     def test_guarda_y_recupera_la_sesion(self):
         a.sipi_completar_curso({**self.s, "joven_id": "camila", "habilidad": "Excel intermedio",

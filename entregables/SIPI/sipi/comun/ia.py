@@ -18,6 +18,8 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
+from copy import deepcopy
 from typing import Any, Callable
 
 from .match import Resultado, _normal, separar
@@ -44,6 +46,7 @@ def _valida(dato: Any, esquema: dict) -> bool:
     tipo = esquema.get("type")
     if tipo == "object":
         return (isinstance(dato, dict)
+                and (esquema.get("additionalProperties", True) or dato.keys() <= esquema["properties"].keys())
                 and all(k in dato for k in esquema.get("required", []))
                 and all(_valida(dato[k], s) for k, s in esquema.get("properties", {}).items() if k in dato))
     if tipo == "array":
@@ -72,10 +75,36 @@ def ia_disponible() -> bool:
     return bool(os.environ.get("ANTHROPIC_API_KEY")) and os.environ.get("SIPI_IA", "").lower() != "off"
 
 
+class DatosPrivados(ValueError):
+    """El usuario puede corregir el texto antes de volver a intentarlo."""
+
+
+_PROTEGIDOS = {"edad", "genero", "sexo", "comuna", "nacionalidad", "discapacidad", "fecha de nacimiento"}
+# Solo señales explícitas. El texto libre no admite anonimización garantizada.
+_DATO_PERSONAL = re.compile(
+    r"\b(?:edad|g[eé]nero|sexo|comuna|nacionalidad|discapacidad|fecha de nacimiento)\s*[:=]"
+    r"|\b(?:mi (?:edad|g[eé]nero|comuna|nacionalidad) es|vivo en la comuna de)\b"
+    r"|\b(?:tengo |edad\s+)?\d{1,3}\s+años\b(?!\s+de\s+(?:experiencia|trabajo|estudio))",
+    re.IGNORECASE,
+)
+
+
+def _sin_datos_privados(valor):
+    if isinstance(valor, dict):
+        return {k: _sin_datos_privados(v) for k, v in valor.items()
+                if _normal(k.replace("_", " ")) not in _PROTEGIDOS}
+    if isinstance(valor, list):
+        return [_sin_datos_privados(v) for v in valor]
+    if isinstance(valor, str) and _DATO_PERSONAL.search(valor):
+        raise DatosPrivados("Quita los datos personales del texto antes de enviarlo a la IA.")
+    return valor
+
+
 def generar(tarea: str, datos: dict, esquema: dict, respaldo: Callable[[], dict]) -> dict:
     """Pide a Claude un JSON con ``esquema``. Ante cualquier problema usa ``respaldo``."""
+    datos = _sin_datos_privados(datos)
     if not ia_disponible():
-        return {"datos": respaldo(), "modo_demo": True}
+        return {"datos": deepcopy(respaldo()), "modo_demo": True}
     try:
         import anthropic
 
@@ -100,8 +129,8 @@ def generar(tarea: str, datos: dict, esquema: dict, respaldo: Callable[[], dict]
             raise ValueError("La respuesta no cumple el esquema")
         return {"datos": resultado, "modo_demo": False}
     except Exception as error:  # noqa: BLE001 - la demo nunca puede caerse.
-        log.warning("IA no disponible para «%s»: %s. Se usa el respaldo.", tarea, error)
-        return {"datos": respaldo(), "modo_demo": True}
+        log.warning("IA no disponible (%s). Se usa el respaldo.", type(error).__name__)
+        return {"datos": deepcopy(respaldo()), "modo_demo": True}
 
 
 def _perfil(joven: Joven) -> dict:
@@ -301,14 +330,16 @@ def cv_para_oferta(joven: Joven, oportunidad: Oportunidad, pyme: Pyme, resultado
     evidencias = [e for e in (evidencias or []) if e.joven_id == joven.id]
     recursos = recursos or []
     habilidades = _habilidades_del_joven(joven, evidencias)
-    perfil_cv = joven.perfil_cv or {}
-    proyectos = [f"{e.titulo} (revisado por {e.revisado_por})" for e in evidencias] + joven.proyectos
+    permitidos = ESQUEMA_CV["properties"]["perfil"]["properties"]
+    perfil_cv = {k: v for k, v in (joven.perfil_cv or {}).items() if k in permitidos}
+    proyectos = [f"{e.titulo} (revisado por {e.revisado_por})" for e in evidencias]
+    proyectos += list(dict.fromkeys([*joven.proyectos, *perfil_cv.get("proyectos", [])]))
     corpus = _normal(" ".join([joven.area, *proyectos, *[str(v) for v in perfil_cv.values()]]))
     pedidas = oportunidad.obligatorias + oportunidad.deseables
 
     def respaldo():
         # CV pregrabado del guion: Camila tal como está en la semilla, para la oferta de Dulce Sur.
-        if (joven.id == "camila" and oportunidad.id == "ds-catalogo" and not evidencias
+        if (joven.id == "camila" and oportunidad.id == "ds-catalogo" and not evidencias and not perfil_cv
                 and set(joven.habilidades) == {"Canva", "Instagram", "Excel básico"}):
             return CV_CAMILA_CATALOGO
         orden = [h for p in pedidas for h in habilidades
@@ -332,8 +363,7 @@ def cv_para_oferta(joven: Joven, oportunidad: Oportunidad, pyme: Pyme, resultado
         }
 
     salida = generar(
-        f"Reescribe el CV de este joven para el cargo o proyecto «{oportunidad.titulo}» de "
-        f"{pyme.nombre}. Resumen de 2 o 3 líneas en primera persona, como lo escribiría el "
+        "Reescribe el CV para la oportunidad y pyme de los datos. Resumen de 2 o 3 líneas en primera persona, como lo escribiría el "
         "joven: concreto, en positivo y orientado al problema de la pyme. El CV muestra lo que "
         "el joven tiene; lo que le falta lo muestra SIPI aparte, así que el resumen no menciona "
         "carencias, meses de experiencia en cero ni palabras internas como «declarada». Habilidades "
@@ -449,7 +479,7 @@ def borrador_postulacion(pyme: Pyme, programa: str, diagnostico: str = "") -> di
                 "aviso": AVISO_POSTULACION}
 
     resultado = generar(
-        f"Redacta un borrador editable de la descripción del proyecto para postular a «{programa}». "
+        "Redacta un borrador editable de la descripción del proyecto para el programa indicado. "
         "Usa solo los datos de la pyme. No inventes montos, requisitos ni plazos del programa.",
         {"pyme": pyme.a_dict(), "diagnostico": diagnostico, "programa": programa},
         ESQUEMA_POSTULACION, respaldo)
@@ -488,7 +518,7 @@ def preguntas_entrevista(pyme: Pyme, oportunidad: Oportunidad, joven: Joven,
         return {"preguntas": preguntas[:5]}
 
     return generar(
-        f"Actúa como la persona que entrevista en {pyme.nombre}. Prepara 4 o 5 preguntas, en "
+        "Actúa como la persona que entrevista en la pyme indicada. Prepara 4 o 5 preguntas, en "
         "este orden: motivación por esa pyme y rubro; una conductual STAR sobre las tareas "
         "reales; una situacional sobre el problema concreto de la pyme; una sobre la brecha "
         "principal planteada como oportunidad; y las preguntas propias de la pyme si existen.",
@@ -600,6 +630,9 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
                            "decir «Me interesa».",
                 "opciones": [], "accion_sugerida": "jobs"}
     if hay("%", "porcentaje", "por qué", "por que", "aparece"):
+        if contexto.get("puntaje") is not None and not contexto.get("brecha"):
+            return {"mensaje": f"Tu compatibilidad es de {contexto['puntaje']} %. No hay brechas pendientes entre los requisitos evaluados.",
+                    "opciones": ["Ver oportunidades"], "accion_sugerida": "jobs"}
         brecha = contexto.get("brecha") or "Excel intermedio"
         return {"mensaje": "Tu experiencia con Instagram sirve para el catálogo. Para la planilla piden "
                            f"{brecha}. ¿Quieres ver un curso para practicar?",
