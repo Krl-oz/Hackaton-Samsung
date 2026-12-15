@@ -28,16 +28,16 @@
 
 ## Nuestro valor agregado (lo que el jurado tiene que recordar)
 
-> **Las pymes no tienen vacantes: tienen problemas. Los jóvenes no tienen experiencia: tienen habilidades que nadie ha comprobado.**
-> Un portal de empleo parte de una vacante que ya existe y le pide experiencia al joven. **SIPI parte de un problema de la pyme y genera la experiencia.**
+> **Ni la pyme ni el joven llegan preparados para encontrarse. SIPI los fortalece, los conecta y concreta el encuentro.**
+> Un portal parte de una vacante. **SIPI parte de un problema y genera la experiencia.**
 
-1. **Crea la oportunidad en vez de esperarla.** 7 de cada 10 pymes no tienen ni un trabajador ⚠️: nunca van a publicar una vacante, así que ningún portal las conecta con un joven.
-2. **La IA traduce en los dos sentidos.** "Se me pierden los pedidos" pasa a ser un microproyecto con habilidades concretas; "manejé el Instagram de mi familia" pasa a ser una habilidad que cuenta.
-3. **Una escalera al primer empleo:** problema → microproyecto pagado → trabajo aprobado por la pyme → match más alto → contrato con apoyo del SUE.
-4. **Cada microproyecto cuenta dos veces:** un joven gana experiencia y una pyme resuelve un problema. Respondemos las dos líneas del desafío con una sola acción.
-5. **Contratar deja de ser a ciegas:** la pyme prueba primero con un trabajo acotado y pagado.
+1. **Fortalecer antes del match.** La pyme se informa de los fondos y subsidios que calzan con su negocio; el joven fortalece sus habilidades con becas y cursos gratuitos que cierran sus brechas y mejoran su CV.
+2. **Del problema al proyecto.** La pyme no siempre sabe qué necesita: le cuenta su problema al asistente y la IA lo convierte en un proyecto concreto que se ofrece a los jóvenes.
+3. **Entrevista simulada a la medida.** Si al joven le interesa, la IA le arma una entrevista para ese proyecto y esa pyme, no una lista genérica.
+4. **Match y reunión.** La pyme ve lo que ofrece el joven; si ambos dicen sí, hay match y la pyme agenda la reunión con un enlace de videollamada.
+5. **Cada proyecto cuenta dos veces:** un joven gana experiencia y una pyme resuelve un problema.
 
-El CV con IA, las entrevistas adaptadas, los fondos y el simulador **no van en el pitch**: acompañan a la escalera y quedan en el anexo para la pregunta del jurado.
+> ⚠️ **Enlace de videollamada:** hoy la app agenda fecha y hora, pero no genera el enlace. Decir "Zoom" solo si se implementa de verdad; si no, decir "videollamada" o presentarlo como siguiente paso.
 
 ## Pitch (2 minutos, ~290 palabras)
 
@@ -47,10 +47,10 @@ El CV con IA, las entrevistas adaptadas, los fondos y el simulador **no van en e
 > Camila tiene 22 años y acaba de titularse de técnica en administración. Todas las ofertas "junior" le piden experiencia. A pocas cuadras, Dulce Sur, una pastelería de tres personas, pierde pedidos cada sábado porque los anota a mano desde WhatsApp. Camila podría resolverlo. Pero nunca se van a encontrar.
 
 **[0:15 – 0:40] Problema con datos**
-> No es un caso aislado. En Chile, uno de cada cuatro jóvenes de 15 a 24 años está desocupado: cerca de 170 mil personas ⚠️. Y siete de cada diez pymes no tienen ni un trabajador contratado ⚠️. Esas pymes nunca van a publicar una vacante, así que ningún portal de empleo las va a conectar con Camila. Las pymes no tienen vacantes: tienen problemas. Y los jóvenes no tienen experiencia: tienen habilidades que nadie ha comprobado. [Agregar aquí una frase de una entrevista real o de la experiencia del equipo.]
+> No es un caso aislado. En Chile, uno de cada cuatro jóvenes de 15 a 24 años está desocupado: cerca de 170 mil personas ⚠️. Y siete de cada diez pymes no tienen ni un trabajador contratado ⚠️. Esas pymes tienen problemas, pero no saben qué necesitan ni qué apoyos del Estado existen para crecer. Y los jóvenes tienen habilidades, pero no saben cómo fortalecerlas ni cómo demostrarlas en su CV. Ninguno de los dos llega preparado para encontrarse. [Agregar aquí una frase de una entrevista real o de la experiencia del equipo.]
 
-**[0:40 – 1:15] Solución: la escalera**
-> SIPI crea la oportunidad en vez de esperarla. Dulce Sur escribe "se me pierden los pedidos" y la inteligencia artificial lo traduce en un microproyecto pagado de dos semanas, con las habilidades que pide. A Camila, la IA le traduce su historia en habilidades. Si los dos dicen que sí, hay match. Camila resuelve el problema, la pyme aprueba su trabajo, y esa experiencia comprobable sube su match para un empleo. Si Dulce Sur la contrata, SIPI le muestra el Subsidio Unificado al Empleo. Un portal parte de una vacante. SIPI parte de un problema y genera la experiencia.
+**[0:40 – 1:15] Solución: fortalecer, conectar y concretar**
+> SIPI parte por fortalecer: a la pyme le muestra los fondos y subsidios que calzan con su negocio, y al joven, becas y cursos gratuitos para cerrar sus brechas. Después conecta: Dulce Sur le cuenta su problema al asistente y la inteligencia artificial lo convierte en un proyecto concreto que se ofrece a los jóvenes. Si a Camila le interesa, la IA le arma una entrevista simulada para ese proyecto y esa pyme. Y concreta: Dulce Sur ve lo que Camila ofrece, las dos dicen que sí, hay match, y la pyme agenda la reunión con un enlace de videollamada. Un portal parte de una vacante. SIPI parte de un problema y genera la experiencia.
 
 **[1:15 – 1:45] Viabilidad**
 > Para la pyme, probar con un microproyecto cuesta menos y arriesga menos que contratar a ciegas. Los jóvenes usan SIPI gratis; las pymes publican gratis y pagan por funciones de gestión, y municipios y OMIL pueden sostenerlo dentro de sus programas de empleo. El primer paso es un piloto de tres meses en una comuna, con un instituto técnico y diez pymes. Y cuidamos los datos: el perfil es anónimo hasta que hay match, pedimos consentimiento antes de usar IA, el match no considera edad, género ni comuna, y la decisión de contratar siempre es humana.
@@ -66,7 +66,7 @@ El CV con IA, las entrevistas adaptadas, los fondos y el simulador **no van en e
 |---|---|---|---|
 | 0:00 – 0:12 | Pyme Dulce Sur: diagnóstico ya hecho | "Publicar como microproyecto" | "La IA tomó el problema de Dulce Sur y lo convirtió en un microproyecto pagado." |
 | 0:12 – 0:32 | Joven Camila: mazo de oportunidades | "Marcar curso como completado" → "Me interesa" | "A Camila le falta Excel intermedio. Completa el curso y su compatibilidad sube en vivo. Le interesa." |
-| 0:32 – 0:45 | Pyme: mazo de candidatos | "Sí" → "¡Es un match!" | "Dulce Sur ve a Camila, anónima, con el porqué del match. Dice que sí: es un match." |
+| 0:32 – 0:45 | Pyme: mazo de candidatos | "Sí" → "¡Es un match!" → "Agendar entrevista" | "Dulce Sur ve lo que ofrece Camila y el porqué del match. Dice que sí: es un match, y agenda la reunión." |
 | 0:45 – 1:00 | Joven: portafolio (estado sembrado) | Abrir la evidencia aprobada | "Dos semanas después, la pyme aprobó su trabajo. Ahora Camila tiene experiencia comprobable, y su match con un empleo junior subió." |
 
 **No entra en el minuto** (se nombra en el pitch): revisión de CV, entrevista adaptada, fondos y simulador. Si el jurado pregunta, se muestran después.
