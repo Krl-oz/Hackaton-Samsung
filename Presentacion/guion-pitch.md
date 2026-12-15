@@ -26,7 +26,20 @@
 
 > Los pesos suman 80 %. El 20 % restante no nos lo dieron: no lo inventemos.
 
-## Pitch (2 minutos, ~280 palabras)
+## Nuestro valor agregado (lo que el jurado tiene que recordar)
+
+> **Las pymes no tienen vacantes: tienen problemas. Los jóvenes no tienen experiencia: tienen habilidades que nadie ha comprobado.**
+> Un portal de empleo parte de una vacante que ya existe y le pide experiencia al joven. **SIPI parte de un problema de la pyme y genera la experiencia.**
+
+1. **Crea la oportunidad en vez de esperarla.** 7 de cada 10 pymes no tienen ni un trabajador ⚠️: nunca van a publicar una vacante, así que ningún portal las conecta con un joven.
+2. **La IA traduce en los dos sentidos.** "Se me pierden los pedidos" pasa a ser un microproyecto con habilidades concretas; "manejé el Instagram de mi familia" pasa a ser una habilidad que cuenta.
+3. **Una escalera al primer empleo:** problema → microproyecto pagado → trabajo aprobado por la pyme → match más alto → contrato con apoyo del SUE.
+4. **Cada microproyecto cuenta dos veces:** un joven gana experiencia y una pyme resuelve un problema. Respondemos las dos líneas del desafío con una sola acción.
+5. **Contratar deja de ser a ciegas:** la pyme prueba primero con un trabajo acotado y pagado.
+
+El CV con IA, las entrevistas adaptadas, los fondos y el simulador **no van en el pitch**: acompañan a la escalera y quedan en el anexo para la pregunta del jurado.
+
+## Pitch (2 minutos, ~290 palabras)
 
 > Ritmo de referencia: unas 140 palabras por minuto. **Cronometrarlo** en el ensayo.
 
@@ -34,16 +47,16 @@
 > Camila tiene 22 años y acaba de titularse de técnica en administración. Todas las ofertas "junior" le piden experiencia. A pocas cuadras, Dulce Sur, una pastelería de tres personas, pierde pedidos cada sábado porque los anota a mano desde WhatsApp. Camila podría resolverlo. Pero nunca se van a encontrar.
 
 **[0:15 – 0:40] Problema con datos**
-> No es un caso aislado. En Chile, uno de cada cuatro jóvenes de 15 a 24 años está desocupado: cerca de 170 mil personas ⚠️. Y siete de cada diez pymes no tienen ni un trabajador contratado ⚠️. Trabajo por hacer hay. El problema es que la pyme no sabe qué talento necesita ni si le alcanza, y el joven no tiene cómo demostrar que puede. [Agregar aquí una frase de una entrevista real o de la experiencia del equipo.]
+> No es un caso aislado. En Chile, uno de cada cuatro jóvenes de 15 a 24 años está desocupado: cerca de 170 mil personas ⚠️. Y siete de cada diez pymes no tienen ni un trabajador contratado ⚠️. Esas pymes nunca van a publicar una vacante, así que ningún portal de empleo las va a conectar con Camila. Las pymes no tienen vacantes: tienen problemas. Y los jóvenes no tienen experiencia: tienen habilidades que nadie ha comprobado. [Agregar aquí una frase de una entrevista real o de la experiencia del equipo.]
 
-**[0:40 – 1:15] Solución**
-> Por eso creamos SIPI: un match entre jóvenes y pymes. La pyme le cuenta su problema a SIPI y la inteligencia artificial lo convierte en un microproyecto pagado de una a cuatro semanas. El joven desliza oportunidades y ve por qué calza con cada una. Cuando los dos dicen que sí, hay match. Al terminar, el joven suma experiencia comprobable que sube su compatibilidad con empleos, y la pyme prueba talento antes de contratar. Además, SIPI le muestra a la pyme fondos públicos a los que puede postular y prepara al joven con entrevistas adaptadas a cada pyme.
+**[0:40 – 1:15] Solución: la escalera**
+> SIPI crea la oportunidad en vez de esperarla. Dulce Sur escribe "se me pierden los pedidos" y la inteligencia artificial lo traduce en un microproyecto pagado de dos semanas, con las habilidades que pide. A Camila, la IA le traduce su historia en habilidades. Si los dos dicen que sí, hay match. Camila resuelve el problema, la pyme aprueba su trabajo, y esa experiencia comprobable sube su match para un empleo. Si Dulce Sur la contrata, SIPI le muestra el Subsidio Unificado al Empleo. Un portal parte de una vacante. SIPI parte de un problema y genera la experiencia.
 
 **[1:15 – 1:45] Viabilidad**
-> Para los jóvenes es gratis. Las pymes publican gratis y pagan por funciones de gestión, y municipios y OMIL pueden sostenerlo dentro de sus programas de empleo. El primer paso es un piloto de tres meses en una comuna, con un instituto técnico y diez pymes. Y cuidamos los datos: el perfil es anónimo hasta que hay match, pedimos consentimiento antes de usar IA, el match no considera edad, género ni comuna, y la decisión de contratar siempre es humana.
+> Para la pyme, probar con un microproyecto cuesta menos y arriesga menos que contratar a ciegas. Los jóvenes usan SIPI gratis; las pymes publican gratis y pagan por funciones de gestión, y municipios y OMIL pueden sostenerlo dentro de sus programas de empleo. El primer paso es un piloto de tres meses en una comuna, con un instituto técnico y diez pymes. Y cuidamos los datos: el perfil es anónimo hasta que hay match, pedimos consentimiento antes de usar IA, el match no considera edad, género ni comuna, y la decisión de contratar siempre es humana.
 
 **[1:45 – 2:00] Impacto y cierre**
-> Si en ese piloto cien jóvenes completan un microproyecto, son cien jóvenes que dejan de decir "no tengo experiencia". Camila no necesita otro portal de empleos: necesita su primera oportunidad. SIPI: impulsamos pymes, conectamos talentos.
+> Cada microproyecto cuenta dos veces: un joven gana experiencia y una pyme resuelve un problema. Cien microproyectos en el piloto son cien jóvenes que dejan de decir "no tengo experiencia" y cien pymes que crecen. Camila no necesita otro portal de empleos: necesita su primera oportunidad. SIPI: impulsamos pymes, conectamos talentos.
 
 ## Demo en vivo (1 minuto)
 
@@ -64,7 +77,7 @@
 
 | Pregunta probable | Responde | Respuesta |
 |---|---|---|
-| ¿Por qué no usar la Bolsa Nacional de Empleo? | Débora | La BNE junta ofertas que ya existen. SIPI ayuda a la pyme a **crear** la oportunidad y al joven a tener la experiencia para tomarla. Nuestro siguiente paso es integrarnos con la BNE y las OMIL, no competir. |
+| ¿Por qué no usar la Bolsa Nacional de Empleo? | Débora | La BNE junta ofertas que ya existen, y 7 de cada 10 pymes nunca van a publicar una. SIPI ayuda a la pyme a **crear** la oportunidad y al joven a tener la experiencia para tomarla. Nuestro siguiente paso es integrarnos con la BNE y las OMIL, no competir. |
 | ¿Cómo evitan que las pymes usen a los jóvenes como mano de obra barata? | Felipe | Todo microproyecto exige pago mayor a cero, alcance y plazo acotados, entregable y criterios de aceptación definidos antes de empezar. No reemplaza un puesto permanente: es la puerta de entrada. En el piloto revisaríamos la forma contractual con asesoría. |
 | ¿Quién paga? | Felipe | Jóvenes, gratis. Pymes: publicación gratis y funciones de gestión pagadas. Municipios y OMIL como sostenedores del piloto. Nunca vendemos datos ni cobramos por postular. |
 | ¿Qué los diferencia de Tasky u otras apps? | Abraham | Tasky conecta universitarios con tareas sueltas. En SIPI el microproyecto nace de un problema de crecimiento de la pyme, incluye a técnicos y egresados, y deja experiencia que sube el match para un empleo. |
