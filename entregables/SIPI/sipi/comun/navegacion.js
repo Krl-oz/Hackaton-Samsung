@@ -107,9 +107,9 @@ function ir(clave, guiado = false) {
 
   const plantilla = root.getElementById(clave);
   const rol = plantilla.dataset.panel;
-  alCambiarRol(rol);
   const activa = clave.startsWith("profile-") ? "matches" : clave;
   panel.dataset.vista = clave;
+  alCambiarRol(rol);
   for (const item of root.querySelectorAll("[data-rol]")) {
     item.hidden = item.dataset.rol !== rol;
     if (item.dataset.go === activa) item.setAttribute("aria-current", "page");
@@ -175,6 +175,7 @@ const barra = find(".presentar");
 const pasosDemo = [...barra.querySelectorAll("[data-presentar]")];
 let pasoDemo = 0;
 let confirmarHasta = 0;
+let cambioPaso = 0;
 
 function avisoBarra(texto) {
   barra.querySelector(".presentarEstado").textContent = texto;
@@ -189,7 +190,7 @@ function presentar(abierta) {
 async function irPaso(n, sembrar = false) {
   const boton = pasosDemo[n - 1];
   if (!boton) return;
-  pasoDemo = n;
+  const cambio = ++cambioPaso;
   barra.hidden = false;
   for (const b of pasosDemo) {
     if (b === boton) b.setAttribute("aria-current", "step");
@@ -198,11 +199,16 @@ async function irPaso(n, sembrar = false) {
   if (sembrar || "siembra" in boton.dataset) {
     avisoBarra("Cargando respaldo…");
     const r = await sipi("sipi_preparar_paso", {paso: n});
-    avisoBarra(r.ok ? `Paso ${n} · estado sembrado` : r.error);
+    if (cambio !== cambioPaso) return;
+    if (!r.ok) return avisoBarra(r.error);
+    olvidarChat();
+    avisoBarra(`Paso ${n} · estado sembrado`);
   } else {
     avisoBarra(`Paso ${n} · ${boton.title.split(" · ")[0]}`);
   }
+  pasoDemo = n;
   ir(boton.dataset.destino);
+  return true;
 }
 
 async function reiniciarDemo() {
@@ -216,9 +222,7 @@ async function reiniciarDemo() {
   }
   confirmarHasta = 0;
   boton.querySelector("span").textContent = "Restablecer";
-  olvidarChat();
-  await irPaso(1, true);
-  avisoBarra("Demo restablecida en el paso 1.");
+  if (await irPaso(1, true)) avisoBarra("Demo restablecida en el paso 1.");
 }
 
 barra.addEventListener("click", event => {
@@ -256,7 +260,7 @@ const asisOpciones = asis.querySelector(".asisOpciones");
 const asisTexto = asis.querySelector("input");
 const historiales = {pyme: [], joven: []};
 let rolActual = "pyme";
-let pensando = false;
+const pendientes = new Set();
 
 const nombreVista = clave => find(`nav [data-go="${clave}"]`)?.textContent.trim();
 const elemento = (etiqueta, clase, texto) => {
@@ -268,9 +272,10 @@ const elemento = (etiqueta, clase, texto) => {
 
 function alCambiarRol(rol) {
   if (rol === rolActual) return;
+  asisTexto.value = "";
   rolActual = rol;
   mostrarCreditos();
-  if (!asis.hidden && !historiales[rol].length && !pensando) responder(rol);
+  if (!asis.hidden && !historiales[rol].length && !pendientes.has(rol)) responder(rol);
   else dibujarChat();
 }
 
@@ -278,6 +283,7 @@ function dibujarChat() {
   asis.querySelector("[data-asis-rol]").textContent =
     rolActual === "pyme" ? "Conversación como pyme · Dulce Sur" : "Conversación como joven · Camila";
   const mensajes = historiales[rolActual];
+  const pensando = pendientes.has(rolActual);
   asisLog.replaceChildren(...mensajes.map(m => elemento("p", `asisMsg de-${m.de}`, m.texto)));
   if (pensando) asisLog.append(elemento("p", "asisMsg de-asistente pensando", "SIPI está escribiendo…"));
   asisOpciones.replaceChildren();
@@ -300,25 +306,29 @@ function dibujarChat() {
 }
 
 async function responder(rol) {
-  pensando = true;
+  const mensajes = historiales[rol];
+  pendientes.add(rol);
   dibujarChat();
-  const historial = historiales[rol].map(({de, texto}) => ({de, texto}));
-  const pantallas = Object.fromEntries([...find("nav").querySelectorAll(`[data-rol="${rol}"][data-go]`)]
+  const historial = mensajes.map(({de, texto}) => ({de, texto}));
+  const pantallas = Object.fromEntries([...shell.querySelectorAll(`nav [data-rol="${rol}"][data-go]`)]
     .map(b => [b.dataset.go, b.textContent.trim()]));
   const r = await sipi("sipi_chat", {rol, historial, pantalla: panel.dataset.vista, pantallas});
-  pensando = false;
+  if (mensajes !== historiales[rol]) return;
+  pendientes.delete(rol);
   if (r.ok) {
     historiales[rol].push({de: "asistente", texto: r.datos.mensaje, opciones: r.datos.opciones,
                            accion: r.datos.accion_sugerida, modoDemo: r.modo_demo});
   } else {
-    aviso(r.error, "error");
+    // Un texto rechazado por privacidad tampoco debe viajar con el próximo mensaje.
+    if (mensajes.at(-1)?.de === "usuario") mensajes.pop();
+    if (rol === rolActual) aviso(r.error, "error");
   }
   dibujarChat();
 }
 
 function enviar(texto) {
   texto = texto.trim();
-  if (!texto || pensando) return;
+  if (!texto || pendientes.has(rolActual)) return;
   historiales[rolActual].push({de: "usuario", texto});
   responder(rolActual);
 }
@@ -327,7 +337,7 @@ function abrirAsistente() {
   menu(false);
   asis.hidden = false;
   find(".asisAbrir").setAttribute("aria-expanded", "true");
-  if (!historiales[rolActual].length && !pensando) responder(rolActual);
+  if (!historiales[rolActual].length && !pendientes.has(rolActual)) responder(rolActual);
   else dibujarChat();
   asisTexto.focus();
 }
@@ -339,6 +349,8 @@ function cerrarAsistente() {
 }
 
 function olvidarChat() {
+  pendientes.clear();
+  asisTexto.value = "";
   historiales.pyme = [];
   historiales.joven = [];
   dibujarChat();
@@ -346,6 +358,7 @@ function olvidarChat() {
 
 asis.querySelector("form").addEventListener("submit", event => {
   event.preventDefault();
+  if (pendientes.has(rolActual)) return;
   enviar(asisTexto.value);
   asisTexto.value = "";
 });

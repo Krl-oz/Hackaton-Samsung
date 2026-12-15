@@ -6,6 +6,7 @@ import os
 os.environ["ANTHROPIC_API_KEY"] = ""
 
 import unittest
+import re
 from html.parser import HTMLParser
 
 import gradio as gr
@@ -74,6 +75,16 @@ class InterfazTest(unittest.TestCase):
             for clave in modulo.menu:
                 with self.subTest(pagina=clave):
                     self.assertEqual(self.rutas.vistas[clave], modulo.rol)
+
+    def test_nombre_completo_solo_en_el_portal_joven(self):
+        html = self.vista["contenido"]
+        self.assertNotIn("Camila Rojas", html.split('<div class="shell"')[0])
+        for clave, rol, contenido in re.findall(r'<template id="([^"]+)" data-panel="([^"]+)">(.*?)</template>', html, re.S):
+            if rol == "pyme":
+                self.assertNotIn("Camila Rojas", contenido, clave)
+                self.assertNotIn('class="avatar"', contenido, clave)
+            if clave == "yprofile":
+                self.assertIn("Camila Rojas", contenido)
 
     def test_recursos_locales(self):
         self.assertNotIn("BAKERY_BASE64", self.vista["estilos"])

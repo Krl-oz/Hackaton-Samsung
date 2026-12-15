@@ -55,9 +55,9 @@
 {% macro persona(i, portada=false) -%}
 {% set p = personas[i] %}
 <button class="person row {{'featured' if portada}}" data-go="profile-{{i}}">
-  {{ avatar(i,52) if portada else ficha('UserRound') }}
+  {{ ficha('UserRound') }}
   <span class="grow">
-    <strong>{{p.name if portada else p.name.split()[0] ~ ' ' ~ p.name.split()[-1][0] ~ '.'}}</strong>
+    <strong>{{p.name}}</strong>
     <small>{{p.area}}</small>
   </span>
   {{ anillo(p.match,54 if portada else 48) }}
@@ -88,7 +88,7 @@
 {% macro entrevista(joven=false) -%}
 <div class="interview">
   <div class="row">
-    {{ ficha('CakeSlice','violet') if joven else avatar(0) }}
+    {{ ficha('CakeSlice','violet') if joven else ficha('UserRound') }}
     <div><strong>{{oferta.empresa if joven else personas[0].name}}</strong><small>Catálogo digital · Videollamada</small></div>
   </div>
   <div class="callout row">

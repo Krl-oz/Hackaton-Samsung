@@ -33,6 +33,13 @@ class Modelo:
         return cls(**{k: v for k, v in datos.items() if k in validos})
 
 
+def nombre_publico(nombre: str) -> str:
+    partes = nombre.split()
+    if not partes:
+        return "Perfil anónimo"
+    return partes[0] if len(partes) == 1 else f"{partes[0]} {partes[-1][0]}."
+
+
 @dataclass
 class Joven(Modelo):
     id: str
@@ -62,8 +69,7 @@ class Joven(Modelo):
     @property
     def nombre_anonimo(self) -> str:
         """Nombre de pila e inicial, para la pyme antes del match."""
-        partes = self.nombre.split()
-        return partes[0] if len(partes) == 1 else f"{partes[0]} {partes[-1][0]}."
+        return nombre_publico(self.nombre)
 
 
 @dataclass

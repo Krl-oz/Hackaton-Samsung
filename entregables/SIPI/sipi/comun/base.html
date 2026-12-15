@@ -16,7 +16,7 @@
         {{ui.ficha('Store')}}<div><strong>{{oferta.empresa}}</strong><small>Pastelería artesanal</small></div>
       </div>
       <div class="account row" data-rol="joven">
-        {{ui.avatar(0,36)}}<div><strong>{{personas[0].name}}</strong><small>Talento joven</small></div>
+        {{ui.avatar(0,36)}}<div><strong>{{perfiles_joven[0].name}}</strong><small>Talento joven</small></div>
       </div>
       <nav aria-label="Panel">
         {% for clave, vista in vistas.items() %}
@@ -89,7 +89,7 @@
         <input aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje" maxlength="600" autocomplete="off">
         <button class="asisEnviar" aria-label="Enviar">{{ui.icono('Send',18)}}</button>
       </form>
-      <small class="asisNota">Lo que sugiere el asistente es un borrador: tú revisas y decides. La conversación no se guarda.</small>
+      <small class="asisNota">Evita datos personales y no pegues tu CV aquí. Tú decides qué hacer con las sugerencias. La conversación no se guarda.</small>
     </section>
   </div>
   <div class="avisos" role="status" aria-live="polite"></div>
@@ -109,14 +109,18 @@
     <button class="listitem" data-go="pyme">{{ui.ficha('Store')}}
       <span class="grow"><strong>Quiero impulsar mi pyme</strong><small>{{oferta.empresa}} · Santiago</small></span>{{ui.icono('ChevronRight')}}
     </button>
-    <button class="listitem" data-go="young">{{ui.avatar(0,44)}}
+    <button class="listitem" data-go="young">{{ui.ficha('UserRound')}}
       <span class="grow"><strong>Busco mi primera oportunidad</strong><small>{{personas[0].name}} · Administración</small></span>{{ui.icono('ChevronRight')}}
     </button>
   </dialog>
 </div>
 
 {% for clave, vista in vistas.items() %}
-<template id="{{clave}}" data-panel="{{vista.rol}}">{% include vista.archivo %}</template>
+<template id="{{clave}}" data-panel="{{vista.rol}}">
+  {% with personas = perfiles_joven if vista.rol == 'joven' else personas %}
+    {% include vista.archivo %}
+  {% endwith %}
+</template>
 {% endfor %}
 {% for persona in personas %}
 <template id="profile-{{loop.index0}}" data-panel="pyme">

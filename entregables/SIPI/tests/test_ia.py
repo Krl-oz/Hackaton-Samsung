@@ -41,7 +41,13 @@ class IATest(unittest.TestCase):
         for nombre, (resultado, esquema) in self.todas().items():
             with self.subTest(nombre):
                 self.assertTrue(resultado["modo_demo"])
-                self.assertTrue(ia._valida(resultado["datos"], esquema))
+                datos = resultado["datos"]
+                if nombre == "cv_oferta":
+                    # SIPI añade estos campos locales después de validar la salida de la IA.
+                    datos = datos.copy()
+                    for campo in ("nombre", "oportunidad", "pyme", "brechas", "quitadas"):
+                        datos.pop(campo)
+                self.assertTrue(ia._valida(datos, esquema))
 
     def test_guion_de_la_demo(self):
         cv = ia.revisar_cv("...", True)["datos"]
@@ -139,6 +145,23 @@ class IATest(unittest.TestCase):
     def test_interruptor_off(self):
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba", "SIPI_IA": "off"}):
             self.assertFalse(ia.ia_disponible())
+
+    def test_perfil_estricto_y_respuestas_sin_campos_protegidos(self):
+        invalido = {**ia.CV_CAMILA, "perfil": {**ia.CV_CAMILA["perfil"], "edad": 22}}
+        self.assertFalse(ia._valida(invalido, ia.ESQUEMA_CV))
+        respuestas = {"negocio": {"género": "ejemplo", "edad": 22, "nacionalidad": "ejemplo",
+                                  "comuna": "ejemplo", "problema": "2 años de experiencia"}}
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba"}), mock.patch("anthropic.Anthropic") as cliente:
+            cliente.return_value.beta.messages.create.return_value = respuesta_falsa(json.dumps(ia.DIAGNOSTICO_DULCE_SUR))
+            ia.diagnosticar_pyme(self.pyme, respuestas)
+            enviado = cliente.return_value.beta.messages.create.call_args.kwargs["messages"][0]["content"]
+        self.assertIn('"negocio": {"problema": "2 años de experiencia"}', enviado)
+
+    def test_respaldo_no_mezcla_resultados_entre_sesiones(self):
+        primero = ia.cv_para_oferta(self.camila, self.oferta, self.pyme, self.r)["datos"]
+        self.camila.nombre = "Otra Persona"
+        ia.cv_para_oferta(self.camila, self.oferta, self.pyme, self.r)
+        self.assertEqual(primero["nombre"], "Camila Rojas")
 
 
 if __name__ == "__main__":
