@@ -1,0 +1,104 @@
+"""La IA siempre responde, con o sin clave. Estas pruebas no llaman a la API real."""
+
+import json
+import os
+import unittest
+from types import SimpleNamespace
+from unittest import mock
+
+from sipi.comun import ia
+from sipi.comun.estado import nuevo_estado
+
+
+def respuesta_falsa(texto, stop="end_turn"):
+    bloque = SimpleNamespace(type="text", text=texto)
+    return SimpleNamespace(stop_reason=stop, content=[bloque])
+
+
+class IATest(unittest.TestCase):
+    def setUp(self):
+        self.e = nuevo_estado()
+        self.camila = self.e.jovenes["camila"]
+        self.oferta = self.e.oportunidades["ds-catalogo"]
+        self.pyme = self.e.pymes["dulce-sur"]
+        self.r = self.e.match_de("camila", "ds-catalogo")
+        entorno = mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""})
+        entorno.start()
+        self.addCleanup(entorno.stop)
+
+    def todas(self):
+        return {
+            "explicacion": (ia.explicar_match(self.camila, self.oferta, self.r), ia.ESQUEMA_EXPLICACION),
+            "cv": (ia.revisar_cv("CV de Camila", consentimiento=True), ia.ESQUEMA_CV),
+            "diagnostico": (ia.diagnosticar_pyme(self.pyme, {"problema": "Ordenar pedidos"}), ia.ESQUEMA_DIAGNOSTICO),
+            "postulacion": (ia.borrador_postulacion(self.pyme, "Programa de ejemplo"), ia.ESQUEMA_POSTULACION),
+            "preguntas": (ia.preguntas_entrevista(self.pyme, self.oferta, self.camila, self.r), ia.ESQUEMA_PREGUNTAS),
+            "retro": (ia.retroalimentar_respuesta("¿Cómo ordenas 30 pedidos?", "Haría una planilla con prioridad por fecha de retiro", self.camila, self.oferta), ia.ESQUEMA_RETRO),
+        }
+
+    def test_sin_clave_todo_responde_en_modo_demo(self):
+        for nombre, (resultado, esquema) in self.todas().items():
+            with self.subTest(nombre):
+                self.assertTrue(resultado["modo_demo"])
+                self.assertTrue(ia._valida(resultado["datos"], esquema))
+
+    def test_guion_de_la_demo(self):
+        cv = ia.revisar_cv("...", True)["datos"]
+        self.assertEqual(cv["puntaje"], 58)
+        self.assertEqual(len(cv["mejoras"]), 4)
+        self.assertIn("Gestioné la cuenta de Instagram del emprendimiento familiar.",
+                      [m["despues"] for m in cv["mejoras"]])
+        diag = ia.diagnosticar_pyme(self.pyme, {})["datos"]
+        self.assertEqual(diag["acciones"][0]["oferta"]["pago_clp"], 120000)
+        explicacion = ia.explicar_match(self.camila, self.oferta, self.r)["datos"]
+        self.assertEqual(explicacion["brecha"], "Excel intermedio")
+        preguntas = [p["texto"] for p in ia.preguntas_entrevista(self.pyme, self.oferta, self.camila, self.r)["datos"]["preguntas"]]
+        self.assertIn("Un sábado llegan 30 pedidos por WhatsApp, ¿cómo los ordenas?", preguntas)
+
+    def test_entrevista_cambia_segun_la_pyme(self):
+        otra = self.e.oportunidades["ep-inventario"]
+        r = self.e.match_de("camila", otra.id)
+        a = ia.preguntas_entrevista(self.pyme, self.oferta, self.camila, self.r)["datos"]
+        b = ia.preguntas_entrevista(self.e.pymes["el-perno"], otra, self.camila, r)["datos"]
+        self.assertNotEqual(a, b)
+        self.assertLessEqual(len(a["preguntas"]), 5)
+
+    def test_cv_requiere_consentimiento(self):
+        with self.assertRaises(PermissionError):
+            ia.revisar_cv("texto", consentimiento=False)
+
+    def test_con_clave_usa_la_ia(self):
+        valido = {"explicacion": "x", "cumplido": "Instagram", "brecha": "Excel intermedio",
+                  "desconocido": "", "siguiente_paso": "Ver recurso"}
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba"}), \
+             mock.patch("anthropic.Anthropic") as cliente:
+            cliente.return_value.beta.messages.create.return_value = respuesta_falsa(json.dumps(valido))
+            resultado = ia.explicar_match(self.camila, self.oferta, self.r)
+            kwargs = cliente.return_value.beta.messages.create.call_args.kwargs
+        self.assertFalse(resultado["modo_demo"])
+        self.assertEqual(resultado["datos"], valido)
+        self.assertEqual(kwargs["model"], ia.MODELO)
+        self.assertIn("<datos>", kwargs["messages"][0]["content"])
+        self.assertNotIn("Camila Rojas", kwargs["messages"][0]["content"])
+
+    def test_fallas_de_la_api_usan_respaldo(self):
+        casos = {
+            "excepcion": dict(side_effect=TimeoutError("lento")),
+            "json_roto": dict(return_value=respuesta_falsa("{no es json")),
+            "esquema": dict(return_value=respuesta_falsa(json.dumps({"explicacion": 1}))),
+            "corte": dict(return_value=respuesta_falsa("{}", stop="max_tokens")),
+        }
+        for nombre, config in casos.items():
+            with self.subTest(nombre), mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba"}), \
+                 mock.patch("anthropic.Anthropic") as cliente, self.assertLogs("sipi.comun.ia", "WARNING"):
+                cliente.return_value.beta.messages.create.configure_mock(**config)
+                resultado = ia.explicar_match(self.camila, self.oferta, self.r)
+                self.assertTrue(resultado["modo_demo"])
+
+    def test_interruptor_off(self):
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba", "SIPI_IA": "off"}):
+            self.assertFalse(ia.ia_disponible())
+
+
+if __name__ == "__main__":
+    unittest.main()

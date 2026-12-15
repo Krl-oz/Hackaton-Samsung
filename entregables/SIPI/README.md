@@ -10,7 +10,9 @@ app_file: app.py
 
 # SIPI · Impulsamos pymes, conectamos talentos
 
-Maqueta navegable de Gradio con dos vistas. Dulce Sur busca ayuda para ordenar los pedidos y Camila quiere sumar su primera experiencia laboral. **Probar demostración** recorre diez pantallas. Los chats, el perfil, los porcentajes y los montos son ejemplos fijos. La IA, el motor de compatibilidad, las postulaciones, los fondos y los pagos siguen pendientes.
+Prototipo de Gradio con dos vistas. Dulce Sur busca ayuda para ordenar los pedidos y Camila quiere sumar su primera experiencia laboral. **Probar demostración** recorre diez pantallas.
+
+Ya funcionan el motor de compatibilidad, el estado de la demo (likes, match mutuo y microproyectos), la IA con modo de respaldo, el mazo de swipe y la sección **Fondos y subsidios**. Varias pantallas todavía muestran ejemplos fijos mientras cada integrante las conecta al estado. Los pagos nunca se procesan: se muestran como acordados.
 
 ## Iniciar
 
@@ -45,13 +47,93 @@ Para crear el entorno en Windows desde PowerShell, usa `py -3.12 -m venv .venv` 
 
 `app.py` monta un `gr.Blocks` con un componente `gr.HTML`. Python y Jinja generan las vistas desde los módulos. `sipi/comun/ui.html` contiene elementos compartidos y `sipi/comun/navegacion.js` cambia las pantallas en el navegador. El selector de rol y el índice del recorrido son locales a la pestaña. El recorrido se edita en `sipi/datos/recorrido.json`.
 
-Cada módulo reserva una lista `acciones` para registrar sus futuras funciones de Python en `server_functions` de Gradio. Las listas están vacías en esta versión. Si tu pantalla necesita eventos, crea `eventos.js` junto al `__init__.py` de tu módulo. Registra el evento en `panel` y comprueba `panel.dataset.vista` antes de actuar. Por ejemplo, en la vista del CV ese valor es `cv`, y puedes limitar sus estilos con `.screens[data-vista="cv"]`.
+Cada módulo tiene una lista `acciones` con sus funciones de Python para `server_functions` de Gradio. Las acciones compartidas están en `sipi/comun/acciones.py` (ver la sección siguiente). Si tu pantalla necesita eventos, crea `eventos.js` junto al `__init__.py` de tu módulo. Registra el evento en `panel` y comprueba `panel.dataset.vista` antes de actuar. Por ejemplo, en la vista del CV ese valor es `cv`, y puedes limitar sus estilos con `.screens[data-vista="cv"]`.
 
-Antes de conectar perfiles reales, separa los datos por sesión y valida los permisos del usuario en el servidor. Todas las vistas de esta maqueta se entregan juntas al navegador. Usa únicamente datos ficticios.
+El estado de la demo se separa por pestaña, pero no hay autenticación: antes de conectar perfiles reales, valida los permisos del usuario en el servidor. Todas las vistas se entregan juntas al navegador. Usa únicamente datos ficticios.
+
+## Estado, match y mazo (para todo el equipo)
+
+Estos archivos son de Carlos. Úsalos desde tu módulo sin editarlos; si te falta un campo o una acción, pídelo.
+
+| Archivo | Qué tiene |
+|---|---|
+| `sipi/comun/modelos.py` | Contrato de datos: `Joven`, `Pyme`, `Oportunidad`, `Like`, `Match`, `Microproyecto`, `Evidencia`, `Recurso` y `Programa`. |
+| `sipi/datos/semilla.json` | Datos ficticios: 5 pymes, 20 oportunidades, 10 jóvenes y recursos de aprendizaje. `jovenes.json` y `oferta.json` siguen para las plantillas antiguas. |
+| `sipi/comun/match.py` | `compute_match(joven, oportunidad)` (alias `computeMatch`). Sin IA y sin atributos protegidos. |
+| `sipi/comun/estado.py` | Mazos, likes, match mutuo, entrevista, curso completado, ciclo del microproyecto y portafolio. |
+| `sipi/comun/ia.py` | Llamadas a Claude con respaldo: explicación del match, CV, diagnóstico, borrador de postulación, entrevista y chat. |
+| `sipi/comun/acciones.py` | Funciones que las pantallas llaman desde JavaScript. |
+| `sipi/comun/mazo.js` | Mazo de swipe compartido. |
+
+**Nombres de campos.** En Python se usan minúsculas con guion bajo: la oportunidad trae `preguntas_pyme` (hasta 3) y `que_valora`, que el plan menciona como `preguntasPyme` y `queValora`.
+
+**Poner el mazo en una pantalla.** Una sola línea en tu plantilla:
+
+```jinja
+{{ui.mazo('joven')}}                               {# oportunidades para Camila #}
+{{ui.mazo('pyme', oportunidad='ds-catalogo')}}     {# candidatos de esa oferta #}
+```
+
+Incluye deslizar con el mouse o el dedo, botones, flechas ← y → del teclado, "¿Por qué este %?" con el recurso y "Marcar como completado" (el % sube en vivo), el perfil anónimo para la pyme, "Ver como lista" y la pantalla "¡Es un match!" con "Agendar entrevista".
+
+**Llamar a Python desde tu `eventos.js`.** Usa el ayudante `sipi`, que agrega el id de la pestaña:
+
+```js
+const r = await sipi("sipi_mazo_joven", {joven_id: "camila"});
+if (!r.ok) avisar(r.error);   // el mensaje ya está listo para mostrarlo
+```
+
+Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una lista, así que `server.fn(a, b)` llega a Python como `fn([a, b])`. Todas devuelven `{ok: true, ...}` o `{ok: false, error}` y nunca botan la demo.
+
+| Acción | Datos | Devuelve |
+|---|---|---|
+| `sipi_mazo_joven` | `joven_id` | `tarjetas` con oportunidad, pyme, match, 3 razones y brecha |
+| `sipi_mazo_pyme` | `oportunidad_id` | `tarjetas` anonimizadas de quienes dijeron "Me interesa" |
+| `sipi_decidir` | `joven_id`, `oportunidad_id`, `de` (`joven` o `pyme`), `si` | `match` si ambos dijeron que sí |
+| `sipi_match` | `joven_id`, `oportunidad_id` | `match` con puntaje, cumplidos, faltantes y resumen |
+| `sipi_explicar_match` | `joven_id`, `oportunidad_id` | explicación, `modo_demo` y `recursos` para la brecha |
+| `sipi_completar_curso` | `joven_id`, `habilidad`, `oportunidad_id` | `antes` y el `match` nuevo |
+| `sipi_mis_matches` | `joven_id` | `matches`, `habilidades` y `portafolio` |
+| `sipi_ofertas_pyme` | `pyme_id` | `ofertas` de esa pyme |
+| `sipi_publicar` | campos de `Oportunidad` | la `oportunidad` publicada (valida pago mayor a cero y 1 a 4 semanas) |
+| `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista (simulada) |
+| `sipi_microproyecto` | `match_id`, `paso` (`iniciar`, `entregar`, `ajustes`, `aprobar`), `texto` | la `ficha` actualizada; al aprobar se crea la evidencia |
+| `sipi_restablecer` | `avanzado` (opcional) | estado inicial, o el paso 7 del guion con la entrega lista |
+| `sipi_preparar_paso` | `paso` (1 a 4) | carga el estado sembrado de ese paso de la demo |
+| `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
+| `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
+
+El estado vive en memoria por pestaña: recargar la página empieza de cero. Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
+
+**Datos para tus plantillas.** Si tu `__init__.py` define un diccionario `globales`, sus claves quedan disponibles en todas las plantillas. Usa nombres propios de tu módulo para no chocar.
+
+**IA.** Sin `ANTHROPIC_API_KEY`, o si la API falla o tarda más de 15 s, cada función de `ia.py` responde con un respaldo y `modo_demo: true`. Con `SIPI_IA=off` se fuerza el modo demo para ensayar.
+
+## Modo presentación (demo de 1 minuto)
+
+Abre la app con `?presentar` al final de la dirección (por ejemplo `http://127.0.0.1:7860/?presentar`) o pulsa **P**. Aparece una barra con los 4 pasos del guion de [`Presentacion/guion-pitch.md`](../../Presentacion/guion-pitch.md). Los pasos y sus pantallas se editan en `sipi/datos/presentacion.json`.
+
+| Tecla | Qué hace |
+|---|---|
+| **1** a **4** | Va a la pantalla del paso y conserva lo que se hizo en vivo. |
+| **Mayús + 1** a **4**, o **Respaldo** | Carga el estado sembrado de ese paso y va a su pantalla. Es el plan B si algo falla. |
+| **R** dos veces, o **Restablecer** dos veces | Vuelve al paso 1 con el estado inicial. |
+| **P** | Muestra u oculta la barra. |
+
+Las teclas no actúan mientras se escribe en un campo.
+
+| Paso | Pantalla | Estado sembrado |
+|---|---|---|
+| 1 · Publicar | `diagnosis` | Dulce Sur con el microproyecto `ds-catalogo` en **borrador** (`activa: false`). Publicarlo con `sipi_publicar` y el mismo `id` lo activa. |
+| 2 · Curso y match | `jobs` | Publicado: Camila lo ve primero, con 71 % y la brecha "Excel intermedio". |
+| 3 · ¡Es un match! | `matches` | Camila completó el curso y dijo "Me interesa": la pyme la ve como "Camila R.". |
+| 4 · Portafolio | `yprofile` | Siempre sembrado ("dos semanas después"): entrega aprobada y evidencia "revisado por Dulce Sur" en el portafolio. |
+
+Al abrir la barra desde la portada, la demo parte sembrada en el paso 1. Si el botón de publicar del paso 1 todavía no está conectado, usa **Mayús + 2** para seguir.
 
 ## Compartir la maqueta
 
-Para preparar un Space de Gradio, usa el **contenido de esta carpeta** como raíz del Space. Incluye `app.py`, `README.md`, `requirements.txt` y todo `sipi/`. Deja fuera el entorno virtual y las credenciales. El archivo `.env.example` solo documenta el nombre de una variable futura.
+Para preparar un Space de Gradio, usa el **contenido de esta carpeta** como raíz del Space. Incluye `app.py`, `README.md`, `requirements.txt` y todo `sipi/`. Deja fuera el entorno virtual y las credenciales. El archivo `.env.example` documenta `ANTHROPIC_API_KEY`, que en el Space se configura como secreto.
 
 ## Recursos visuales
 

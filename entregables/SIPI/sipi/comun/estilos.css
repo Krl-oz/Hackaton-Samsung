@@ -1517,3 +1517,260 @@ dd {
     transition: none !important;
   }
 }
+
+/* ---------- Mazo de swipe (sipi/comun/mazo.js) ---------- */
+.mazo {
+  display: grid;
+  gap: 14px;
+  max-width: 560px;
+  outline: none;
+}
+.mazo:focus-visible {
+  outline: 3px solid #86dfff;
+  outline-offset: 6px;
+  border-radius: 21px;
+}
+.mazoBarra small {
+  color: var(--muted);
+}
+.mazoBarra .mazoError {
+  color: #ffb4a8;
+}
+.mazoPila {
+  display: grid;
+  min-height: 320px;
+}
+.mazoPila > * {
+  grid-area: 1 / 1;
+}
+.mazoCarta {
+  background: #111c37;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  touch-action: pan-y;
+  user-select: none;
+  cursor: grab;
+  transition: transform 0.26s ease, opacity 0.26s ease;
+}
+.mazoCarta h3 {
+  margin: 10px 0 2px;
+  font-size: 19px;
+  line-height: 1.3;
+}
+.mazoCarta small {
+  color: var(--muted);
+}
+.mazoArrastre {
+  cursor: grabbing;
+  transition: none;
+}
+.mazoCarta[data-hacia="si"] {
+  border-color: #5dedcf99;
+}
+.mazoCarta[data-hacia="no"] {
+  border-color: #ff8f8f80;
+}
+.mazoAtras {
+  transform: scale(0.95) translateY(14px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.mazoAtras > * {
+  visibility: hidden;
+}
+.mazoSale-si {
+  transform: translateX(120%) rotate(12deg);
+  opacity: 0;
+}
+.mazoSale-no {
+  transform: translateX(-120%) rotate(-12deg);
+  opacity: 0;
+}
+.mazoResumen {
+  color: #d9e4f8;
+}
+.mazoSub {
+  font-size: 13px;
+}
+.mazoRazones {
+  margin: 0;
+  padding-left: 18px;
+  color: #c9d6ee;
+  font-size: 14px;
+}
+.mazoBrecha {
+  color: #ffd29a;
+  font-size: 14px;
+}
+.mazoCarta .tags {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mazoVacio {
+  align-self: center;
+  color: var(--muted);
+  text-align: center;
+}
+.mazoAcciones {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mazoAyuda,
+.mazoModo {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mazoExplica {
+  display: grid;
+  gap: 10px;
+}
+.mazoExplica h3 {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.mazoRecursos {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mazoRecursos li {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.mazoRecursos li div {
+  display: grid;
+  gap: 2px;
+}
+.mazoRecursos small {
+  color: var(--muted);
+}
+.mazoListado {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mazoListado li {
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.mazoSube {
+  animation: mazoPulso 0.9s ease-out;
+}
+@keyframes mazoPulso {
+  40% { transform: scale(1.12); }
+}
+.mazoMatch {
+  max-width: 420px;
+  color: var(--fg);
+}
+.mazoMatch[open] {
+  display: grid;
+  gap: 14px;
+}
+.mazoMatch h2 {
+  color: var(--mint);
+}
+.mazoMatch small {
+  color: var(--muted);
+}
+.mazoMatch::backdrop {
+  background: #02061acc;
+}
+.mazoFecha {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.mazoFecha input {
+  font: inherit;
+  color: var(--fg);
+  background: #0b1430;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color-scheme: dark;
+}
+
+/* ---------- Modo presentación (sipi/comun/navegacion.js) ---------- */
+.presentar {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 8px;
+  background: #0d1630;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 10px 28px #00000040;
+}
+.presentarMarca {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--mint);
+}
+.presentarPaso,
+.presentarAccion {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c9d6ee;
+  border: 1px solid transparent;
+}
+.presentarPaso b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: #508cff22;
+  color: var(--blue);
+  font-size: 12px;
+}
+.presentarPaso:hover,
+.presentarAccion:hover {
+  background: #5b8bbe1a;
+}
+.presentarPaso[aria-current="step"] {
+  background: #2a59d633;
+  border-color: #86bcff66;
+  color: var(--fg);
+}
+.presentarPaso[aria-current="step"] b {
+  background: #215fff;
+  color: white;
+}
+.presentarEstado {
+  flex-basis: 100%;
+  padding: 0 8px 2px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.presentarEstado:empty {
+  display: none;
+}
+@media (max-width: 740px) {
+  .presentarPaso span {
+    display: none;
+  }
+}

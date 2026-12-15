@@ -3,6 +3,7 @@
 import gradio as gr
 
 from sipi import fondos, joven, pyme
+from sipi.comun import acciones as comun
 from sipi.interfaz import construir, leer, navegacion
 
 
@@ -14,7 +15,7 @@ def crear_app() -> gr.Blocks:
             elem_id="sipi-frame",
             apply_default_css=False,
             js_on_load=navegacion(modulos),
-            server_functions=[accion for modulo in modulos for accion in modulo.acciones],
+            server_functions=[*comun.acciones, *(accion for modulo in modulos for accion in modulo.acciones)],
             **construir(modulos),
         )
     return demo
