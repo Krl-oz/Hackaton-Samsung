@@ -99,12 +99,37 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 | `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista (simulada) |
 | `sipi_microproyecto` | `match_id`, `paso` (`iniciar`, `entregar`, `ajustes`, `aprobar`), `texto` | la `ficha` actualizada; al aprobar se crea la evidencia |
 | `sipi_restablecer` | `avanzado` (opcional) | estado inicial, o el paso 7 del guion con la entrega lista |
+| `sipi_preparar_paso` | `paso` (1 a 4) | carga el estado sembrado de ese paso de la demo |
 | `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
 | `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
 
 El estado vive en memoria por pestaña: recargar la página empieza de cero. Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
 
+**Datos para tus plantillas.** Si tu `__init__.py` define un diccionario `globales`, sus claves quedan disponibles en todas las plantillas. Usa nombres propios de tu módulo para no chocar.
+
 **IA.** Sin `ANTHROPIC_API_KEY`, o si la API falla o tarda más de 15 s, cada función de `ia.py` responde con un respaldo y `modo_demo: true`. Con `SIPI_IA=off` se fuerza el modo demo para ensayar.
+
+## Modo presentación (demo de 1 minuto)
+
+Abre la app con `?presentar` al final de la dirección (por ejemplo `http://127.0.0.1:7860/?presentar`) o pulsa **P**. Aparece una barra con los 4 pasos del guion de [`Presentacion/guion-pitch.md`](../../Presentacion/guion-pitch.md). Los pasos y sus pantallas se editan en `sipi/datos/presentacion.json`.
+
+| Tecla | Qué hace |
+|---|---|
+| **1** a **4** | Va a la pantalla del paso y conserva lo que se hizo en vivo. |
+| **Mayús + 1** a **4**, o **Respaldo** | Carga el estado sembrado de ese paso y va a su pantalla. Es el plan B si algo falla. |
+| **R** dos veces, o **Restablecer** dos veces | Vuelve al paso 1 con el estado inicial. |
+| **P** | Muestra u oculta la barra. |
+
+Las teclas no actúan mientras se escribe en un campo.
+
+| Paso | Pantalla | Estado sembrado |
+|---|---|---|
+| 1 · Publicar | `diagnosis` | Dulce Sur con el microproyecto `ds-catalogo` en **borrador** (`activa: false`). Publicarlo con `sipi_publicar` y el mismo `id` lo activa. |
+| 2 · Curso y match | `jobs` | Publicado: Camila lo ve primero, con 71 % y la brecha "Excel intermedio". |
+| 3 · ¡Es un match! | `matches` | Camila completó el curso y dijo "Me interesa": la pyme la ve como "Camila R.". |
+| 4 · Portafolio | `yprofile` | Siempre sembrado ("dos semanas después"): entrega aprobada y evidencia "revisado por Dulce Sur" en el portafolio. |
+
+Al abrir la barra desde la portada, la demo parte sembrada en el paso 1. Si el botón de publicar del paso 1 todavía no está conectado, usa **Mayús + 2** para seguir.
 
 ## Compartir la maqueta
 

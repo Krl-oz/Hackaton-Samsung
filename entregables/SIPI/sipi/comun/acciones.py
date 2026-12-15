@@ -27,7 +27,7 @@ from threading import Lock
 import gradio as gr
 
 from . import ia
-from .estado import ErrorDemo, Estado, estado_avanzado, nuevo_estado
+from .estado import ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 from .modelos import Oportunidad
 
 MAX_SESIONES = 200
@@ -186,6 +186,14 @@ def sipi_restablecer(e: Estado, d: dict, clave):
 
 
 @accion
+def sipi_preparar_paso(e: Estado, d: dict, clave):
+    """Modo presentación: carga el estado sembrado del paso 1 a 4 de la demo."""
+    paso = int(d.get("paso", 1))
+    _reemplazar(clave, estado_paso(paso))
+    return {"paso": paso}
+
+
+@accion
 def sipi_eliminar_datos(e: Estado, d: dict, _r):
     e.eliminar_datos(d["joven_id"])
     return {}
@@ -199,5 +207,5 @@ def sipi_modo_ia(e: Estado, d: dict, _r):
 acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
-    sipi_microproyecto, sipi_restablecer, sipi_eliminar_datos, sipi_modo_ia,
+    sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
 ]

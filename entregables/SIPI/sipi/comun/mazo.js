@@ -122,7 +122,9 @@ function iniciarMazo(raiz) {
         ? "Vuelve más tarde: cuando una pyme publique algo nuevo aparecerá aquí."
         : "Cuando una persona joven diga «Me interesa», aparecerá aquí."));
     } else {
-      conteo.textContent = `${tarjetas.length} ${esJoven ? "oportunidades" : "candidatos"} · ordenados por compatibilidad`;
+      const n = tarjetas.length;
+      const nombre = esJoven ? (n === 1 ? "oportunidad" : "oportunidades") : (n === 1 ? "candidato" : "candidatos");
+      conteo.textContent = `${n} ${nombre} · ${n === 1 ? "según" : "ordenados por"} compatibilidad`;
       const carta = (esJoven ? tarjetaJoven : tarjetaPyme)(tarjetas[0]);
       if (tarjetas[1]) {
         const atras = (esJoven ? tarjetaJoven : tarjetaPyme)(tarjetas[1]);
