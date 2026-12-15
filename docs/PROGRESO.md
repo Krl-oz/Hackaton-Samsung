@@ -116,7 +116,6 @@ Hecho
 
 Pendiente
 - Probar con Python 3.12, como pide el prompt (el entorno local usa 3.13).
-- Al integrar: arreglar entre todos "Preparar mi postulación" (ver el aviso para Débora).
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo
@@ -126,7 +125,8 @@ Avisos para el equipo
 - **Abraham:** el paso 4 del modo presentación abre `yprofile` con la evidencia aprobada (`sipi_mis_matches` → `portafolio`). Si el portafolio va en otra pantalla, cambia el `destino` del paso 4 en `sipi/datos/presentacion.json` o avísale a Carlos.
 - **Felipe y Abraham:** el botón **Asistente** de la barra superior ya abre un chat por rol que funciona sin clave. En sus pantallas `chat` e `ychat`, un botón con `data-asistente` lo abre; también pueden usar `sipi("sipi_chat", {rol, historial})` directamente. Abraham: CV con `sipi_revisar_cv` y entrevista con `sipi_preguntas_entrevista` / `sipi_retro_entrevista`. Felipe: diagnóstico con `sipi_diagnosticar`.
 - **Débora:** en este documento, la tabla "Estado general" y la de los 4 pasos siguen con el estado de antes de los PR #3 a #5 (dicen que no existe el match mutuo). En `PLAN_DE_TRABAJO.md`, la línea 22 dice que las funciones de negocio son trabajo pendiente. ¿Puedes actualizarlas?
-- **Débora:** "Preparar mi postulación" falla en la app real con Internal Server Error. `server.borrador_postulacion(id, negocio)` llega a Python como una sola lista `[id, negocio]`. Solución: pasar un solo objeto, por ejemplo `{id, negocio}`, o usar el ayudante `sipi(...)`.
+- **Débora:** ~~"Preparar mi postulación" fallaba~~. Arreglado en el PR #8 y probado en el navegador por Carlos al integrar.
+- **Débora:** los enlaces de "Mejorar habilidades" ya están (PR #9): cursos específicos, gratuitos y verificados (edX, Canva, Meta, Sercotec, Duolingo, MDN, WhatsApp Business). La propuesta de la sección B (Talento Digital, Cisco, Santander) ya no hace falta; puedes quitarla de tu sección cuando quieras.
 
 ## Abraham (`abraham`)
 
