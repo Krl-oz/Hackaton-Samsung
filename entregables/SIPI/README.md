@@ -115,7 +115,7 @@ Acciones de IA (todas devuelven `datos` y `modo_demo`):
 | `sipi_preguntas_entrevista` | `oportunidad_id`, `joven_id` | `preguntas` [{`tipo`, `texto`}] adaptadas a esa pyme y ese puesto |
 | `sipi_retro_entrevista` | `oportunidad_id`, `pregunta`, `respuesta` | `bien`, `mejorar`, `respuesta_modelo`, `puntaje` |
 
-El historial del chat lo guarda la pantalla, por rol: bórralo al cambiar de rol. Lo que sugiere la IA es un borrador: la persona lo revisa y confirma antes de publicar o guardar.
+**Asistente y Restablecer demo (ya incluidos).** La barra superior tiene el botón **Asistente** en ambos roles: abre un panel lateral que usa `sipi_chat`, con una conversación por rol que solo vive en la pestaña. Al cambiar de rol se oculta la otra y no se envía a la IA. Para abrirlo desde tu pantalla, agrega `data-asistente` a cualquier botón; no hace falta armar otro chat. El menú lateral tiene **Restablecer demo**, que pide confirmación, vuelve a los datos de ejemplo y borra las conversaciones. Si tu pantalla borra datos (por ejemplo "Eliminar mis datos"), llama también a `olvidarChat()`. Lo que sugiere la IA es un borrador: la persona lo revisa y confirma antes de publicar o guardar.
 
 El estado vive en memoria por pestaña: recargar la página empieza de cero. Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
 

@@ -386,6 +386,14 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
             return {"mensaje": "¡Hola! ¿Qué problema te gustaría resolver en tu negocio?",
                     "opciones": ["Ordenar pedidos", "Vender más", "No sé a quién contratar"],
                     "accion_sugerida": ""}
+        if hay("borrador"):
+            return {"mensaje": "Te dejé el borrador del microproyecto en el diagnóstico: catálogo en Instagram "
+                               "y planilla de pedidos, $120.000 en 2 semanas. Revísalo y edítalo antes de publicar.",
+                    "opciones": [], "accion_sugerida": "diagnosis"}
+        if hay("cuesta", "costo", "cuánto", "cuanto"):
+            return {"mensaje": "En el simulador puedes cambiar el sueldo y los costos del empleador para ver "
+                               "si te alcanza. Los valores son supuestos editables.",
+                    "opciones": [], "accion_sugerida": "budget"}
         if hay("pedido", "ordenar", "whatsapp", "contratar", "quién", "quien"):
             return {"mensaje": "Alguien que maneje Instagram y Excel podría armarles un catálogo y una "
                                "planilla de pedidos. ¿Revisamos un microproyecto pagado de dos semanas?",
@@ -398,7 +406,7 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
                     "accion_sugerida": "diagnosis"}
         if hay("fondo", "subsidio", "plata", "financ"):
             return {"mensaje": "Hay programas públicos que podrían apoyarte. Te muestro los que calzan con tu negocio.",
-                    "opciones": ["Ver fondos y subsidios"], "accion_sugerida": "fondos"}
+                    "opciones": [], "accion_sugerida": "fondos"}
         return {"mensaje": "Cuéntame un poco más: ¿qué te quita más tiempo hoy en el negocio?",
                 "opciones": ["Ordenar pedidos", "Vender más", "No sé a quién contratar"],
                 "accion_sugerida": ""}
@@ -407,6 +415,14 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
         return {"mensaje": "¡Hola, Camila! ¿En qué te ayudo hoy?",
                 "opciones": ["¿Por qué tengo este %?", "¿Qué pongo en mi CV?", "Ver oportunidades"],
                 "accion_sugerida": ""}
+    if hay("recurso", "curso"):
+        return {"mensaje": "En «Mejorar habilidades» hay un curso de Excel intermedio. Cuando lo completes, "
+                           "márcalo y tu compatibilidad se actualiza.",
+                "opciones": [], "accion_sugerida": "learn"}
+    if hay("oportunidades"):
+        return {"mensaje": "Te muestro las oportunidades ordenadas por compatibilidad. Tú decides a cuáles "
+                           "decir «Me interesa».",
+                "opciones": [], "accion_sugerida": "jobs"}
     if hay("%", "porcentaje", "por qué", "por que", "aparece"):
         brecha = contexto.get("brecha") or "Excel intermedio"
         return {"mensaje": "Tu experiencia con Instagram sirve para el catálogo. Para la planilla piden "
@@ -419,11 +435,11 @@ def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
     if hay("instagram", "familia", "negocio familiar", "emprendimiento"):
         return {"mensaje": "Podrías escribirlo así: «Gestioné la cuenta de Instagram del emprendimiento "
                            "familiar». Revísalo y, si te parece bien, agrégalo a tu CV.",
-                "opciones": ["Ir a mi currículum"], "accion_sugerida": "cv"}
+                "opciones": [], "accion_sugerida": "cv"}
     if hay("voluntari"):
         return {"mensaje": "Buenísimo. Cuéntame qué tareas hacías y para quién: con eso armamos una frase "
                            "para tu CV, sin inventar nada.",
-                "opciones": ["Ir a mi currículum"], "accion_sugerida": "cv"}
+                "opciones": [], "accion_sugerida": ""}
     return {"mensaje": "Puedo explicarte tu compatibilidad, ayudarte con tu CV o mostrarte oportunidades.",
             "opciones": ["¿Por qué tengo este %?", "¿Qué pongo en mi CV?", "Ver oportunidades"],
             "accion_sugerida": "jobs"}

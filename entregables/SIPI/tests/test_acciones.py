@@ -97,6 +97,14 @@ class AccionesIATest(unittest.TestCase):
             {"de": "usuario", "texto": "¿Por qué aparece 71 %?"}]})
         self.assertIn("Excel intermedio", joven["datos"]["mensaje"])
 
+        # Cada respuesta rápida lleva a algo concreto, sin pasos genéricos.
+        destinos = {("pyme", "Sí, ver el borrador"): "diagnosis",
+                    ("pyme", "Ver cuánto me cuesta contratar"): "budget",
+                    ("joven", "Ver recurso"): "learn", ("joven", "Ver oportunidades"): "jobs"}
+        for (rol, texto), destino in destinos.items():
+            r = a.sipi_chat({**self.s, "rol": rol, "historial": [{"de": "usuario", "texto": texto}]})
+            self.assertEqual(r["datos"]["accion_sugerida"], destino, texto)
+
         saludo = a.sipi_chat({**self.s, "rol": "joven"})
         self.assertTrue(saludo["datos"]["opciones"])
         self.assertFalse(a.sipi_chat({**self.s, "rol": "admin"})["ok"])

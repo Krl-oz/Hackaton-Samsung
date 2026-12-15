@@ -23,6 +23,7 @@
         <button data-rol="{{vista.rol}}" data-go="{{clave}}">{{ui.icono(vista.icono)}}{{vista.nombre}}</button>
         {% endfor %}
       </nav>
+      <button class="exit row" data-reiniciar>{{ui.icono('RotateCcw',17)}}Restablecer demo</button>
       <button class="exit row" data-go="home">{{ui.icono('ArrowLeft',17)}}Volver a la portada</button>
     </aside>
     <div class="workspace">
@@ -33,9 +34,14 @@
           <button data-go="pyme" data-selector="pyme">{{ui.icono('Store')}}Pyme</button>
           <button data-go="young" data-selector="joven">{{ui.icono('GraduationCap')}}Joven</button>
         </div>
-        <button class="text tourstart" aria-label="Probar demostración" data-paso="0">
-          {{ui.icono('CirclePlay',19)}}<span>Probar demostración</span>
-        </button>
+        <div class="row barAcciones">
+          <button class="text tourstart" aria-label="Probar demostración" data-paso="0">
+            {{ui.icono('CirclePlay',19)}}<span>Probar demostración</span>
+          </button>
+          <button class="text asisAbrir" aria-label="Asistente" aria-expanded="false" data-asistente>
+            {{ui.icono('MessagesSquare',19)}}<span>Asistente</span>
+          </button>
+        </div>
       </div>
       <main class="canvas">
         <small class="mobileNote">{{nota}}</small>
@@ -68,8 +74,30 @@
         <div class="screens" tabindex="-1"></div>
       </main>
     </div>
+    <section class="asistente" aria-labelledby="asis-titulo" hidden>
+      <div class="asisCabeza row">
+        {{ui.bot()}}
+        <div class="grow"><h2 id="asis-titulo">Asistente SIPI</h2><small data-asis-rol></small></div>
+        <button class="asisCerrar" aria-label="Cerrar asistente" data-asis-cerrar>{{ui.icono('X',18)}}</button>
+      </div>
+      <div class="asisLog" role="log" aria-live="polite"></div>
+      <div class="asisOpciones"></div>
+      <form class="asisForm row">
+        <input aria-label="Escribe tu mensaje" placeholder="Escribe tu mensaje" maxlength="600" autocomplete="off">
+        <button class="asisEnviar" aria-label="Enviar">{{ui.icono('Send',18)}}</button>
+      </form>
+      <small class="asisNota">Lo que sugiere el asistente es un borrador: tú revisas y decides. La conversación no se guarda.</small>
+    </section>
   </div>
   <div class="avisos" role="status" aria-live="polite"></div>
+  <dialog class="confirmar" aria-labelledby="reiniciar-titulo">
+    <h2 id="reiniciar-titulo">¿Restablecer la demo?</h2>
+    <p>Se borran los "Me interesa", los matches, los microproyectos y las conversaciones con el asistente. Vuelven los datos de ejemplo del inicio.</p>
+    <div class="row confirmarBotones">
+      <button class="button ghost" data-confirmar="no" autofocus>Cancelar</button>
+      <button class="button primary" data-confirmar="si">{{ui.icono('RotateCcw',17)}}Restablecer demo</button>
+    </div>
+  </dialog>
   <dialog aria-labelledby="pick">
     <div class="row split"><small class="row">{{ui.icono('Eye',16)}}{{nota}}</small>
       <button aria-label="Cerrar" data-accion="cerrar">{{ui.icono('X')}}</button>
