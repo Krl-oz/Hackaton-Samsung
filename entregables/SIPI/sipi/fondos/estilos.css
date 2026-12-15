@@ -56,3 +56,4 @@
   .screens[data-vista="fondos"] .fondosCampos.tres { grid-template-columns: 1fr; }
   .screens[data-vista="fondos"] .fondosCampos .ancho { grid-column: auto; }
 }
+.screens[data-vista="fondos"] .fondosEstado.por-confirmar { color: var(--blue); border-color: #86bcff44; }

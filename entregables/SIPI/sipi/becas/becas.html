@@ -1,0 +1,37 @@
+{{ui.titulo('Becas y programas','Cursos gratis, becas y apoyos para tu primer empleo · Información orientativa revisada el ' ~ becas.revisado)}}
+
+<section class="card box becasFiltro" aria-labelledby="becas-perfil">
+  <h3 id="becas-perfil">¿Qué buscas?</h3>
+  <fieldset class="becasChips">
+    <legend>Marca una o más opciones</legend>
+    {% for clave, texto in becas.intereses.items() %}
+    <label><input type="checkbox" name="interes" value="{{clave}}" {{'checked' if clave in ['tecnologia','empleo','mujeres']}}>{{texto}}</label>
+    {% endfor %}
+  </fieldset>
+  <label class="becasEdad">Tu edad<input name="edad" type="number" min="15" max="99" value="22"></label>
+</section>
+
+<p class="becasResumen" aria-live="polite" data-becas-conteo></p>
+
+<div class="becasLista">
+  {% for p in becas.programas %}
+  <article class="card becasPrograma" data-intereses="{{p.intereses|join(' ')}}" data-edad-min="{{p.edad_min}}" data-edad-max="{{p.edad_max}}" data-estado="{{p.estado}}">
+    <div class="row split">
+      <div class="row">{{ui.ficha(p.icono, loop.cycle('blue','mint','violet'))}}
+        <div><h3>{{p.nombre}}</h3><small>{{p.institucion}} · {{p.tipo}}</small></div>
+      </div>
+      <span class="becasEstado {{p.estado}}">{{p.estado_texto}}</span>
+    </div>
+    <p>{{p.resumen}}</p>
+    <div class="callout row">{{ui.icono('Sparkles',18)}}<p>{{p.conecta_con_sipi}}</p></div>
+    <details>
+      <summary>Requisitos y cómo postular</summary>
+      <ul>{% for r in p.requisitos %}<li>{{r}}</li>{% endfor %}</ul>
+      <p>{{p.como_postular}}</p>
+    </details>
+    <div class="row"><a class="button ghost" href="{{p.enlace}}" target="_blank" rel="noopener noreferrer">Sitio oficial {{ui.icono('ArrowUpRight',17)}}</a></div>
+  </article>
+  {% endfor %}
+</div>
+
+<p class="becasAviso">{{becas.aviso}}</p>
