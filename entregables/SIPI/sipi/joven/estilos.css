@@ -13,3 +13,368 @@
   color: #465677;
   margin-top: 7px;
 }
+
+/* ---------------- Vista: Mi currículum (cv.html) ---------------- */
+.screens[data-vista="cv"] .cvContenedor {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+}
+
+.screens[data-vista="cv"] .cvHoja,
+.screens[data-vista="cv"] .cvResultado {
+  width: 100%;
+  max-width: 780px;
+  background: linear-gradient(180deg, #142040 0%, var(--card) 100%);
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  padding: 36px 40px;
+  box-shadow: 0 20px 50px #04091780;
+}
+
+.screens[data-vista="cv"] .cvHojaBarra {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 24px;
+}
+
+.screens[data-vista="cv"] .cvHojaBarra h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--fg);
+  gap: 8px;
+}
+
+.screens[data-vista="cv"] .cvHojaBarra small {
+  color: var(--muted);
+}
+
+/* Encabezado 2 columnas */
+.screens[data-vista="cv"] .cvEncabezado {
+  display: grid;
+  grid-template-columns: 168px 1fr;
+  gap: 24px;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.screens[data-vista="cv"] .cvAvatarAnon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  background: #0b1328;
+  border: 1px dashed #86bcff40;
+}
+
+.screens[data-vista="cv"] .cvAvatarCirculo {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--mint);
+  background: radial-gradient(circle at 30% 30%, #5dedcf26, #86bcff1a);
+  border: 1.5px solid #5dedcf66;
+}
+
+.screens[data-vista="cv"] .cvBadgeAnon {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--fg);
+}
+
+.screens[data-vista="cv"] .cvAvatarAnon small {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.screens[data-vista="cv"] .cvIdentidad {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.screens[data-vista="cv"] .cvBloqueEditable,
+.screens[data-vista="cv"] .cvSeccion {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.screens[data-vista="cv"] .cvCampoLabel,
+.screens[data-vista="cv"] .cvSeccionTitulo {
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--blue);
+}
+
+/* Inputs y textareas estilo documento: sin bordes duros hasta hover/focus */
+.screens[data-vista="cv"] .cvInput,
+.screens[data-vista="cv"] .cvArea {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: var(--font);
+  color: var(--fg);
+  background: #0b132866;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.screens[data-vista="cv"] .cvInputTitulo {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.screens[data-vista="cv"] .cvArea {
+  font-size: 0.94rem;
+  resize: vertical;
+  min-height: 76px;
+}
+
+.screens[data-vista="cv"] .cvInput:hover,
+.screens[data-vista="cv"] .cvArea:hover {
+  background: #0b1328a6;
+  border-color: #86bcff40;
+}
+
+.screens[data-vista="cv"] .cvInput:focus,
+.screens[data-vista="cv"] .cvArea:focus {
+  outline: none;
+  background: #0b1328;
+  border-color: var(--mint);
+  box-shadow: 0 0 0 3px #5dedcf24;
+}
+
+/* Cuerpo del CV */
+.screens[data-vista="cv"] .cvCuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--edge);
+}
+
+.screens[data-vista="cv"] .cvColumnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Pie: privacidad, consentimiento y botones */
+.screens[data-vista="cv"] .cvPie {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 20px;
+}
+
+.screens[data-vista="cv"] .cvAyuda {
+  margin: 0;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  align-items: flex-start;
+}
+
+.screens[data-vista="cv"] .cvAyuda svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--blue);
+}
+
+.screens[data-vista="cv"] .cvConsentimiento {
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #0b1328;
+  border: 1px solid var(--edge);
+  font-size: 0.9rem;
+  color: var(--fg);
+  cursor: pointer;
+}
+
+.screens[data-vista="cv"] .cvConsentimiento input {
+  margin-top: 3px;
+  accent-color: var(--mint);
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.screens[data-vista="cv"] .cvAcciones {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.screens[data-vista="cv"] .cvAcciones button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.screens[data-vista="cv"] .cvEstado {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+/* Resultado de revisión */
+.screens[data-vista="cv"] .cvPuntaje {
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.screens[data-vista="cv"] .cvPuntaje h3 {
+  margin: 0 0 4px;
+}
+
+.screens[data-vista="cv"] .cvPuntaje small {
+  color: var(--muted);
+}
+
+.screens[data-vista="cv"] .cvRubrica {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.screens[data-vista="cv"] .cvRubricaItem {
+  background: #0b1328;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.screens[data-vista="cv"] .cvRubricaItem dt {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.screens[data-vista="cv"] .cvRubricaItem dd {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.screens[data-vista="cv"] .cvSubtitulo {
+  margin: 18px 0 8px;
+  gap: 8px;
+}
+
+.screens[data-vista="cv"] .cvSubtitulo h3 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.screens[data-vista="cv"] .cvNota {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.screens[data-vista="cv"] .cvMejoras {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.screens[data-vista="cv"] .cvMejora {
+  background: #0b1328;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.screens[data-vista="cv"] .cvMejora.aplicada {
+  border-color: #5dedcf66;
+}
+
+.screens[data-vista="cv"] .cvAntes {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.screens[data-vista="cv"] .cvDespues {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.screens[data-vista="cv"] .cvMotivo {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--blue);
+}
+
+.screens[data-vista="cv"] .cvPerfil {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  margin: 8px 0 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #0b1328;
+  border: 1px solid var(--edge);
+}
+
+.screens[data-vista="cv"] .cvPerfil div dt {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.screens[data-vista="cv"] .cvPerfil div dd {
+  margin: 3px 0 0;
+  font-size: 0.9rem;
+  color: var(--fg);
+}
+
+.screens[data-vista="cv"] .cvModo {
+  color: var(--muted);
+}
+
+@media (max-width: 740px) {
+  .screens[data-vista="cv"] .cvHoja,
+  .screens[data-vista="cv"] .cvResultado {
+    padding: 22px 18px;
+    border-radius: 16px;
+  }
+
+  .screens[data-vista="cv"] .cvEncabezado,
+  .screens[data-vista="cv"] .cvColumnas,
+  .screens[data-vista="cv"] .cvPerfil {
+    grid-template-columns: 1fr;
+  }
+
+  .screens[data-vista="cv"] .cvRubrica {
+    grid-template-columns: 1fr 1fr;
+  }
+}
