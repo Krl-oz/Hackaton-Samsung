@@ -16,6 +16,22 @@ async function consultarJ(zona, datos) {
 }
 
 new MutationObserver(async () => {
+  const permiso=panel.querySelector("[data-recomendable]");
+  if (permiso) {
+    const estado=panel.querySelector("[data-permiso-estado]");
+    const sincronizar=async datos=>{
+      permiso.disabled=true;
+      const r=await sipi("preferencias_talento",datos);
+      if (!r.ok) {estado.textContent=r.error;return;}
+      permiso.checked=r.permitir;
+      permiso.disabled=false;
+      estado.textContent=!r.visible ? "Tu perfil está oculto." : r.permitir
+        ? "Puedes aparecer en recomendaciones en esta sesión." : "Solo aparecerás si postulas.";
+    };
+    permiso.onchange=()=>sincronizar({permitir:permiso.checked});
+    await sincronizar({});
+    return;
+  }
   const chat=panel.querySelector("[data-consulta-joven]");
   if (chat) {
     const hilo=panel.querySelector("[data-hilo-joven]");
@@ -67,6 +83,7 @@ new MutationObserver(async () => {
   const r=await sipi("joven_orientacion",{tipo:"puestos"});
   if (!r.ok || !r.puestos.length) {estado.textContent=r.error || "No hay ofertas activas.";return;}
   for (const o of r.puestos) puesto.add(new Option(o.titulo,o.id));
+  if (puesto.dataset.preseleccion) puesto.value=puesto.dataset.preseleccion;
   preparar.disabled=false;
   let preguntas=[],indice=0;
   function mostrar(){

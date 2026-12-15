@@ -1,3 +1,12 @@
-{{ui.titulo('Talentos recomendados','Personas interesadas con perfil visible',ui.boton('offers','Cambiar oferta',true))}}
-<h3 data-titulo-oferta></h3>
+{{ui.titulo('Talentos recomendados','Compara perfiles para tu oferta y revisa quiénes ya postularon.',ui.boton('offers','Cambiar oferta',true))}}
+<section class="card box fp">
+  <h3 data-titulo-oferta></h3>
+  <div data-alcance role="status"></div>
+  <div class="row">
+    <button class="button ghost" data-ver-como-joven>Ver esta oferta como joven</button>
+    <button class="text" data-actualizar-mazo>Actualizar postulantes</button>
+  </div>
+</section>
+{% include 'pyme/recomendaciones.html' %}
+<h3>Postulantes por revisar</h3>
 {{ui.mazo('pyme', oportunidad='ds-catalogo')}}

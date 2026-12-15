@@ -227,3 +227,11 @@
 @media(max-width:800px){.fp.etapas{grid-template-columns:1fr}.fp.indicadores{grid-template-columns:repeat(2,minmax(0,1fr))}.fp .formGrid{grid-template-columns:1fr}.fp .button,.etapas button{white-space:normal;height:auto;min-height:44px}.fp.indicadores .card{padding:13px}}
 .fp :is(input,textarea,select):focus-visible {outline:2px solid var(--blue);outline-offset:2px}
 .fp .sugerencia small {color:var(--mint)}
+
+.fp.perfiles-sugeridos{grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));margin:0}
+.perfil-sugerido{align-content:start}
+.perfil-sugerido .cumple{color:var(--mint)}
+.perfil-sugerido .parcial{color:#ffd18b}
+.perfil-sugerido summary{cursor:pointer;color:var(--blue);font-weight:600}
+.perfil-sugerido details p{margin-top:10px}
+[data-recomendaciones]{scroll-margin-top:96px}

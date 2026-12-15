@@ -48,6 +48,7 @@ class Joven(Modelo):
     horas_semana: int | None = None
     evidencias: list[str] = field(default_factory=list)  # ids de Evidencia
     visible: bool = False  # El perfil es invisible para las pymes hasta que el joven acepta.
+    acepta_recomendaciones: bool = False  # Permiso adicional para aparecer antes de postular.
     # Datos protegidos: se guardan solo para la vista del propio joven.
     # match.py NUNCA los lee.
     edad: int | None = None

@@ -269,6 +269,9 @@ def diagnosticar_pyme(pyme: Pyme, respuestas: dict) -> dict:
                 "advertencias": ["Respuesta de ejemplo: completa habilidades, entregable y pago antes de publicar."]}
 
     return generar(
+        "En obligatorias y deseables usa habilidades breves y específicas, una por elemento, "
+        "por ejemplo Excel básico, Instagram, Canva, Atención al cliente o Fotografía de productos. "
+        "Elige únicamente las pertinentes. Deja ubicación, horario y condiciones en la descripción. "
         "Haz un diagnóstico breve y propón una acción de crecimiento concreta. Para "
         "cada una, el perfil joven que podría ejecutarla y un borrador de oferta editable "
         "(microproyecto de 1 a 4 semanas con pago mayor a cero, o empleo). Advierte si se pide "

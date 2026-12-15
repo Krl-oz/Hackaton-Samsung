@@ -39,6 +39,17 @@ class AccionesTest(unittest.TestCase):
         self.assertTrue(a.sipi_agendar({**s, "match_id": match["match"]["id"], "fecha_hora": "2026-12-18T10:30"})["ok"])
         self.assertEqual(len(a.sipi_mis_matches({**s, "joven_id": "camila"})["matches"]), 1)
 
+    def test_fotos_distingue_perfiles_y_postulantes(self):
+        s = {"sesion": "prueba-fotos", "oportunidad_id": "ds-fotos"}
+        r = a.sipi_mazo_pyme(s)
+        self.assertGreater(r["compatibles"], 0)
+        self.assertEqual(r["tarjetas"], [])
+        self.assertNotIn("joven_id", str(r))
+        self.assertFalse(a.sipi_decidir({**s, "joven_id":"camila", "de":"pyme", "si":True})["ok"])
+        a.sipi_decidir({**s, "joven_id":"camila", "de":"joven", "si":True})
+        self.assertEqual([t["nombre"] for t in a.sipi_mazo_pyme(s)["tarjetas"]], ["Camila R."])
+        self.assertEqual(a.sipi_mazo_pyme({**s,"sesion":"otra-fotos"})["tarjetas"], [])
+
     def test_pestanas_separadas(self):
         a.sipi_decidir({"sesion": "A", "joven_id": "camila", "oportunidad_id": "ds-catalogo", "de": "joven", "si": True})
         self.assertEqual(len(a.sipi_mazo_pyme({"sesion": "A"})["tarjetas"]), 1)

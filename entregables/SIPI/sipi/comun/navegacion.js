@@ -20,6 +20,7 @@ const landing = find(".landing");
 const shell = find(".shell");
 const dialog = find("dialog");
 const panel = find(".screens");
+let ofertaEnRevision = null;
 
 function menu(abierto) {
   shell.classList.toggle("drawer", abierto);
@@ -45,6 +46,7 @@ function ir(clave) {
     return;
   }
 
+  if (clave !== "jobs") ofertaEnRevision = null;
   const plantilla = root.getElementById(clave);
   const rol = plantilla.dataset.panel;
   const activa = clave.startsWith("profile-") ? "matches" : clave;

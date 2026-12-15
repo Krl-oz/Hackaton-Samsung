@@ -102,6 +102,7 @@ function iniciarMazo(raiz) {
   const q = s => raiz.querySelector(s);
   const pila = q("[data-mazo-pila]");
   let tarjetas = [];
+  let revisados = 0;
   let ocupado = false;
 
   const avisar = mensaje => {
@@ -116,11 +117,21 @@ function iniciarMazo(raiz) {
     conteo.classList.remove("mazoError");
     const hay = tarjetas.length > 0;
     for (const b of raiz.querySelectorAll("[data-mazo-decidir], [data-mazo-porque]")) b.disabled = !hay;
+    if (!esJoven) {
+      q("[data-mazo-lista]").hidden = !hay;
+      q(".mazoAcciones").hidden = !hay;
+      q(".mazoAyuda").hidden = !hay;
+      if (!hay) {
+        pila.hidden = false;
+        pila.style.minHeight = "96px";
+        q("[data-mazo-listado]").hidden = true;
+      }
+    }
     if (!hay) {
-      conteo.textContent = esJoven ? "Viste todas las oportunidades." : "Sin candidatos por revisar.";
+      conteo.textContent = esJoven ? "Viste todas las oportunidades." : (revisados ? "Ya revisaste las postulaciones disponibles." : "Aún no hay postulantes visibles.");
       pila.append(el("p", "mazoVacio", esJoven
         ? "Vuelve más tarde: cuando una pyme publique algo nuevo aparecerá aquí."
-        : "Cuando una persona joven diga «Me interesa», aparecerá aquí."));
+        : "Las tarjetas aparecen cuando alguien con perfil visible marca «Me interesa». La compatibilidad por sí sola no es una postulación."));
     } else {
       const n = tarjetas.length;
       const nombre = esJoven ? (n === 1 ? "oportunidad" : "oportunidades") : (n === 1 ? "candidato" : "candidatos");
@@ -148,7 +159,33 @@ function iniciarMazo(raiz) {
       ? await sipi("sipi_mazo_joven", {joven_id: raiz.dataset.joven})
       : await sipi("sipi_mazo_pyme", {oportunidad_id: raiz.dataset.oportunidad});
     if (!r.ok) return avisar(r.error);
+    if (!raiz.isConnected) return;
     tarjetas = r.tarjetas;
+    if (!esJoven) {
+      revisados = r.revisados;
+      const o = r.oportunidad;
+      panel.querySelector("[data-titulo-oferta]").textContent = o.titulo;
+      panel.querySelector("[data-alcance]").textContent = r.compatibles == null
+        ? "Esta oferta no especifica habilidades obligatorias."
+        : (r.compatibles === 1 ? "1 perfil visible cumple" : r.compatibles + " perfiles visibles cumplen")
+          + " las habilidades obligatorias · " + o.obligatorias.join(", ");
+    } else if (ofertaEnRevision) {
+      const indice = tarjetas.findIndex(t => t.oportunidad.id === ofertaEnRevision);
+      const volver = el("button","button ghost","Volver a postulantes de la pyme");
+      volver.onclick = () => ir("matches");
+      const cabecera = panel.querySelector("[data-vista-oferta]");
+      const mensaje = el("p","",indice < 0
+        ? "Ya respondiste a esta oferta o dejó de estar disponible."
+        : "Vista Joven · Solo marca «Me interesa» si quieres postular con este perfil.");
+      cabecera.append(mensaje,volver);
+      cabecera.hidden = false;
+      if (indice < 0) { raiz.hidden = true; return; }
+      tarjetas = [tarjetas[indice]];
+      const selector = panel.querySelector("[data-practica] select");
+      if (selector) selector.dataset.preseleccion = ofertaEnRevision;
+      if (selector?.options.length) selector.value = ofertaEnRevision;
+      cabecera.scrollIntoView({block:"nearest"});
+    }
     dibujar();
   }
 
@@ -167,6 +204,15 @@ function iniciarMazo(raiz) {
     ocupado = false;
     if (!r.ok) { carta?.classList.remove("mazoSale-si", "mazoSale-no"); return avisar(r.error); }
     tarjetas.shift();
+    if (!esJoven) revisados++;
+    if (esJoven && ofertaEnRevision === t.oportunidad.id && !r.match) {
+      if (!raiz.isConnected) return;
+      panel.querySelector("[data-vista-oferta] p").textContent = si
+        ? "Registramos tu interés. Vuelve a la pyme para revisar la postulación."
+        : "Pasaste esta oferta. No se registró una postulación.";
+      raiz.hidden = true;
+      return;
+    }
     q("[data-mazo-explica]").hidden = true;
     dibujar();
     if (r.match) mostrarMatch(r.match);

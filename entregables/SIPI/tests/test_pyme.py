@@ -130,3 +130,59 @@ class TestPyme(unittest.TestCase):
         from sipi.pyme.asistente import _pyme_para_diagnostico
         f = dict(DULCE_SUR, rubro="Panadería", region="La Cruz", equipo=2, ventas=400000)
         self.assertIsNone(_pyme_para_diagnostico(f).margen)
+
+    def test_recomendaciones_no_son_postulaciones(self):
+        from sipi.pyme.talentos import pyme_talentos
+        from sipi.comun.acciones import estado_de
+        datos = {"sesion": "fotos-sugeridas", "oportunidad_id": "ds-fotos"}
+        e = estado_de(datos["sesion"])
+        antes = e.a_dict()
+        r = pyme_talentos(datos)
+        self.assertEqual(r["perfiles"][0]["nombre"], "Diego G.")
+        self.assertEqual(r["perfiles"][0]["puntaje"], 100)
+        self.assertNotIn("González", str(r))
+        self.assertEqual(e.mazo_pyme("ds-fotos"), [])
+        self.assertEqual(antes, e.a_dict())
+
+    def test_no_recomienda_perfiles_ocultos_sin_permiso_o_con_decision(self):
+        from sipi.pyme.talentos import pyme_talentos, preferencias_talento
+        from sipi.comun.acciones import estado_de
+        d = {"sesion":"fotos-privacidad", "oportunidad_id":"ds-fotos"}
+        e = estado_de(d["sesion"])
+        e.jovenes["diego"].visible = False
+        preferencias_talento({**d, "permitir": False})
+        e.decidir("valentina", "ds-fotos", "joven", False)
+        e.decidir("antonia", "ds-fotos", "joven", True)
+        self.assertEqual(pyme_talentos(d)["perfiles"], [])
+        self.assertEqual(len(e.mazo_pyme("ds-fotos")), 1)
+
+    def test_sugerencias_desde_diagnostico_sin_publicar(self):
+        from sipi.pyme.talentos import pyme_talentos
+        from sipi.comun.acciones import estado_de
+        d = {"sesion":"sugerir-antes", "borrador":{"titulo":"Fotos", "obligatorias":["Fotografía de productos"]}}
+        e = estado_de(d["sesion"])
+        cantidad = len(e.oportunidades)
+        r = pyme_talentos(d)
+        self.assertTrue(r["preliminar"])
+        self.assertEqual([p["nombre"] for p in r["perfiles"]], ["Diego G."])
+        self.assertEqual(len(e.oportunidades), cantidad)
+        self.assertFalse(pyme_talentos({**d, "borrador":{"obligatorias":["Carpintería"]}})["perfiles"])
+
+    def test_planilla_en_lenguaje_natural(self):
+        from sipi.pyme.talentos import pyme_talentos
+        from sipi.comun.match import tiene
+        self.assertTrue(tiene(["Excel básico"], "Conocimientos básicos de planilla de cálculo"))
+        self.assertTrue(tiene(["Excel avanzado"], "Manejo intermedio de Excel"))
+        self.assertFalse(tiene(["Excel básico"], "Excel avanzado"))
+        self.assertFalse(tiene(["Excel básico"], "Google Sheets"))
+        datos = {"titulo":"Registro de ventas y sobrantes para ajustar la producción de pan",
+                 "obligatorias":["Compromiso con el registro diario"],
+                 "deseables":["Conocimientos básicos de planilla de cálculo"]}
+        r = pyme_talentos({"sesion":"pan-la-cruz", "borrador":datos})
+        self.assertTrue(r["perfiles"])
+        self.assertTrue(all("Compromiso con el registro diario" in p["verificar"] for p in r["perfiles"]))
+        self.assertTrue(all(p["puntaje"] is None for p in r["perfiles"]))
+        datos["deseables"] = []
+        r = pyme_talentos({"sesion":"pan-la-cruz", "borrador":datos})
+        self.assertTrue(r["perfiles"])
+        self.assertTrue(all(p["puntaje"] is None for p in r["perfiles"]))

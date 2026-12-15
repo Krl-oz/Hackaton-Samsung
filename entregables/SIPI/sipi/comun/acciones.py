@@ -27,6 +27,7 @@ from threading import Lock
 import gradio as gr
 
 from . import ia
+from .match import tiene
 from .estado import ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 from .modelos import Oportunidad
 
@@ -124,8 +125,19 @@ def sipi_mis_matches(e: Estado, d: dict, _r):
 @accion
 def sipi_mazo_pyme(e: Estado, d: dict, _r):
     oportunidad_id = d.get("oportunidad_id", "ds-catalogo")
-    return {"tarjetas": e.mazo_pyme(oportunidad_id),
-            "oportunidad": e.oportunidades[oportunidad_id].a_dict()}
+    o = e.oportunidades[oportunidad_id]
+    if not o.activa:
+        raise ErrorDemo("La oferta aún está en borrador. Publícala desde Mis ofertas.")
+    # Solo se publica un total agregado, sin identidades ni datos de no postulantes.
+    compatibles = None
+    if o.obligatorias:
+        compatibles = sum(
+            all(tiene(j.habilidades, h) for h in o.obligatorias)
+            for j in e.jovenes.values() if j.visible and j.acepta_recomendaciones
+        )
+    revisados = sum(1 for like in e.likes if like.oportunidad_id == o.id and like.de == "pyme")
+    return {"tarjetas": e.mazo_pyme(oportunidad_id), "oportunidad": o.a_dict(),
+            "compatibles": compatibles, "revisados": revisados}
 
 
 @accion

@@ -132,6 +132,7 @@ function mostrarDiagnostico(datos) {
   buscar("[data-modo]").textContent = modo(resultado.modo_demo);
   const primera = resultado.acciones[0];
   const oferta = primera?.oferta;
+  if (oferta) recomendarPersonas({borrador:oferta});
   buscar("[data-proyecto]").textContent = oferta?.titulo || "Sin propuesta";
   const detalle = buscar("[data-condiciones]");
   detalle.hidden = !oferta;
@@ -280,8 +281,12 @@ new MutationObserver(async () => {
   if (vista === "budget") simulador();
   if (vista === "matches") {
     const id = buscar("[data-mazo]").dataset.oportunidad;
-    const titulo = buscar("[data-titulo-oferta]");
-    sipi("sipi_ofertas_pyme").then(r => { titulo.textContent = r.ofertas?.find(o => o.id === id)?.titulo || ""; });
+    recomendarPersonas({oportunidad_id:id});
+    buscar("[data-ver-como-joven]").onclick = () => {
+      ofertaEnRevision = id;
+      ir("jobs");
+    };
+    buscar("[data-actualizar-mazo]").onclick = () => ir("matches");
   }
   if (vista === "diagnosis") mostrarDiagnostico(ficha);
   if (vista === "settings") {
@@ -347,6 +352,11 @@ function accionesDiagnostico(resultado) {
   const zona = buscar(".pyme-propuesta");
   const accion = resultado.acciones[0];
   if (!accion) return;
+  zona.append(botonPyme("Ver personas recomendadas", () => {
+    const carga = recomendarPersonas({borrador:accion.oferta});
+    buscar("[data-recomendaciones]").scrollIntoView({block:"start"});
+    return carga;
+  }, "ghost"));
   for (const tipo of ["microproyecto", "empleo"]) {
       zona.append(botonPyme("Publicar como " + tipo, () =>
         prepararOferta({...accion.oferta, tipo, region:ficha?.respuestas.region}), tipo === accion.tipo ? "primary" : "ghost"));
@@ -421,7 +431,7 @@ async function cargarOfertas() {
     card.append(crear("small", (o.activa ? "Publicada" : "Borrador") + " · " + o.tipo),
       crear("h3", o.titulo), crear("p", o.descripcion || o.entregable),
       crear("strong", pesos.format(o.pago_clp) + (o.tipo === "empleo" ? " al mes" : " · " + o.plazo_semanas + " sem.")),
-      o.activa ? botonPyme("Ver candidatos", () => verTalentos(o.id), "ghost") : botonPyme("Revisar borrador", () => abrirEditor(o)));
+      o.activa ? botonPyme("Ver talentos y postulantes", () => verTalentos(o.id), "ghost") : botonPyme("Revisar borrador", () => abrirEditor(o)));
     lista.append(card);
   }
 }
@@ -628,4 +638,60 @@ function herramientasOferta(form) {
         guardar();
       }));
   };
+}
+
+async function recomendarPersonas(datos) {
+  const zona = buscar("[data-recomendaciones]");
+  zona.hidden = false;
+  const lista = zona.querySelector("[data-perfiles]");
+  lista.textContent = "Comparando habilidades…";
+  const intento = String(Number(zona.dataset.intento || 0) + 1);
+  zona.dataset.intento = intento;
+  let limite, r;
+  try {
+    r = await Promise.race([
+      sipi("pyme_talentos", datos),
+      new Promise(resolve => { limite = setTimeout(() => resolve(null), 10000); })
+    ]);
+  } catch {
+    r = null;
+  } finally {
+    clearTimeout(limite);
+  }
+  if (!zona.isConnected || intento !== zona.dataset.intento) return;
+  if (!r?.ok || !Array.isArray(r.perfiles)) {
+    lista.replaceChildren(crear("p", r?.error || "La búsqueda tardó demasiado. Comprueba la conexión con SIPI."),
+      botonPyme("Volver a buscar", () => recomendarPersonas(datos), "ghost"));
+    return;
+  }
+  zona.querySelector("[data-contexto-talentos]").textContent = r.preliminar
+    ? "Para «" + r.titulo + "» · Comparación inicial por habilidades, antes de publicar."
+    : "Primero se consideran los requisitos obligatorios y luego el porcentaje de compatibilidad.";
+  lista.replaceChildren();
+  if (!r.perfiles.length) {
+    const motivo = r.requisitos.length
+      ? "No hay perfiles disponibles con estas habilidades: " + r.requisitos.join(", ") + "."
+      : "Añade habilidades a la oferta para poder recomendar personas.";
+    lista.append(crear("p",motivo), botonPyme("Volver a buscar", () => recomendarPersonas(datos), "ghost"));
+    if (datos.borrador) lista.append(botonPyme("Revisar requisitos", () => prepararOferta({...datos.borrador})));
+    return;
+  }
+  for (const perfil of r.perfiles) {
+    const card = crear("article","","card perfil-sugerido");
+    const cabecera = crear("div","","row split");
+    const afin = perfil.puntaje === null;
+    cabecera.append(crear("h3",perfil.nombre),crear("strong",afin ? "Perfil afín" : perfil.puntaje+" %","pill"));
+    const critica = perfil.pendientes.length > 0;
+    card.append(cabecera,crear("small",perfil.area),
+      crear("strong",afin ? "Habilidades relacionadas" : critica ? "Coincidencia parcial" : "Habilidades compatibles", afin || critica ? "parcial" : "cumple"),
+      crear("p","Puede aportar en " + perfil.coinciden.join(", ") + "."));
+    if (critica) card.append(crear("p","Falta acreditar · " + perfil.pendientes.join(", ")));
+    if (perfil.verificar.length) card.append(crear("p","Por confirmar · " + perfil.verificar.join(", ")));
+    const detalle = crear("details");
+    const tarea = perfil.coinciden[0];
+    detalle.append(crear("summary","Qué preguntar en una entrevista"),
+      crear("p","¿Puedes mostrarme un trabajo en el que usaste " + tarea + " y contarme qué resultado obtuviste?"));
+    card.append(detalle);
+    lista.append(card);
+  }
 }
