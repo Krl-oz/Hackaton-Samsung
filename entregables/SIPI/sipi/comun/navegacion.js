@@ -11,6 +11,25 @@ root.prepend(style);
 
 const find = selector => root.querySelector(selector);
 
+// Aviso tipo toast compartido: aviso("Oferta publicada", "exito"). Tipos: info, exito, error.
+// Se cierra solo (los errores duran más) o con su botón. Muestra hasta 3 a la vez.
+function aviso(mensaje, tipo = "info") {
+  const zona = find(".avisos");
+  const item = document.createElement("div");
+  item.className = `aviso ${tipo}`;
+  const texto = document.createElement("span");
+  texto.textContent = mensaje;
+  const cerrar = document.createElement("button");
+  cerrar.type = "button";
+  cerrar.setAttribute("aria-label", "Cerrar aviso");
+  cerrar.textContent = "×";
+  cerrar.addEventListener("click", () => item.remove());
+  item.append(texto, cerrar);
+  zona.append(item);
+  while (zona.children.length > 3) zona.firstElementChild.remove();
+  setTimeout(() => item.remove(), tipo === "error" ? 7000 : 4000);
+}
+
 // Llama a una acción de Python (sipi/comun/acciones.py) con el id de esta pestaña.
 // Siempre resuelve con {ok, ...}: si falla la conexión devuelve {ok: false, error}.
 const SESION = crypto.randomUUID?.() ?? String(Math.random()).slice(2);

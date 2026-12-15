@@ -1533,9 +1533,6 @@ dd {
 .mazoBarra small {
   color: var(--muted);
 }
-.mazoBarra .mazoError {
-  color: #ffb4a8;
-}
 .mazoPila {
   display: grid;
   min-height: 320px;
@@ -1773,4 +1770,60 @@ dd {
   .presentarPaso span {
     display: none;
   }
+}
+
+/* ---------- Avisos tipo toast: aviso(mensaje, tipo) en navegacion.js ---------- */
+.avisos {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 20;
+  display: grid;
+  gap: 8px;
+  width: min(360px, calc(100vw - 36px));
+}
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 12px 12px 14px;
+  background: #111c37;
+  border: 1px solid var(--edge);
+  border-left: 4px solid var(--blue);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px #00000059;
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: avisoEntra 0.22s ease-out;
+}
+.aviso.exito {
+  border-left-color: var(--mint);
+}
+.aviso.error {
+  border-left-color: #ff8a7a;
+}
+.aviso span {
+  flex: 1;
+}
+.aviso button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -2px 0 0;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.aviso button:hover {
+  background: #5b8bbe1a;
+  color: var(--fg);
+}
+@keyframes avisoEntra {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aviso { animation: none; }
 }
