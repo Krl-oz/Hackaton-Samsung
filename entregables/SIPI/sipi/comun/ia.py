@@ -368,3 +368,62 @@ def responder_chat(rol: str, historial: list[dict], contexto: dict,
         "final, sugiere una acción que el usuario pueda revisar y confirmar. Ofrece de 2 a 4 "
         "respuestas rápidas en «opciones». Nunca publiques, postules ni digas «sí» por el usuario.",
         {"historial": historial[-12:], "contexto": contexto}, ESQUEMA_CHAT, respaldo)
+
+
+def respaldo_chat(rol: str, historial: list[dict], contexto: dict) -> dict:
+    """Diálogos de ejemplo del modo demo para Dulce Sur (pyme) y Camila (joven).
+
+    ``accion_sugerida`` es una clave de pantalla (o vacío) que la UI ofrece como botón:
+    el usuario siempre la revisa y confirma.
+    """
+    ultimo = next((m.get("texto", "") for m in reversed(historial) if m.get("de") == "usuario"), "").lower()
+
+    def hay(*palabras):
+        return any(p in ultimo for p in palabras)
+
+    if rol == "pyme":
+        if not ultimo:
+            return {"mensaje": "¡Hola! ¿Qué problema te gustaría resolver en tu negocio?",
+                    "opciones": ["Ordenar pedidos", "Vender más", "No sé a quién contratar"],
+                    "accion_sugerida": ""}
+        if hay("pedido", "ordenar", "whatsapp", "contratar", "quién", "quien"):
+            return {"mensaje": "Alguien que maneje Instagram y Excel podría armarles un catálogo y una "
+                               "planilla de pedidos. ¿Revisamos un microproyecto pagado de dos semanas?",
+                    "opciones": ["Sí, ver el borrador", "Ver cuánto me cuesta contratar"],
+                    "accion_sugerida": "diagnosis"}
+        if hay("vender", "venta", "redes", "instagram"):
+            return {"mensaje": "Para vender más, un primer paso es mostrar bien tus productos en redes. "
+                               "¿Te propongo un microproyecto de fotos y catálogo?",
+                    "opciones": ["Sí, ver el borrador", "Ver fondos para crecer"],
+                    "accion_sugerida": "diagnosis"}
+        if hay("fondo", "subsidio", "plata", "financ"):
+            return {"mensaje": "Hay programas públicos que podrían apoyarte. Te muestro los que calzan con tu negocio.",
+                    "opciones": ["Ver fondos y subsidios"], "accion_sugerida": "fondos"}
+        return {"mensaje": "Cuéntame un poco más: ¿qué te quita más tiempo hoy en el negocio?",
+                "opciones": ["Ordenar pedidos", "Vender más", "No sé a quién contratar"],
+                "accion_sugerida": ""}
+
+    if not ultimo:
+        return {"mensaje": "¡Hola, Camila! ¿En qué te ayudo hoy?",
+                "opciones": ["¿Por qué tengo este %?", "¿Qué pongo en mi CV?", "Ver oportunidades"],
+                "accion_sugerida": ""}
+    if hay("%", "porcentaje", "por qué", "por que", "aparece"):
+        brecha = contexto.get("brecha") or "Excel intermedio"
+        return {"mensaje": "Tu experiencia con Instagram sirve para el catálogo. Para la planilla piden "
+                           f"{brecha}. ¿Quieres ver un curso para practicar?",
+                "opciones": ["Ver recurso", "Ver oportunidades"], "accion_sugerida": "learn"}
+    if hay("cv", "currículum", "curriculum", "experiencia"):
+        return {"mensaje": "¿Qué hiciste en un proyecto, voluntariado o negocio familiar?",
+                "opciones": ["Manejé el Instagram del negocio de mi familia", "Ayudé en un voluntariado"],
+                "accion_sugerida": ""}
+    if hay("instagram", "familia", "negocio familiar", "emprendimiento"):
+        return {"mensaje": "Podrías escribirlo así: «Gestioné la cuenta de Instagram del emprendimiento "
+                           "familiar». Revísalo y, si te parece bien, agrégalo a tu CV.",
+                "opciones": ["Ir a mi currículum"], "accion_sugerida": "cv"}
+    if hay("voluntari"):
+        return {"mensaje": "Buenísimo. Cuéntame qué tareas hacías y para quién: con eso armamos una frase "
+                           "para tu CV, sin inventar nada.",
+                "opciones": ["Ir a mi currículum"], "accion_sugerida": "cv"}
+    return {"mensaje": "Puedo explicarte tu compatibilidad, ayudarte con tu CV o mostrarte oportunidades.",
+            "opciones": ["¿Por qué tengo este %?", "¿Qué pongo en mi CV?", "Ver oportunidades"],
+            "accion_sugerida": "jobs"}

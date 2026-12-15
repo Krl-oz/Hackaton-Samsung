@@ -104,16 +104,11 @@ function iniciarMazo(raiz) {
   let tarjetas = [];
   let ocupado = false;
 
-  const avisar = mensaje => {
-    const conteo = q("[data-mazo-conteo]");
-    conteo.textContent = mensaje;
-    conteo.classList.add("mazoError");
-  };
+  const avisar = mensaje => aviso(mensaje, "error");
 
   function dibujar() {
     pila.replaceChildren();
     const conteo = q("[data-mazo-conteo]");
-    conteo.classList.remove("mazoError");
     const hay = tarjetas.length > 0;
     for (const b of raiz.querySelectorAll("[data-mazo-decidir], [data-mazo-porque]")) b.disabled = !hay;
     if (!hay) {
@@ -170,6 +165,7 @@ function iniciarMazo(raiz) {
     q("[data-mazo-explica]").hidden = true;
     dibujar();
     if (r.match) mostrarMatch(r.match);
+    else if (si) aviso(esJoven ? "Le avisamos a la pyme que te interesa." : "Guardado. Si la persona ya dijo que sí, habrá match.", "exito");
     raiz.focus({preventScroll: true});
   }
 
@@ -223,6 +219,7 @@ function iniciarMazo(raiz) {
     arrastrable(nueva);
     animarAnillo(nueva.querySelector(".ring"), r.antes, r.match.puntaje);
     q("[data-mazo-texto]").textContent = `¡Listo! Tu compatibilidad pasó de ${r.antes} % a ${r.match.puntaje} %.`;
+    aviso(`${habilidad} agregada a tu perfil como declarada.`, "exito");
   }
 
   function arrastrable(carta) {

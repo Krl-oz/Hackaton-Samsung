@@ -80,8 +80,10 @@ Incluye deslizar con el mouse o el dedo, botones, flechas ← y → del teclado,
 
 ```js
 const r = await sipi("sipi_mazo_joven", {joven_id: "camila"});
-if (!r.ok) avisar(r.error);   // el mensaje ya está listo para mostrarlo
+if (!r.ok) aviso(r.error, "error");   // el mensaje ya está listo para mostrarlo
 ```
+
+**Avisos tipo toast.** `aviso(mensaje, tipo)` muestra un aviso abajo a la derecha que se cierra solo. Tipos: `info`, `exito` y `error`. Úsalo para confirmar acciones ("Oferta publicada") y mostrar errores, en vez de armar uno propio en cada pantalla.
 
 Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una lista, así que `server.fn(a, b)` llega a Python como `fn([a, b])`. Todas devuelven `{ok: true, ...}` o `{ok: false, error}` y nunca botan la demo.
 
@@ -102,6 +104,18 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 | `sipi_preparar_paso` | `paso` (1 a 4) | carga el estado sembrado de ese paso de la demo |
 | `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
 | `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
+
+Acciones de IA (todas devuelven `datos` y `modo_demo`):
+
+| Acción | Datos | `datos` trae |
+|---|---|---|
+| `sipi_chat` | `rol` (`pyme` o `joven`), `historial` [{`de`: `usuario`/`asistente`, `texto`}], `pantalla` | `mensaje`, `opciones` (botones de respuesta rápida) y `accion_sugerida` (una pantalla o vacío) |
+| `sipi_revisar_cv` | `texto`, `consentimiento: true` | `perfil` extraído, `puntaje`, `rubrica` y `mejoras` [{`antes`, `despues`, `motivo`}]. Sin `consentimiento` responde un error y el CV no se guarda |
+| `sipi_diagnosticar` | `pyme_id`, `respuestas` | `diagnostico`, `acciones` (cada una con su `oferta` sugerida) y `advertencias`; además `borradores`: ids en borrador listos para publicar |
+| `sipi_preguntas_entrevista` | `oportunidad_id`, `joven_id` | `preguntas` [{`tipo`, `texto`}] adaptadas a esa pyme y ese puesto |
+| `sipi_retro_entrevista` | `oportunidad_id`, `pregunta`, `respuesta` | `bien`, `mejorar`, `respuesta_modelo`, `puntaje` |
+
+El historial del chat lo guarda la pantalla, por rol: bórralo al cambiar de rol. Lo que sugiere la IA es un borrador: la persona lo revisa y confirma antes de publicar o guardar.
 
 El estado vive en memoria por pestaña: recargar la página empieza de cero. Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
 

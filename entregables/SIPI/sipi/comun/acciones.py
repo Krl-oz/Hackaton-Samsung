@@ -199,6 +199,79 @@ def sipi_eliminar_datos(e: Estado, d: dict, _r):
     return {}
 
 
+# ---------------------------------------------------------------- IA para las pantallas
+# Todas responden aunque no haya clave: con `modo_demo: true` y respuestas de ejemplo.
+
+ROLES = ("pyme", "joven")
+MAX_HISTORIAL = 12
+MAX_TEXTO = 4000
+
+
+def _texto(valor, campo: str) -> str:
+    texto = " ".join(str(valor or "").split())
+    if not texto:
+        raise ErrorDemo(f"Falta {campo}.")
+    return texto[:MAX_TEXTO]
+
+
+@accion
+def sipi_chat(e: Estado, d: dict, _r):
+    """Un turno del Asistente. ``historial``: [{de: "usuario"|"asistente", texto}], solo del rol
+    actual. El servidor no lo guarda: la pantalla lo borra al cambiar de rol o restablecer."""
+    rol = d.get("rol")
+    if rol not in ROLES:
+        raise ErrorDemo("El asistente necesita saber si eres pyme o joven.")
+    historial = [{"de": "usuario" if m.get("de") == "usuario" else "asistente",
+                  "texto": str(m.get("texto", ""))[:MAX_TEXTO]}
+                 for m in (d.get("historial") or [])[-MAX_HISTORIAL:] if isinstance(m, dict)]
+    contexto = {"pantalla": str(d.get("pantalla", ""))[:40]}
+    if rol == "joven":
+        joven_id, oportunidad_id = d.get("joven_id", "camila"), d.get("oportunidad_id", "ds-catalogo")
+        if joven_id in e.jovenes and oportunidad_id in e.oportunidades:
+            r = e.match_de(joven_id, oportunidad_id)
+            contexto.update(oportunidad=e.oportunidades[oportunidad_id].titulo,
+                            puntaje=r.puntaje, resumen=r.resumen, brecha=r.brecha_principal)
+    else:
+        pyme = e.pymes.get(d.get("pyme_id", "dulce-sur"))
+        if pyme:
+            contexto.update(pyme=pyme.nombre, rubro=pyme.rubro, problemas=pyme.problemas)
+    return ia.responder_chat(rol, historial, contexto,
+                             lambda: ia.respaldo_chat(rol, historial, contexto))
+
+
+@accion
+def sipi_revisar_cv(e: Estado, d: dict, _r):
+    """Necesita ``consentimiento: true``. El texto del CV no se guarda en ningún lado."""
+    if d.get("consentimiento") is not True:
+        raise ErrorDemo("Antes de revisar tu CV con IA necesitamos tu autorización.")
+    return ia.revisar_cv(_texto(d.get("texto"), "el texto del CV"), consentimiento=True)
+
+
+@accion
+def sipi_diagnosticar(e: Estado, d: dict, _r):
+    """``respuestas``: el resumen que la pyme confirmó. ``borradores``: ids que se pueden publicar."""
+    pyme = e.pymes[d.get("pyme_id", "dulce-sur")]
+    respuestas = d.get("respuestas") if isinstance(d.get("respuestas"), dict) else {}
+    resultado = ia.diagnosticar_pyme(pyme, respuestas)
+    borradores = [o.id for o in e.oportunidades.values() if o.pyme_id == pyme.id and not o.activa]
+    return {**resultado, "borradores": borradores}
+
+
+@accion
+def sipi_preguntas_entrevista(e: Estado, d: dict, _r):
+    """Entrevista simulada adaptada a ESA pyme y ESE puesto. Privada: la pyme no la ve."""
+    joven, oportunidad = e.jovenes[d.get("joven_id", "camila")], e.oportunidades[d["oportunidad_id"]]
+    pyme = e.pymes[oportunidad.pyme_id]
+    return ia.preguntas_entrevista(pyme, oportunidad, joven, e.match_de(joven.id, oportunidad.id))
+
+
+@accion
+def sipi_retro_entrevista(e: Estado, d: dict, _r):
+    joven, oportunidad = e.jovenes[d.get("joven_id", "camila")], e.oportunidades[d["oportunidad_id"]]
+    return ia.retroalimentar_respuesta(_texto(d.get("pregunta"), "la pregunta"),
+                                       _texto(d.get("respuesta"), "tu respuesta"), joven, oportunidad)
+
+
 @accion
 def sipi_modo_ia(e: Estado, d: dict, _r):
     return {"ia": ia.ia_disponible()}
@@ -208,4 +281,5 @@ acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
     sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
+    sipi_chat, sipi_revisar_cv, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
 ]

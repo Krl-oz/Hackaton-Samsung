@@ -1,7 +1,9 @@
 """Puente entre las pantallas y el estado: sesiones separadas y errores sin caídas."""
 
 import inspect
+import os
 import unittest
+from unittest import mock
 
 import gradio as gr
 
@@ -73,3 +75,53 @@ class AccionesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@mock.patch.dict(os.environ, {"SIPI_IA": "off"})
+class AccionesIATest(unittest.TestCase):
+    """Sin clave (o con SIPI_IA=off) todas responden en modo demo, nunca con un error."""
+
+    def setUp(self):
+        a._sesiones.clear()
+        self.s = {"sesion": "ia"}
+
+    def test_chat_por_rol(self):
+        pyme = a.sipi_chat({**self.s, "rol": "pyme", "historial": [
+            {"de": "usuario", "texto": "No sé a quién contratar"}]})
+        self.assertTrue(pyme["ok"])
+        self.assertTrue(pyme["modo_demo"])
+        self.assertIn("microproyecto", pyme["datos"]["mensaje"])
+        self.assertEqual(pyme["datos"]["accion_sugerida"], "diagnosis")
+
+        joven = a.sipi_chat({**self.s, "rol": "joven", "historial": [
+            {"de": "usuario", "texto": "¿Por qué aparece 71 %?"}]})
+        self.assertIn("Excel intermedio", joven["datos"]["mensaje"])
+
+        saludo = a.sipi_chat({**self.s, "rol": "joven"})
+        self.assertTrue(saludo["datos"]["opciones"])
+        self.assertFalse(a.sipi_chat({**self.s, "rol": "admin"})["ok"])
+
+    def test_cv_pide_consentimiento(self):
+        sin = a.sipi_revisar_cv({**self.s, "texto": "Camila Rojas"})
+        self.assertFalse(sin["ok"])
+        self.assertIn("autorización", sin["error"])
+        con = a.sipi_revisar_cv({**self.s, "texto": "Camila Rojas", "consentimiento": True})
+        self.assertTrue(con["ok"])
+        self.assertEqual(con["datos"]["puntaje"], 58)
+        self.assertFalse(a.sipi_revisar_cv({**self.s, "texto": "  ", "consentimiento": True})["ok"])
+
+    def test_diagnostico_ofrece_el_borrador(self):
+        a.sipi_preparar_paso({**self.s, "paso": 1})
+        r = a.sipi_diagnosticar({**self.s, "pyme_id": "dulce-sur"})
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["borradores"], ["ds-catalogo"])
+
+    def test_entrevista(self):
+        r = a.sipi_preguntas_entrevista({**self.s, "oportunidad_id": "ds-catalogo"})
+        self.assertTrue(r["ok"])
+        textos = [p["texto"] for p in r["datos"]["preguntas"]]
+        self.assertTrue(any("30 pedidos" in t for t in textos))
+        retro = a.sipi_retro_entrevista({**self.s, "oportunidad_id": "ds-catalogo",
+                                         "pregunta": textos[0], "respuesta": "Los ordeno por fecha."})
+        self.assertTrue(retro["ok"])
+        self.assertFalse(a.sipi_preguntas_entrevista({**self.s, "oportunidad_id": "no-existe"})["ok"])
