@@ -1,0 +1,286 @@
+"""Estado de la demo: likes, match mutuo, microproyectos y portafolio.
+
+Uso con Gradio: guarda un ``Estado`` en ``gr.State(nuevo_estado())``. Gradio entrega una
+copia por sesión, así que lo que hace la pyme se ve en el joven dentro de la misma
+pestaña, sin mezclar sesiones. Los ejemplos iniciales (``semilla.json``) nunca se
+modifican: cada sesión trabaja sobre su copia.
+
+Reglas de privacidad: la pyme ve candidatos anonimizados hasta el match mutuo, solo ve
+a jóvenes que dijeron "Me interesa" y que tienen el perfil visible. El chatbot nunca
+llama a ``decidir``: el "sí" siempre lo da una persona.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .match import Resultado, compute_match, separar
+from .modelos import (Evidencia, Joven, Like, Match, Microproyecto, Oportunidad, Pyme,
+                      Recurso)
+
+SEMILLA = Path(__file__).resolve().parent.parent / "datos" / "semilla.json"
+VERSION = 1
+log = logging.getLogger(__name__)
+
+# Transiciones permitidas del microproyecto. "publicado" vive en la oportunidad.
+TRANSICIONES = {
+    "match": {"en_curso"},
+    "en_curso": {"entregado"},
+    "entregado": {"ajustes", "aprobado"},
+    "ajustes": {"entregado"},
+    "aprobado": set(),
+}
+
+
+class ErrorDemo(ValueError):
+    """Acción no permitida. El mensaje se puede mostrar al usuario en un toast."""
+
+
+@dataclass
+class Estado:
+    pymes: dict[str, Pyme] = field(default_factory=dict)
+    oportunidades: dict[str, Oportunidad] = field(default_factory=dict)
+    jovenes: dict[str, Joven] = field(default_factory=dict)
+    recursos: list[Recurso] = field(default_factory=list)
+    likes: list[Like] = field(default_factory=list)
+    matches: dict[str, Match] = field(default_factory=dict)
+    microproyectos: dict[str, Microproyecto] = field(default_factory=dict)  # clave: match id
+    evidencias: dict[str, Evidencia] = field(default_factory=dict)
+
+    # ---------- Persistencia ----------
+
+    def a_dict(self) -> dict:
+        def lista(d):
+            return [x.a_dict() for x in (d.values() if isinstance(d, dict) else d)]
+        return {
+            "version": VERSION, "pymes": lista(self.pymes),
+            "oportunidades": lista(self.oportunidades), "jovenes": lista(self.jovenes),
+            "recursos": lista(self.recursos), "likes": lista(self.likes),
+            "matches": lista(self.matches), "microproyectos": lista(self.microproyectos),
+            "evidencias": lista(self.evidencias),
+        }
+
+    @classmethod
+    def desde_dict(cls, datos: dict) -> "Estado":
+        if datos.get("version") != VERSION:
+            raise ValueError(f"Versión de datos no compatible: {datos.get('version')}")
+        e = cls()
+        e.pymes = {p["id"]: Pyme.desde_dict(p) for p in datos.get("pymes", [])}
+        e.oportunidades = {o["id"]: Oportunidad.desde_dict(o) for o in datos.get("oportunidades", [])}
+        e.jovenes = {j["id"]: Joven.desde_dict(j) for j in datos.get("jovenes", [])}
+        e.recursos = [Recurso.desde_dict(r) for r in datos.get("recursos", [])]
+        e.likes = [Like.desde_dict(x) for x in datos.get("likes", [])]
+        e.matches = {m["id"]: Match.desde_dict(m) for m in datos.get("matches", [])}
+        e.microproyectos = {
+            f"{m['joven_id']}:{m['oportunidad_id']}": Microproyecto.desde_dict(m)
+            for m in datos.get("microproyectos", [])
+        }
+        e.evidencias = {x["id"]: Evidencia.desde_dict(x) for x in datos.get("evidencias", [])}
+        return e
+
+    def guardar(self, ruta: Path) -> None:
+        """Escritura atómica: primero a un temporal y luego se reemplaza."""
+        ruta = Path(ruta)
+        tmp = ruta.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.a_dict(), ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(ruta)
+
+    # ---------- Match ----------
+
+    def evidencias_de(self, joven_id: str) -> list[Evidencia]:
+        return [e for e in self.evidencias.values() if e.joven_id == joven_id]
+
+    def match_de(self, joven_id: str, oportunidad_id: str) -> Resultado:
+        return compute_match(self.jovenes[joven_id], self.oportunidades[oportunidad_id],
+                             self.evidencias_de(joven_id))
+
+    def _like(self, joven_id: str, oportunidad_id: str, de: str) -> Like | None:
+        for like in reversed(self.likes):
+            if (like.joven_id, like.oportunidad_id, like.de) == (joven_id, oportunidad_id, de):
+                return like
+        return None
+
+    def mazo_joven(self, joven_id: str) -> list[dict]:
+        """Oportunidades activas sin decidir, de mayor a menor compatibilidad."""
+        tarjetas = []
+        for o in self.oportunidades.values():
+            if not o.activa or self._like(joven_id, o.id, "joven"):
+                continue
+            r = self.match_de(joven_id, o.id)
+            tarjetas.append({
+                "oportunidad": o.a_dict(), "pyme": self.pymes[o.pyme_id].nombre,
+                "match": r.a_dict(), "razones": r.cumplidos[:3],
+                "brecha": r.brecha_principal,
+            })
+        return sorted(tarjetas, key=lambda t: -(t["match"]["puntaje"] or -1))
+
+    def mazo_pyme(self, oportunidad_id: str) -> list[dict]:
+        """Candidatos que dijeron "Me interesa", anonimizados hasta el match."""
+        tarjetas = []
+        for like in self.likes:
+            if like.oportunidad_id != oportunidad_id or like.de != "joven" or not like.si:
+                continue
+            j = self.jovenes[like.joven_id]
+            if not j.visible or self._like(j.id, oportunidad_id, "pyme"):
+                continue
+            r = self.match_de(j.id, oportunidad_id)
+            tarjetas.append({
+                "joven_id": j.id, "nombre": j.nombre_anonimo, "area": j.area,
+                "match": r.a_dict(), "brechas": r.faltantes,
+                "habilidades": j.habilidades, "proyectos": j.proyectos,
+                "evidencias": [e.a_dict() for e in self.evidencias_de(j.id)],
+            })
+        return sorted(tarjetas, key=lambda t: -(t["match"]["puntaje"] or -1))
+
+    def decidir(self, joven_id: str, oportunidad_id: str, de: str, si: bool) -> Match | None:
+        """Registra "Me interesa"/"Paso" (joven) o "Sí"/"No" (pyme).
+
+        Devuelve el ``Match`` si con esta decisión ambos dijeron que sí.
+        """
+        if joven_id not in self.jovenes or oportunidad_id not in self.oportunidades:
+            raise ErrorDemo("La persona o la oportunidad no existe.")
+        if de not in ("joven", "pyme"):
+            raise ErrorDemo("Solo deciden el joven o la pyme.")
+        if de == "pyme":
+            interes = self._like(joven_id, oportunidad_id, "joven")
+            if not (interes and interes.si):
+                raise ErrorDemo("La pyme solo puede responder a quien mostró interés.")
+        self.likes = [x for x in self.likes
+                      if (x.joven_id, x.oportunidad_id, x.de) != (joven_id, oportunidad_id, de)]
+        self.likes.append(Like(joven_id, oportunidad_id, de, si))
+        otro = self._like(joven_id, oportunidad_id, "pyme" if de == "joven" else "joven")
+        if not (si and otro and otro.si):
+            return None
+        mid = f"{joven_id}:{oportunidad_id}"
+        if mid not in self.matches:
+            self.matches[mid] = Match(mid, joven_id, oportunidad_id)
+            if self.oportunidades[oportunidad_id].tipo == "microproyecto":
+                self.microproyectos[mid] = Microproyecto(oportunidad_id, joven_id)
+        return self.matches[mid]
+
+    def ficha_match(self, match_id: str) -> dict:
+        """Datos desbloqueados después del match: nombre completo incluido."""
+        m = self.matches[match_id]
+        o = self.oportunidades[m.oportunidad_id]
+        return {"match": m.a_dict(), "nombre": self.jovenes[m.joven_id].nombre,
+                "oportunidad": o.titulo, "pyme": self.pymes[o.pyme_id].nombre,
+                "microproyecto": (self.microproyectos[match_id].a_dict()
+                                  if match_id in self.microproyectos else None)}
+
+    def matches_de_joven(self, joven_id: str) -> list[dict]:
+        return [self.ficha_match(m.id) for m in self.matches.values() if m.joven_id == joven_id]
+
+    def agendar_entrevista(self, match_id: str, fecha_hora: str) -> Match:
+        """Simulado: no se envían correos."""
+        if match_id not in self.matches:
+            raise ErrorDemo("Solo se puede agendar una entrevista después del match.")
+        self.matches[match_id].entrevista = fecha_hora
+        return self.matches[match_id]
+
+    # ---------- Microproyectos ----------
+
+    def publicar(self, oportunidad: Oportunidad) -> Oportunidad:
+        if oportunidad.pyme_id not in self.pymes:
+            raise ErrorDemo("La pyme no existe.")
+        if oportunidad.id in self.oportunidades:
+            raise ErrorDemo("Ya existe una oportunidad con ese identificador.")
+        if oportunidad.tipo == "microproyecto":
+            if not oportunidad.pago_clp or oportunidad.pago_clp <= 0:
+                raise ErrorDemo("Un microproyecto debe tener un pago mayor a cero.")
+            if not 1 <= (oportunidad.plazo_semanas or 0) <= 4:
+                raise ErrorDemo("Un microproyecto dura entre 1 y 4 semanas.")
+            if not oportunidad.entregable:
+                raise ErrorDemo("Describe el entregable del microproyecto.")
+        if len(oportunidad.preguntas_pyme) > 3:
+            raise ErrorDemo("Puedes agregar hasta 3 preguntas propias.")
+        self.oportunidades[oportunidad.id] = oportunidad
+        return oportunidad
+
+    def _mover(self, match_id: str, nuevo: str) -> Microproyecto:
+        mp = self.microproyectos.get(match_id)
+        if not mp:
+            raise ErrorDemo("Este match no tiene un microproyecto.")
+        if nuevo not in TRANSICIONES[mp.estado]:
+            raise ErrorDemo(f"No se puede pasar de «{mp.estado}» a «{nuevo}».")
+        mp.estado = nuevo
+        return mp
+
+    def iniciar(self, match_id: str) -> Microproyecto:
+        return self._mover(match_id, "en_curso")
+
+    def entregar(self, match_id: str, entrega: str) -> Microproyecto:
+        if not entrega.strip():
+            raise ErrorDemo("Agrega un enlace o un texto con tu entrega.")
+        mp = self._mover(match_id, "entregado")
+        mp.entrega = entrega.strip()
+        return mp
+
+    def pedir_ajustes(self, match_id: str, comentario: str) -> Microproyecto:
+        if not comentario.strip():
+            raise ErrorDemo("Explica qué ajustes necesitas.")
+        mp = self._mover(match_id, "ajustes")
+        mp.comentarios.append(comentario.strip())
+        return mp
+
+    def aprobar(self, match_id: str) -> Evidencia:
+        """Aprueba y crea la evidencia "revisado por [pyme]" en el portafolio."""
+        mp = self._mover(match_id, "aprobado")
+        o = self.oportunidades[mp.oportunidad_id]
+        joven = self.jovenes[mp.joven_id]
+        habilidades = o.obligatorias + o.deseables
+        ev = Evidencia(id=f"ev-{match_id}", joven_id=joven.id, titulo=o.titulo,
+                       habilidades=habilidades, revisado_por=self.pymes[o.pyme_id].nombre,
+                       oportunidad_id=o.id)
+        self.evidencias[ev.id] = ev
+        if ev.id not in joven.evidencias:
+            joven.evidencias.append(ev.id)
+        for h in habilidades:
+            if h in joven.habilidades:
+                joven.habilidades[h] = "revisada"
+        return ev
+
+    # ---------- Joven ----------
+
+    def recursos_para(self, habilidad: str) -> list[Recurso]:
+        nombre = separar(habilidad)[0]
+        return [r for r in self.recursos if separar(r.habilidad)[0] == nombre]
+
+    def completar_curso(self, joven_id: str, habilidad: str) -> Joven:
+        """Agrega la habilidad como "declarada". El match se recalcula al consultarlo."""
+        joven = self.jovenes[joven_id]
+        joven.habilidades.setdefault(habilidad, "declarada")
+        return joven
+
+    def eliminar_datos(self, joven_id: str) -> None:
+        """Botón "Eliminar mis datos": borra el perfil, sus likes, matches y evidencias."""
+        self.jovenes.pop(joven_id, None)
+        self.likes = [x for x in self.likes if x.joven_id != joven_id]
+        for mid in [m for m, x in self.matches.items() if x.joven_id == joven_id]:
+            self.matches.pop(mid)
+            self.microproyectos.pop(mid, None)
+        self.evidencias = {k: v for k, v in self.evidencias.items() if v.joven_id != joven_id}
+
+
+def nuevo_estado(ruta: Path | None = None) -> Estado:
+    """Estado inicial. Si ``ruta`` existe y es válida se recupera; si falla, semilla."""
+    if ruta and Path(ruta).is_file():
+        try:
+            return Estado.desde_dict(json.loads(Path(ruta).read_text(encoding="utf-8")))
+        except (ValueError, KeyError, TypeError) as error:
+            log.warning("No se pudo recuperar %s (%s). Se usa la semilla.", ruta, error)
+    return Estado.desde_dict(json.loads(SEMILLA.read_text(encoding="utf-8")))
+
+
+def estado_avanzado() -> Estado:
+    """Respaldo del paso 7 del guion: Camila ya entregó el microproyecto de Dulce Sur."""
+    e = nuevo_estado()
+    e.completar_curso("camila", "Excel intermedio")
+    e.decidir("camila", "ds-catalogo", "joven", True)
+    m = e.decidir("camila", "ds-catalogo", "pyme", True)
+    e.agendar_entrevista(m.id, "2026-12-18T10:30")
+    e.iniciar(m.id)
+    e.entregar(m.id, "Catálogo en Instagram y planilla de pedidos compartida (ejemplo ficticio).")
+    return e
