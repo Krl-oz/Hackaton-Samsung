@@ -178,7 +178,6 @@ function iniciarMazo(raiz) {
       : `${ficha.nombre} y ${ficha.pyme} dijeron que sí a «${ficha.oportunidad}». Ahora ves su nombre completo.`;
     // Cada match parte con el formulario de fecha, sin la reunión del anterior.
     q("[data-mazo-reunion]").hidden = true;
-    q("[data-mazo-simulacion]").hidden = false;
     q(".mazoFecha").hidden = false;
     q("[data-mazo-agendar]").hidden = false;
     q("[data-mazo-agendar]").disabled = false;
@@ -303,12 +302,11 @@ function iniciarMazo(raiz) {
         q("[data-mazo-reunion-cuando]").textContent = `${cuando} · ${reunion.duracion_min} min`;
         q("[data-mazo-reunion-id]").textContent = `ID de reunión: ${reunion.id}`;
         q("[data-mazo-reunion]").hidden = false;
-        q("[data-mazo-simulacion]").hidden = true;
         q(".mazoFecha").hidden = true;
       }
       b.hidden = true;
       q("[data-mazo-match-cerrar]").textContent = "Listo";
-      aviso("Entrevista agendada con su reunión de Zoom (simulada).", "exito");
+      aviso("Entrevista agendada con su reunión de Zoom.", "exito");
     }
   });
 

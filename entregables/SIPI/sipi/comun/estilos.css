@@ -2043,7 +2043,3 @@ dialog.confirmar::backdrop {
   gap: 8px;
   color: var(--mint);
 }
-.mazoReunion small {
-  margin-top: 6px;
-  color: var(--muted);
-}

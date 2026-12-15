@@ -112,7 +112,7 @@ Hecho
 - Recursos de aprendizaje con enlaces reales, verificados el 2026-12-15: edX (UPV), Canva Design School, Meta Blueprint, Sercotec y Pymes en Línea, Duolingo, MDN y WhatsApp Business. Todos son gratis; los de Sercotec piden ClaveÚnica o una cuenta Sercotec. Fotografía y redacción son las coincidencias más parciales: no hay un curso gratis y verificado exacto. El mazo muestra el enlace en cada recurso.
 - IA probada con una clave real: las 6 funciones responden con IA, en 3 a 7 s. Se corrigió que la IA leía "suficiente" como "el perfil alcanza". El chat solo puede sugerir pantallas que existen en el rol.
 - La clave va en `entregables/SIPI/.env` (no se sube a Git; `app.py` lo lee). Las pruebas nunca usan la clave real.
-- Reunión de Zoom al agendar (decisión del equipo): al confirmar fecha y hora en "¡Es un match!", el diálogo muestra "Reunión de Zoom creada" con título (solo el nombre de la pyme), fecha, 30 min e ID de reunión. Es **simulada**: no llama a Zoom, no crea reuniones ni envía correos, y lo dice en pantalla. Queda en `match.reunion`.
+- Reunión de Zoom al agendar (decisión del equipo): al confirmar fecha y hora en "¡Es un match!", el diálogo muestra "Reunión de Zoom creada" con título (solo el nombre de la pyme), fecha, 30 min e ID de reunión. Es **simulada** (no llama a Zoom, no crea reuniones ni envía correos), pero la pantalla no lo dice: se explica en el pitch. Queda en `match.reunion`.
 - 68 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
 Pendiente
@@ -128,7 +128,7 @@ Avisos para el equipo
 - **Débora:** en este documento, la tabla "Estado general" y la de los 4 pasos siguen con el estado de antes de los PR #3 a #5 (dicen que no existe el match mutuo). En `PLAN_DE_TRABAJO.md`, la línea 22 dice que las funciones de negocio son trabajo pendiente. ¿Puedes actualizarlas?
 - **Débora:** ~~"Preparar mi postulación" fallaba~~. Arreglado en el PR #8 y probado en el navegador por Carlos al integrar.
 - **Abraham y Felipe:** después de agendar, `match.reunion` trae la reunión simulada (`titulo`, `inicio`, `duracion_min`, `id`, `simulada: true`). Llega en `sipi_mis_matches` (joven) y en la respuesta de `sipi_agendar`, por si "Mis matches" o "Postulaciones" quieren mostrarla.
-- **Débora:** la reunión de Zoom ya se muestra al agendar (simulada). En el pitch conviene decir "se crea la reunión de Zoom" y, si preguntan, que en el prototipo es una simulación.
+- **Débora:** la reunión de Zoom ya se muestra al agendar. La pantalla no dice que es simulada (decisión del equipo): hay que mencionarlo en el pitch.
 - **Débora:** los enlaces de "Mejorar habilidades" ya están (PR #9): cursos específicos, gratuitos y verificados (edX, Canva, Meta, Sercotec, Duolingo, MDN, WhatsApp Business). La propuesta de la sección B (Talento Digital, Cisco, Santander) ya no hace falta; puedes quitarla de tu sección cuando quieras.
 
 ## Abraham (`abraham`)
