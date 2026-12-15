@@ -11,7 +11,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from sipi.comun.estado import ErrorDemo, estado_avanzado, estado_paso, nuevo_estado
+from sipi.comun.estado import ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 
 
 class EstadoTest(unittest.TestCase):
@@ -122,6 +122,28 @@ class EstadoTest(unittest.TestCase):
         self.assertEqual(e.agendar_entrevista(m.id, "2026-12-19T09:00").reunion["id"], r["id"])
         with self.assertRaises(ErrorDemo):
             e.agendar_entrevista(m.id, "mañana")
+
+    def test_creditos(self):
+        e = nuevo_estado()
+        self.assertEqual(e.creditos, {"joven": 10, "pyme": 20})
+        e.completar_curso("camila", "Excel intermedio")
+        e.completar_curso("camila", "Excel intermedio")  # El mismo curso no suma dos veces.
+        self.assertEqual(e.creditos["joven"], 12)
+        e.gastar("publicar")
+        self.assertEqual(e.creditos["pyme"], 15)
+        e.creditos["joven"] = 1
+        with self.assertRaisesRegex(ErrorDemo, "te quedan 1"):
+            e.gastar("entrevista")
+        self.assertEqual(e.creditos["joven"], 1)
+        copia = Estado.desde_dict(json.loads(json.dumps(e.a_dict())))
+        self.assertEqual(copia.creditos, {"joven": 1, "pyme": 15})
+
+    def test_creditos_en_los_pasos_de_la_demo(self):
+        # Dulce Sur completa el ciclo con 12 créditos: diagnóstico 3 + publicar 5 + Zoom 1 (+ fondos 3).
+        self.assertEqual(estado_paso(1).creditos, {"joven": 10, "pyme": 20})
+        self.assertEqual(estado_paso(2).creditos, {"joven": 10, "pyme": 12})
+        self.assertEqual(estado_paso(3).creditos, {"joven": 12, "pyme": 12})
+        self.assertEqual(estado_paso(4).creditos, {"joven": 17, "pyme": 11})
 
     def test_recursos_con_enlace_verificado(self):
         for r in self.e.recursos:

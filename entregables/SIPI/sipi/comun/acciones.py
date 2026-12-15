@@ -36,7 +36,7 @@ from threading import Lock
 import gradio as gr
 
 from . import ia
-from .estado import ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
+from .estado import COSTOS, ErrorDemo, Estado, estado_avanzado, estado_paso, nuevo_estado
 from .modelos import Oportunidad
 
 MAX_SESIONES = 200
@@ -115,8 +115,22 @@ def accion(fn):
         datos = datos if isinstance(datos, dict) else {}
         try:
             clave = _clave(datos, request)
-            respuesta = {"ok": True, **fn(estado_de(clave), datos, clave)}
-            if fn.__name__ in GUARDAN:
+            e = estado_de(clave)
+            concepto = COBRAN.get(fn.__name__)
+            if concepto:
+                e.puede_gastar(concepto)  # Si no alcanza, la acción no se hace.
+            antes = dict(e.creditos)
+            respuesta = {"ok": True, **fn(e, datos, clave)}
+            if concepto:
+                respuesta["gasto"] = e.gastar(concepto)  # Solo si la acción salió bien.
+            # Créditos ganados (curso completado, microproyecto aprobado). Al restablecer no cuenta.
+            if fn.__name__ not in ("sipi_restablecer", "sipi_preparar_paso"):
+                ganancia = {r: n - antes[r] for r, n in e.creditos.items() if n > antes[r]}
+                if ganancia:
+                    respuesta["ganancia"] = ganancia
+            # Todas las respuestas traen el saldo: el contador de la barra se actualiza solo.
+            respuesta["creditos"] = dict(estado_de(clave).creditos)
+            if fn.__name__ in GUARDAN or concepto:
                 _guardar(clave)
             return respuesta
         except ErrorDemo as error:
@@ -371,11 +385,40 @@ def sipi_modo_ia(e: Estado, d: dict, _r):
     return {"ia": ia.ia_disponible()}
 
 
+# ---------------------------------------------------------------- Créditos
+
+@accion
+def sipi_creditos(e: Estado, d: dict, _r):
+    """Saldo por rol (llega en ``creditos``, como en toda respuesta) y la tabla de costos,
+    para mostrar el costo junto a cada botón con IA."""
+    return {"costos": {c: {"rol": rol, "creditos": n, "nombre": nombre}
+                       for c, (rol, n, nombre) in COSTOS.items()}}
+
+
+@accion
+def sipi_gastar_creditos(e: Estado, d: dict, _r):
+    """Para funciones con IA de otros módulos que no pasan por estas acciones, por ejemplo
+    el borrador de postulación a fondos: ``{concepto: "borrador_fondos"}``. Llamarla antes
+    de la función; si responde ``ok: false``, mostrar el error y no seguir."""
+    concepto = d.get("concepto")
+    if concepto not in COSTOS or concepto in COBRAN.values():
+        raise ErrorDemo("Ese concepto no se cobra desde aquí.")
+    return {"gasto": e.gastar(concepto)}
+
+
+# Acciones que usan créditos (guion del pitch, "Modelo de créditos"). Sin cobros reales.
+COBRAN = {
+    "sipi_revisar_cv": "revisar_cv", "sipi_cv_para_oferta": "cv_para_oferta",
+    "sipi_preguntas_entrevista": "entrevista", "sipi_diagnosticar": "diagnostico",
+    "sipi_publicar": "publicar", "sipi_agendar": "reunion",
+}
+
+
 # Acciones que cambian el estado: después de cada una se guarda el archivo de la sesión.
 GUARDAN = {
     "sipi_completar_curso", "sipi_publicar", "sipi_agendar", "sipi_decidir", "sipi_microproyecto",
     "sipi_restablecer", "sipi_preparar_paso", "sipi_eliminar_datos", "sipi_visibilidad",
-    "sipi_revisar_cv",
+    "sipi_revisar_cv", "sipi_gastar_creditos",
 }
 
 _limpiar_viejas()
@@ -384,5 +427,6 @@ acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
     sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
-    sipi_visibilidad, sipi_chat, sipi_revisar_cv, sipi_cv_para_oferta, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
+    sipi_visibilidad, sipi_creditos, sipi_gastar_creditos,
+    sipi_chat, sipi_revisar_cv, sipi_cv_para_oferta, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
 ]

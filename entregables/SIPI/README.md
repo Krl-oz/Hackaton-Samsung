@@ -107,6 +107,8 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 | `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
 | `sipi_visibilidad` | `joven_id`, `visible`, `consentimiento` | `visible`. Mostrar el perfil exige `consentimiento: true`; ocultarlo no |
 | `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
+| `sipi_creditos` | — | `costos`: {concepto: {`rol`, `creditos`, `nombre`}}, para mostrar el costo junto a cada botón con IA |
+| `sipi_gastar_creditos` | `concepto` (hoy solo `borrador_fondos`) | `gasto`. Para funciones con IA de otros módulos que no pasan por estas acciones: llamarla antes y, si responde `ok: false`, mostrar el error y no seguir |
 
 Acciones de IA (todas devuelven `datos` y `modo_demo`):
 
@@ -120,6 +122,8 @@ Acciones de IA (todas devuelven `datos` y `modo_demo`):
 | `sipi_retro_entrevista` | `oportunidad_id`, `pregunta`, `respuesta` | `bien`, `mejorar`, `respuesta_modelo`, `puntaje` |
 
 **Asistente y Restablecer demo (ya incluidos).** La barra superior tiene el botón **Asistente** en ambos roles: abre un panel lateral que usa `sipi_chat`, con una conversación por rol que solo vive en la pestaña. Al cambiar de rol se oculta la otra y no se envía a la IA. Para abrirlo desde tu pantalla, agrega `data-asistente` a cualquier botón; no hace falta armar otro chat. El menú lateral tiene **Restablecer demo**, que pide confirmación, vuelve a los datos de ejemplo y borra las conversaciones. Si tu pantalla borra datos (por ejemplo "Eliminar mis datos"), llama también a `olvidarChat()`. Lo que sugiere la IA es un borrador: la persona lo revisa y confirma antes de publicar o guardar.
+
+**Créditos.** Toda respuesta trae `creditos` ({`joven`, `pyme`}) y el contador de la barra superior se actualiza solo. Parten en 10 (joven) y 20 (pyme, paquete Inicio). Cobran: `sipi_revisar_cv` 1, `sipi_cv_para_oferta` 2, `sipi_preguntas_entrevista` 3, `sipi_diagnosticar` 3, `sipi_publicar` 5 y `sipi_agendar` 1 (Zoom); el borrador de fondos, 3 con `sipi_gastar_creditos`. Solo se descuenta si la acción sale bien; si no alcanza, la acción no se hace y responde `ok: false` con el motivo. Completar un curso nuevo suma 2 y aprobar un microproyecto suma 5 (llega en `ganancia` y se avisa). No hay cobros reales ni se piden datos de pago. Valores en `COSTOS` de `sipi/comun/estado.py`.
 
 **Estado y privacidad.** El estado va por pestaña y se guarda en `.sesiones/<id>.json` después de cada acción que cambia algo (no se sube a Git; los archivos de más de 2 días se borran al iniciar). Recargar la página o reiniciar el servidor lo recupera; una pestaña nueva parte de los datos de ejemplo, que nunca se modifican. El chat y el texto del CV no se guardan; del CV se guarda solo el perfil que extrae la IA. `SIPI_SESIONES=off` desactiva el guardado. El perfil de cada joven es **invisible por defecto**: en los datos de ejemplo solo Camila dio su consentimiento. Si un joven oculto dice "Me interesa", el mazo le ofrece mostrar su perfil, y ese clic es el consentimiento. En el perfil del joven, `sipi_visibilidad` sirve para el interruptor "Mostrar mi perfil a las pymes".
 

@@ -27,6 +27,22 @@ SEMILLA = Path(__file__).resolve().parent.parent / "datos" / "semilla.json"
 VERSION = 1
 log = logging.getLogger(__name__)
 
+# ---------- Modelo de créditos (guion del pitch, "Modelo de créditos") ----------
+# Sin cobros reales: el prototipo solo muestra el contador. Valores de referencia del piloto.
+CREDITOS_INICIALES = {"joven": 10, "pyme": 20}  # Joven: gratis. Pyme: paquete Inicio.
+GANA_CURSO = 2
+GANA_MICROPROYECTO = 5
+# concepto: (rol que paga, créditos, cómo se nombra en los mensajes)
+COSTOS = {
+    "revisar_cv": ("joven", 1, "El análisis de CV con IA"),
+    "cv_para_oferta": ("joven", 2, "El CV adaptado a un cargo"),
+    "entrevista": ("joven", 3, "La entrevista simulada"),
+    "diagnostico": ("pyme", 3, "El diagnóstico con IA"),
+    "publicar": ("pyme", 5, "Publicar un proyecto"),
+    "borrador_fondos": ("pyme", 3, "El borrador de postulación a fondos"),
+    "reunion": ("pyme", 1, "La reunión por Zoom"),
+}
+
 # Transiciones permitidas del microproyecto. "publicado" vive en la oportunidad.
 TRANSICIONES = {
     "match": {"en_curso"},
@@ -51,6 +67,7 @@ class Estado:
     matches: dict[str, Match] = field(default_factory=dict)
     microproyectos: dict[str, Microproyecto] = field(default_factory=dict)  # clave: match id
     evidencias: dict[str, Evidencia] = field(default_factory=dict)
+    creditos: dict[str, int] = field(default_factory=lambda: dict(CREDITOS_INICIALES))
 
     # ---------- Persistencia ----------
 
@@ -62,7 +79,7 @@ class Estado:
             "oportunidades": lista(self.oportunidades), "jovenes": lista(self.jovenes),
             "recursos": lista(self.recursos), "likes": lista(self.likes),
             "matches": lista(self.matches), "microproyectos": lista(self.microproyectos),
-            "evidencias": lista(self.evidencias),
+            "evidencias": lista(self.evidencias), "creditos": dict(self.creditos),
         }
 
     @classmethod
@@ -81,7 +98,31 @@ class Estado:
             for m in datos.get("microproyectos", [])
         }
         e.evidencias = {x["id"]: Evidencia.desde_dict(x) for x in datos.get("evidencias", [])}
+        e.creditos = {**CREDITOS_INICIALES, **{k: int(v) for k, v in datos.get("creditos", {}).items()
+                                               if k in CREDITOS_INICIALES}}
         return e
+
+    # ---------- Créditos ----------
+
+    def puede_gastar(self, concepto: str) -> None:
+        """Lanza ErrorDemo si no alcanza. Nunca pide datos de pago."""
+        rol, costo, nombre = COSTOS[concepto]
+        saldo = self.creditos[rol]
+        if saldo >= costo:
+            return
+        como = (f"Ganas {GANA_CURSO} por cada curso completado y {GANA_MICROPROYECTO} por cada "
+                "microproyecto aprobado." if rol == "joven"
+                else "Los paquetes para pymes parten en $9.990 (20 créditos).")
+        raise ErrorDemo(f"Te faltan créditos: {nombre.lower()} usa {costo} y te quedan {saldo}. {como}")
+
+    def gastar(self, concepto: str) -> dict:
+        self.puede_gastar(concepto)
+        rol, costo, _ = COSTOS[concepto]
+        self.creditos[rol] -= costo
+        return {"rol": rol, "creditos": costo, "concepto": concepto}
+
+    def ganar(self, rol: str, cantidad: int) -> None:
+        self.creditos[rol] += cantidad
 
     def guardar(self, ruta: Path) -> None:
         """Escritura atómica: primero a un temporal y luego se reemplaza."""
@@ -248,6 +289,7 @@ class Estado:
     def aprobar(self, match_id: str) -> Evidencia:
         """Aprueba y crea la evidencia "revisado por [pyme]" en el portafolio."""
         mp = self._mover(match_id, "aprobado")
+        self.ganar("joven", GANA_MICROPROYECTO)
         o = self.oportunidades[mp.oportunidad_id]
         joven = self.jovenes[mp.joven_id]
         habilidades = o.obligatorias + o.deseables
@@ -271,7 +313,9 @@ class Estado:
     def completar_curso(self, joven_id: str, habilidad: str) -> Joven:
         """Agrega la habilidad como "declarada". El match se recalcula al consultarlo."""
         joven = self.jovenes[joven_id]
-        joven.habilidades.setdefault(habilidad, "declarada")
+        if habilidad not in joven.habilidades:
+            joven.habilidades[habilidad] = "declarada"
+            self.ganar("joven", GANA_CURSO)
         return joven
 
     def cambiar_visibilidad(self, joven_id: str, visible: bool, consentimiento: bool = False) -> None:
@@ -311,6 +355,8 @@ def estado_avanzado() -> Estado:
     e.agendar_entrevista(m.id, "2026-12-18T10:30")
     e.iniciar(m.id)
     e.entregar(m.id, "Catálogo en Instagram y planilla de pedidos compartida (ejemplo ficticio).")
+    # La pyme ya usó el diagnóstico, publicó y agendó la reunión.
+    e.creditos["pyme"] -= sum(COSTOS[c][1] for c in ("diagnostico", "publicar", "reunion"))
     return e
 
 
@@ -325,19 +371,22 @@ def estado_paso(paso: int) -> Estado:
     3. Camila completó el curso y dijo «Me interesa»: Dulce Sur la ve en su mazo.
     4. Dos semanas después: la pyme aprobó la entrega y la evidencia está en el portafolio.
     """
+    # Desde el paso 2 la pyme ya usó el diagnóstico y publicó: sus créditos lo reflejan.
     if paso == 1:
         e = nuevo_estado()
         e.oportunidades["ds-catalogo"].activa = False
         return e
     if paso == 2:
-        return nuevo_estado()
-    if paso == 3:
+        e = nuevo_estado()
+    elif paso == 3:
         e = nuevo_estado()
         e.completar_curso("camila", "Excel intermedio")
         e.decidir("camila", "ds-catalogo", "joven", True)
-        return e
-    if paso == 4:
+    elif paso == 4:
         e = estado_avanzado()
         e.aprobar("camila:ds-catalogo")
-        return e
-    raise ErrorDemo(f"La demo tiene {PASOS_DEMO} pasos.")
+    else:
+        raise ErrorDemo(f"La demo tiene {PASOS_DEMO} pasos.")
+    if paso != 4:  # estado_avanzado ya descuenta lo de la pyme.
+        e.creditos["pyme"] -= COSTOS["diagnostico"][1] + COSTOS["publicar"][1]
+    return e
