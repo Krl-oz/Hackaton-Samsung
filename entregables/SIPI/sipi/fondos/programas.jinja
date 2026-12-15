@@ -1,0 +1,178 @@
+{#- Catálogo de fondos de SIPI. Es JSON válido dentro de un set de Jinja: lo leen la plantilla y Python (sipi/fondos/catalogo.py).
+    Para editarlo, cambia solo el contenido entre "catalogo =" y el cierre. No uses null. -#}
+{%- set catalogo = {
+  "revisado": "2026-12-15",
+  "aviso": "Información orientativa. SIPI no decide quién es beneficiario ni tramita postulaciones: revisa siempre las bases vigentes en el sitio oficial.",
+  "etapas": {
+    "idea": "Idea, sin inicio de actividades",
+    "inicio": "Con inicio de actividades reciente",
+    "crecimiento": "En funcionamiento y quiere crecer"
+  },
+  "necesidades": {
+    "contratacion": "Contratar a una persona joven",
+    "capital": "Capital para invertir",
+    "digitalizacion": "Digitalizar ventas o procesos",
+    "capacitacion": "Capacitar al equipo",
+    "asesoria": "Asesoría para ordenar el negocio"
+  },
+  "programas": [
+    {
+      "id": "sue",
+      "general": false,
+      "nombre": "Subsidio Unificado al Empleo (SUE)",
+      "institucion": "SENCE",
+      "tipo": "Subsidio a la contratación",
+      "icono": "UsersRound",
+      "etapas": ["inicio", "crecimiento"],
+      "necesidades": ["contratacion"],
+      "resumen": "Aporte mensual para trabajadores y empleadores cuando se contrata formalmente a personas de grupos prioritarios, entre ellos jóvenes de 18 a 24 años. Reemplaza al Subsidio al Empleo Joven desde el 1 de octubre de 2026 (Ley 21.808).",
+      "para_quien": "Empleadores que contratan formalmente a una persona que cumple los requisitos del subsidio.",
+      "requisitos": [
+        "La persona contratada pertenece a un grupo del subsidio (por ejemplo, joven de 18 a 24 años) y cumple los requisitos de ingresos.",
+        "Contrato de trabajo formal y cotizaciones al día.",
+        "Requisitos específicos del empleador: confirmar en el sitio de SENCE."
+      ],
+      "pasos": [
+        "Revisa en sue.sence.gob.cl si la persona que quieres contratar cumple los requisitos.",
+        "Firma el contrato y paga las cotizaciones del mes.",
+        "Postula como empleador en el sitio del SUE con tu Clave Única o Clave Tributaria.",
+        "Revisa el estado del pago mensual en el mismo sitio."
+      ],
+      "documentos": ["RUT de la empresa", "Contrato de trabajo", "Liquidaciones de sueldo", "Cuenta bancaria de la empresa"],
+      "enlace": "https://www.chileatiende.gob.cl/fichas/147323-subsidio-unificado-al-empleo-sue",
+      "estado": "vigente",
+      "estado_texto": "Vigente desde octubre de 2026 · consulta condiciones del empleador",
+      "conecta_con_sipi": "Si haces match con una persona joven, revisa si su contratación puede optar al SUE."
+    },
+    {
+      "id": "crece",
+      "general": false,
+      "nombre": "Crece",
+      "institucion": "Sercotec",
+      "tipo": "Fondo concursable",
+      "icono": "ChartNoAxesCombined",
+      "etapas": ["crecimiento"],
+      "necesidades": ["capital", "digitalizacion"],
+      "resumen": "Subsidio no reembolsable para que micro y pequeñas empresas financien un plan de inversión y acciones de gestión para crecer. En la convocatoria nacional 2026 fue de $5.000.000 netos.",
+      "para_quien": "Micro y pequeñas empresas y cooperativas con inicio de actividades en primera categoría.",
+      "requisitos": [
+        "Ventas netas anuales entre 200 UF y 25.000 UF (las empresas con menos de un año tienen una regla distinta).",
+        "Sin deudas laborales, previsionales ni tributarias.",
+        "No haber ganado fondos similares de Sercotec en los años que indiquen las bases.",
+        "Cada región puede tener bases propias."
+      ],
+      "pasos": [
+        "Revisa la convocatoria de tu región en sercotec.cl.",
+        "Prepara tu idea de proyecto: qué quieres lograr, en qué invertirías y cómo medirás el resultado.",
+        "Regístrate en sercotec.cl y completa el formulario en línea dentro del plazo.",
+        "Si quedas seleccionada, presentas tu plan a un comité y firmas el contrato."
+      ],
+      "documentos": ["Carpeta tributaria o declaraciones de IVA", "Certificado de inicio de actividades", "Cotizaciones de lo que quieres comprar"],
+      "enlace": "https://www.sercotec.cl/programas/crece/",
+      "estado": "cerrado",
+      "estado_texto": "Convocatoria nacional 2026 cerrada (junio) · próxima por confirmar",
+      "conecta_con_sipi": "Tu diagnóstico de SIPI sirve como base para describir el proyecto."
+    },
+    {
+      "id": "capital-semilla",
+      "general": false,
+      "nombre": "Capital Semilla Emprende",
+      "institucion": "Sercotec",
+      "tipo": "Fondo concursable",
+      "icono": "Sparkles",
+      "etapas": ["idea"],
+      "necesidades": ["capital"],
+      "resumen": "Subsidio para crear y formalizar un nuevo negocio. No sirve para empresas que ya tienen inicio de actividades.",
+      "para_quien": "Personas mayores de 18 años sin inicio de actividades en primera categoría ante el SII.",
+      "requisitos": [
+        "Sin inicio de actividades en primera categoría al postular.",
+        "Sin deudas laborales, previsionales ni tributarias morosas.",
+        "Sin participación mayor al 50 % en otra sociedad."
+      ],
+      "pasos": [
+        "Revisa la convocatoria de tu región en sercotec.cl.",
+        "Describe tu idea de negocio y en qué usarías el apoyo.",
+        "Postula en línea dentro del plazo."
+      ],
+      "documentos": ["Cédula de identidad", "Descripción del proyecto", "Cotizaciones de la inversión"],
+      "enlace": "https://www.sercotec.cl/programas/capital-semilla-emprende/",
+      "estado": "cerrado",
+      "estado_texto": "Convocatoria 2026 cerrada · próxima por confirmar",
+      "conecta_con_sipi": "Útil para jóvenes que quieren emprender, no para pymes ya formalizadas."
+    },
+    {
+      "id": "cdn",
+      "general": true,
+      "nombre": "Centros de Desarrollo de Negocios",
+      "institucion": "Sercotec",
+      "tipo": "Asesoría gratuita",
+      "icono": "MessageCircle",
+      "etapas": ["idea", "inicio", "crecimiento"],
+      "necesidades": ["asesoria", "digitalizacion", "capital", "contratacion"],
+      "resumen": "Asesoría técnica gratuita y personalizada con mentores para fortalecer y hacer crecer el negocio. Funciona todo el año, con centros en todas las regiones.",
+      "para_quien": "Emprendedores y pymes.",
+      "requisitos": ["Sin requisitos de postulación conocidos: confirmar en tu centro más cercano."],
+      "pasos": [
+        "Busca el centro de tu región en sercotec.cl/centros-de-negocios.",
+        "Pide una primera reunión y lleva tu diagnóstico de SIPI.",
+        "Arma con tu asesor un plan de trabajo; también te pueden ayudar a postular a fondos."
+      ],
+      "documentos": ["Ninguno obligatorio para la primera reunión"],
+      "enlace": "https://www.chileatiende.gob.cl/fichas/68603-centros-de-negocios-sercotec",
+      "estado": "vigente",
+      "estado_texto": "Disponible todo el año",
+      "conecta_con_sipi": "Buen primer paso si no sabes a qué fondo postular."
+    },
+    {
+      "id": "franquicia",
+      "general": false,
+      "nombre": "Franquicia Tributaria de capacitación",
+      "institucion": "SENCE",
+      "tipo": "Beneficio tributario",
+      "icono": "GraduationCap",
+      "etapas": ["crecimiento"],
+      "necesidades": ["capacitacion"],
+      "resumen": "Permite descontar de impuestos lo que la empresa gasta en capacitar, evaluar y certificar a sus trabajadores, ex trabajadores o futuros trabajadores.",
+      "para_quien": "Empresas contribuyentes de primera categoría.",
+      "requisitos": [
+        "Contribuyente de primera categoría.",
+        "Planilla de remuneraciones imponibles mayor a 35 UTM al mes (confirmar en el manual vigente de SENCE).",
+        "Cursos inscritos en SENCE."
+      ],
+      "pasos": [
+        "Elige un curso registrado en SENCE.",
+        "Comunica el curso a SENCE antes de que empiece.",
+        "Al terminar, liquida el curso y certifica el gasto para descontarlo en la declaración de renta."
+      ],
+      "documentos": ["Clave SENCE de la empresa", "Datos de los participantes", "Factura del curso"],
+      "enlace": "https://www.chileatiende.gob.cl/fichas/44808-franquicia-tributaria",
+      "estado": "vigente",
+      "estado_texto": "Disponible todo el año · revisa si tu planilla cumple el mínimo",
+      "conecta_con_sipi": "Puede financiar la capacitación de la persona joven que contrates (modalidad precontrato)."
+    },
+    {
+      "id": "chile-emprende",
+      "general": true,
+      "nombre": "Buscador Chile Emprende",
+      "institucion": "Gobierno de Chile",
+      "tipo": "Buscador oficial",
+      "icono": "BookOpen",
+      "etapas": ["idea", "inicio", "crecimiento"],
+      "necesidades": ["capital", "digitalizacion", "capacitacion", "asesoria", "contratacion"],
+      "resumen": "Buscador oficial de convocatorias y programas de fomento del Estado para emprendimientos, pymes y cooperativas.",
+      "para_quien": "Cualquier emprendimiento o pyme.",
+      "requisitos": ["Depende de cada programa."],
+      "pasos": [
+        "Entra al buscador y completa el perfil de tu negocio.",
+        "Revisa las convocatorias abiertas que te muestra.",
+        "Vuelve a SIPI para preparar el borrador de tu postulación."
+      ],
+      "documentos": ["Ninguno para buscar"],
+      "enlace": "https://www.chileemprende.gob.cl/chile-emprende/inicio",
+      "estado": "vigente",
+      "estado_texto": "Herramienta oficial disponible",
+      "conecta_con_sipi": "SIPI no reemplaza este buscador: te ayuda a elegir y a preparar la postulación."
+    }
+  ]
+}
+-%}

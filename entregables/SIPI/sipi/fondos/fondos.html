@@ -1,0 +1,80 @@
+{% from "fondos/programas.jinja" import catalogo as fondos %}
+{{ui.titulo('Fondos y subsidios','Programas públicos que calzan con tu negocio · Información orientativa revisada el ' ~ fondos.revisado)}}
+
+<section class="card box fondosFiltro" aria-labelledby="fondos-perfil">
+  <h3 id="fondos-perfil">Cuéntanos de tu negocio</h3>
+  <div class="fondosCampos tres">
+    <label>Nombre del negocio<input name="nombre" value="{{oferta.empresa}}" maxlength="80"></label>
+    <label>Rubro<input name="rubro" value="Pastelería artesanal" maxlength="80"></label>
+    <label>Región<input name="region" value="Metropolitana" maxlength="40"></label>
+  </div>
+  <fieldset class="fondosChips">
+    <legend>Etapa del negocio</legend>
+    {% for clave, texto in fondos.etapas.items() %}
+    <label><input type="radio" name="etapa" value="{{clave}}" {{'checked' if clave == 'crecimiento'}}>{{texto}}</label>
+    {% endfor %}
+  </fieldset>
+  <fieldset class="fondosChips">
+    <legend>¿Qué necesitas?</legend>
+    {% for clave, texto in fondos.necesidades.items() %}
+    <label><input type="checkbox" name="necesidad" value="{{clave}}" {{'checked' if clave in ['contratacion','digitalizacion']}}>{{texto}}</label>
+    {% endfor %}
+  </fieldset>
+  <div class="fondosCampos">
+    <label class="ancho">Problema principal
+      <textarea name="problema" rows="2" maxlength="400">Los pedidos llegan desordenados por WhatsApp y tenemos poca presencia en redes sociales.</textarea>
+    </label>
+    <label class="ancho">¿Qué harías con el apoyo?
+      <textarea name="proyecto" rows="2" maxlength="400">Crear un catálogo digital en Instagram y una planilla de pedidos, con apoyo de una persona joven por un microproyecto de {{oferta.plazo}}.</textarea>
+    </label>
+  </div>
+</section>
+
+<div class="row split fondosResumen">
+  <p aria-live="polite" data-fondos-conteo></p>
+  <label class="fondosTodos"><input type="checkbox" data-fondos-todos>Mostrar todos los programas</label>
+</div>
+
+<div class="fondosLista">
+  {% for p in fondos.programas %}
+  <article class="card fondosPrograma" data-id="{{p.id}}" data-etapas="{{p.etapas|join(' ')}}" data-necesidades="{{p.necesidades|join(' ')}}" data-general="{{'true' if p.general else 'false'}}">
+    <div class="row split">
+      <div class="row">{{ui.ficha(p.icono, loop.cycle('blue','mint','violet'))}}
+        <div><h3>{{p.nombre}}</h3><small>{{p.institucion}} · {{p.tipo}}</small></div>
+      </div>
+      <span class="fondosEstado {{p.estado}}">{{p.estado_texto}}</span>
+    </div>
+    <p>{{p.resumen}}</p>
+    <p class="fondosQuien"><strong>Para quién:</strong> {{p.para_quien}}</p>
+    <div class="callout row">{{ui.icono('Sparkles',18)}}<p>{{p.conecta_con_sipi}}</p></div>
+    <details>
+      <summary>Requisitos clave</summary>
+      <ul>{% for r in p.requisitos %}<li>{{r}}</li>{% endfor %}</ul>
+    </details>
+    <details>
+      <summary>Guía paso a paso y documentos</summary>
+      <ol>{% for paso in p.pasos %}<li>{{paso}}</li>{% endfor %}</ol>
+      <p><strong>Ten a mano:</strong> {{p.documentos|join(', ')}}.</p>
+    </details>
+    <div class="row fondosAcciones">
+      <button class="button primary" data-fondos-borrador="{{p.id}}">Preparar mi postulación {{ui.icono('FileText',17)}}</button>
+      <a class="button ghost" href="{{p.enlace}}" target="_blank" rel="noopener noreferrer">Sitio oficial {{ui.icono('ArrowUpRight',17)}}</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<section class="card box fondosBorrador" hidden aria-labelledby="fondos-borrador-titulo">
+  <div class="row split">
+    <h3 id="fondos-borrador-titulo" data-fondos-titulo>Borrador de postulación</h3>
+    <button class="text" data-fondos-cerrar>Cerrar {{ui.icono('X',15)}}</button>
+  </div>
+  <p class="fondosNota">Borrador de apoyo, editable. Revísalo, complétalo con tus datos reales y postula en el sitio oficial. SIPI no envía postulaciones.</p>
+  <textarea rows="16" aria-label="Texto del borrador" data-fondos-texto></textarea>
+  <div class="row fondosAcciones">
+    <button class="button primary" data-fondos-copiar>Copiar texto {{ui.icono('ClipboardList',17)}}</button>
+    <small data-fondos-modo></small>
+  </div>
+</section>
+
+<p class="fondosAviso">{{fondos.aviso}}</p>

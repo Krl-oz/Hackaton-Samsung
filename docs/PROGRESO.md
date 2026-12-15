@@ -1,0 +1,89 @@
+# Progreso y observaciones
+
+Registro del avance por rama y de lo que cada integrante debería revisar. Lo mantiene Débora; **cualquiera puede agregar una entrada al final de su sección** por Pull Request.
+
+Última actualización: **2026-12-15**, después de integrar la maqueta de Gradio (PR #1 de `felipe`).
+
+## Estado general
+
+| Rama | Estado respecto de `main` | Avance |
+|---|---|---|
+| `main` | — | Maqueta navegable de Gradio con vistas de pyme, joven y fondos. Datos y porcentajes fijos; sin IA ni motor de match todavía. |
+| `felipe` | Integrada (PR #1) · 1 commit atrás | Base de Gradio por módulos, plan y prompt actualizados a Python. |
+| `debora` | PR #2 abierto | Fondos y subsidios funcional, investigación de competencia, guion del pitch. |
+| `carlos` | **Sin commits propios · 3 atrás** | Pendiente: modelos, estado, match e IA. |
+| `abraham` | **Sin commits propios · 3 atrás** | Pendiente: lado joven con datos reales. |
+
+> **Todos:** antes de seguir, traigan `main` a su rama: `git switch TU-RAMA` → `git fetch origin` → `git merge origin/main`. Las ramas `carlos` y `abraham` todavía no tienen la maqueta de Gradio.
+
+## Recordatorio: qué tiene que funcionar sí o sí
+
+La pauta da **2 min de pitch, 1 min de demo y 1 pregunta** (detalle en [`Presentacion/guion-pitch.md`](../Presentacion/guion-pitch.md)). La demo muestra solo 4 pasos, y hoy **ninguno funciona con datos reales**: todo es fijo.
+
+| Paso de la demo | Responsable | Estado |
+|---|---|---|
+| 1. Dulce Sur publica el microproyecto desde el diagnóstico | Felipe | Pantalla fija, el botón no crea nada |
+| 2. Camila completa un curso y su % de match **sube en vivo** → "Me interesa" | Abraham + Carlos (match) | Porcentajes fijos en `jovenes.json` |
+| 3. Dulce Sur dice "Sí" → **"¡Es un match!"** | Felipe + Carlos (estado) | No existe el match mutuo |
+| 4. Portafolio de Camila con el microproyecto aprobado | Abraham | Pendiente |
+
+El jurado exige un componente real de **IA o análisis de datos**. El candidato más directo es el motor de match (`match.py`), así que es el camino crítico.
+
+---
+
+## Débora (`debora`)
+
+**Hecho**
+- `sipi/fondos/`: pantalla **Fondos y subsidios** con 6 programas verificados (SUE, Crece, Capital Semilla, Centros de Negocios, Franquicia Tributaria y Chile Emprende), filtro por etapa y necesidad, guía paso a paso, documentos, enlace oficial, estado y fecha de revisión.
+- Borrador de postulación desde Python (`server.borrador_postulacion`), por plantilla y sin inventar cifras. Listo para que la IA lo reemplace.
+- `tests/test_fondos.py`: 8 pruebas nuevas. En total pasan 13.
+- `investigacion/competencia.md`: competencia en Chile y referentes internacionales, juntando el documento del equipo y la búsqueda web.
+- `Presentacion/guion-pitch.md`: pitch de 2 min, demo de 1 min y banco de respuestas.
+- Prompt corregido: el **Subsidio al Empleo Joven ya no recibe postulaciones**; lo reemplazó el **Subsidio Unificado al Empleo (SUE)** desde el 1 de octubre de 2026 (Ley 21.808).
+
+**Pendiente**
+- Probar en el navegador el botón "Preparar mi postulación" dentro de Gradio (se probó en simulación, no en la app real).
+- Verificar las cifras del pitch en el INE y el SII.
+- Hacer 3 a 5 entrevistas rápidas a jóvenes para la evidencia del pitch.
+- Chatbot por ficha ("¿Qué necesito para postular?"): espera la IA de Carlos.
+- `docs/DEMO.md` y README final.
+
+## Carlos (`carlos`)
+
+**Observaciones**
+1. **Traer `main` a tu rama**: está 3 commits atrás y sin la maqueta.
+2. **Camino crítico:** todavía no existen `sipi/comun/modelos.py`, `estado.py`, `match.py` ni `ia.py`. Los pasos 2 y 3 de la demo dependen de ellos. Sugerencia de orden: `match.py` con pruebas (es el análisis de datos que pide el jurado) → `estado.py` (likes, match mutuo, estados del microproyecto) → `ia.py` con respaldo.
+3. **Pasar datos de cada módulo a las plantillas.** `interfaz.py` solo entrega `personas`, `oferta` e `iconos`. Propuesta: en `construir`, agregar `env.globals.update(getattr(modulo, "globales", {}))` por módulo. Mientras tanto, fondos lee su catálogo desde `sipi/fondos/programas.jinja`.
+4. **La prueba `test_enlaces_y_recorrido` toma cualquier `<option>` como paso del recorrido de la demo.** Ningún módulo puede usar `<select>`. Propuesta: que el parser solo cuente los `<option>` dentro de `.tour`.
+5. **El recorrido (`recorrido.json`) tiene 10 pasos**, pero la demo oficial es de 1 minuto con 4 pasos. Ajustarlo o agregar el **modo presentación** con atajos para saltar a cada paso.
+6. Agregar a la oportunidad `preguntasPyme` y `queValora` (entrevista adaptada) desde el inicio.
+7. El README de la app dice que "los fondos siguen pendientes": actualizarlo al integrar `debora`.
+
+## Abraham (`abraham`)
+
+**Observaciones**
+1. **Traer `main` a tu rama**: está 3 commits atrás y sin la maqueta.
+2. Tu parte es **más de la mitad de la demo**: el paso 2 (curso completado que sube el % en vivo, "Me interesa") y el paso 4 (portafolio). Priorizar eso sobre CV y entrevista.
+3. Hoy los porcentajes salen fijos de `sipi/datos/jovenes.json`. Cuando Carlos tenga `match.py`, el % debe calcularse; mientras tanto, se puede avanzar la interacción con un cálculo local marcado `# TODO: mover a compartido`.
+4. **Ojo con `<select>`** en tus pantallas (ver la observación 4 de Carlos): usa botones de opción o chips mientras no cambie la prueba.
+5. Para eventos en tus pantallas: crea `sipi/joven/eventos.js`, usa delegación sobre `panel` y revisa `panel.dataset.vista`. `sipi/fondos/eventos.js` sirve de ejemplo, incluido cómo llamar a una función de Python con `server.<funcion>()`.
+6. Entrevista adaptada: sigue siendo P1. Preparar las preguntas y respuestas modelo de Camila con Dulce Sur para el modo de respaldo.
+
+## Felipe (`felipe`)
+
+**Observaciones**
+1. La base de Gradio quedó integrada (PR #1). Tu rama está 1 commit atrás: traer `main`.
+2. **Pasos 1 y 3 de la demo:** "Publicar como microproyecto" tiene que crear la oportunidad de verdad (que aparezca en el mazo de Camila), y el mazo de candidatos tiene que llegar a "¡Es un match!". Ambos dependen del estado de Carlos: coordinar la interfaz de funciones cuanto antes.
+3. El **simulador de contratación** (`budget.html`) muestra valores fijos (`fakeInput`). Convertirlo en campos reales con las fórmulas del prompt. Validar la división por cero.
+4. Agregar al formulario de publicación los campos opcionales **"Preguntas que te gustaría hacer"** y **"Qué valoras en quien postule"**.
+5. Para el pitch: si Dulce Sur contrata a una persona joven, puede optar al **Subsidio Unificado al Empleo**. La pantalla de Fondos ya lo muestra; se puede enlazar con `data-go="fondos"` desde el diagnóstico o el simulador.
+6. **Ojo con `<select>`** (ver la observación 4 de Carlos).
+
+---
+
+## Registro de integraciones
+
+| Fecha | PR | Rama | Qué entró |
+|---|---|---|---|
+| 2026-12-15 | #1 | `felipe` | Maqueta de Gradio por módulos, plan y prompt en Python. |
+| 2026-12-15 | #2 (abierto) | `debora` | Fondos y subsidios, competencia, guion del pitch, SUE. |
