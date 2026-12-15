@@ -52,7 +52,7 @@ Mientras se integra la base, cada integrante prepara su contenido.
 Apenas la base esté en `main`, cada persona trae los cambios a su rama (ver comandos abajo) y construye lo suyo:
 
 - **Carlos:** `computeMatch` con pruebas, el componente de swipe, la lógica de likes y match mutuo, y los estados del microproyecto. Incluye desde el inicio en `sipi/comun/modelos.py` los campos `preguntasPyme` y `queValora` en la oportunidad, para que Felipe y Abraham no tengan que esperar.
-- **Abraham:** perfil y CV con IA, brechas, "marcar curso como completado" que recalcula el match, mazo del joven, "Mis matches" y entrega del microproyecto.
+- **Abraham:** perfil y CV con IA (subir el CV una vez y generar un CV adaptado a cada cargo o proyecto), brechas, "marcar curso como completado" que recalcula el match, mazo del joven, "Mis matches" y entrega del microproyecto.
 - **Felipe:** asistente y diagnóstico, simulador de contratación, publicar como empleo o microproyecto (con el campo opcional de preguntas propias de la pyme), mazo de candidatos y revisión de entregas.
 - **Débora:** sección de fondos (cuestionario, fichas, guía paso a paso y borrador de postulación con IA), README y `docs/DEMO.md`.
 
