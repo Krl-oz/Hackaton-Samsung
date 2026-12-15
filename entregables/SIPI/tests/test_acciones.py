@@ -99,6 +99,17 @@ class AccionesTest(unittest.TestCase):
             self.assertNotIn("A", a._sesiones)
             self.assertEqual(a.sipi_creditos({"sesion": "A"})["creditos"]["pyme"], 17)
 
+    def test_portafolio_muestra_el_alza_del_match(self):
+        """Paso 4: la evidencia aprobada aparece y sube el match de un empleo junior."""
+        a.sipi_preparar_paso({"sesion": "p2", "paso": 2})
+        self.assertEqual(a.sipi_mis_matches({"sesion": "p2"})["impacto"], [])
+        a.sipi_preparar_paso({"sesion": "p4", "paso": 4})
+        r = a.sipi_mis_matches({"sesion": "p4"})
+        self.assertEqual([x["revisado_por"] for x in r["portafolio"]], ["Dulce Sur"])
+        alza = r["impacto"][0]
+        self.assertEqual(alza["oportunidad_id"], "ep-marketing")
+        self.assertGreater(alza["ahora"], alza["antes"])
+
     def test_agendar_dos_veces_cobra_una_reunion(self):
         a.sipi_preparar_paso({"sesion": "zoom", "paso": 3})
         a.sipi_decidir({"sesion": "zoom", "joven_id": "camila", "oportunidad_id": "ds-catalogo",

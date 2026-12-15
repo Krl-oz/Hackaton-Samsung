@@ -220,3 +220,43 @@ panel.addEventListener("click", event => {
 new MutationObserver(() => {
   if (enCv() && q("[data-cv-campo]")) serializarCV();
 }).observe(panel, {childList: true});
+
+// ---------------- Mi perfil: portafolio con la experiencia aprobada ----------------
+async function mostrarPortafolio() {
+  const lista = q("[data-portafolio-lista]");
+  if (!lista) return;
+  const r = await sipi("sipi_mis_matches");
+  if (!r.ok || panel.dataset.vista !== "yprofile" || !lista.isConnected) return;
+  if (!r.portafolio.length) return;
+  const entregas = Object.fromEntries(r.matches.filter(m => m.microproyecto)
+    .map(m => [m.microproyecto.oportunidad_id, m.microproyecto.entrega]));
+  lista.replaceChildren();
+  for (const ev of r.portafolio) {
+    const item = crearElemento("details", "portafolioItem");
+    const resumen = crearElemento("summary");
+    resumen.append(crearElemento("strong", "", ev.titulo),
+      crearElemento("span", "portafolioSello", `Revisado por ${ev.revisado_por}`));
+    const tags = crearElemento("div", "tags");
+    for (const h of ev.habilidades) tags.append(crearElemento("span", "", h));
+    item.append(resumen, crearElemento("p", "", "Microproyecto pagado. La pyme revisó la entrega y la aprobó."));
+    if (entregas[ev.oportunidad_id]) item.append(crearElemento("p", "portafolioEntrega", `Entrega: ${entregas[ev.oportunidad_id]}`));
+    item.append(tags, crearElemento("small", "", "Es experiencia revisada por la pyme, no una certificación oficial."));
+    lista.append(item);
+  }
+  const impacto = q("[data-portafolio-impacto]");
+  const mejor = r.impacto[0];
+  if (impacto && mejor) {
+    impacto.replaceChildren(
+      crearElemento("small", "", "Tu compatibilidad subió"),
+      crearElemento("strong", "", `${mejor.titulo} · ${mejor.pyme}`),
+      crearElemento("span", "portafolioAlza", `${mejor.antes} % → ${mejor.ahora} %`));
+    impacto.hidden = false;
+  }
+}
+
+new MutationObserver(() => {
+  if (panel.dataset.vista === "yprofile" && q("[data-portafolio]") && !q("[data-portafolio]").dataset.cargado) {
+    q("[data-portafolio]").dataset.cargado = "1";
+    mostrarPortafolio();
+  }
+}).observe(panel, {childList: true});
