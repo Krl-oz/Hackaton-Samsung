@@ -111,6 +111,18 @@ class EstadoTest(unittest.TestCase):
         self.e.completar_curso("camila", "Excel intermedio")
         self.assertNotIn("Excel intermedio", otra.jovenes["camila"].habilidades)
 
+    def test_agendar_crea_reunion_simulada(self):
+        e = estado_paso(3)
+        m = e.decidir("camila", "ds-catalogo", "pyme", True)
+        r = e.agendar_entrevista(m.id, "2026-12-18T10:30").reunion
+        self.assertTrue(r["simulada"])
+        self.assertEqual(r["plataforma"], "Zoom")
+        self.assertEqual(r["titulo"], "Entrevista SIPI · Dulce Sur")  # Sin el nombre del joven.
+        self.assertRegex(r["id"], r"^\d{3} \d{4} \d{4}$")
+        self.assertEqual(e.agendar_entrevista(m.id, "2026-12-19T09:00").reunion["id"], r["id"])
+        with self.assertRaises(ErrorDemo):
+            e.agendar_entrevista(m.id, "mañana")
+
     def test_recursos_con_enlace_verificado(self):
         for r in self.e.recursos:
             with self.subTest(r.id):

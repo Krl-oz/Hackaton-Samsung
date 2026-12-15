@@ -12,8 +12,10 @@ llama a ``decidir``: el "sí" siempre lo da una persona.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+from datetime import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -174,11 +176,27 @@ class Estado:
         return [self.ficha_match(m.id) for m in self.matches.values() if m.joven_id == joven_id]
 
     def agendar_entrevista(self, match_id: str, fecha_hora: str) -> Match:
-        """Simulado: no se envían correos."""
+        """Agenda la entrevista y "crea" su reunión de Zoom.
+
+        Todo es SIMULADO, como pide el prompt: no se llama a Zoom, no se crea ninguna
+        reunión real y no se envían correos. Sirve para mostrar el flujo en la demo.
+        """
         if match_id not in self.matches:
             raise ErrorDemo("Solo se puede agendar una entrevista después del match.")
-        self.matches[match_id].entrevista = fecha_hora
-        return self.matches[match_id]
+        try:
+            datetime.fromisoformat(str(fecha_hora))
+        except ValueError:
+            raise ErrorDemo("Elige una fecha y hora válidas para la entrevista.") from None
+        m = self.matches[match_id]
+        pyme = self.pymes[self.oportunidades[m.oportunidad_id].pyme_id]
+        # Id con formato de Zoom, siempre el mismo para un match (ficticio).
+        numero = str(int(hashlib.sha256(match_id.encode()).hexdigest(), 16))[:11]
+        m.entrevista = fecha_hora
+        # Título sin el nombre del joven: solo la pyme (mínimo de datos).
+        m.reunion = {"plataforma": "Zoom", "simulada": True, "titulo": f"Entrevista SIPI · {pyme.nombre}",
+                     "id": f"{numero[:3]} {numero[3:7]} {numero[7:]}", "inicio": fecha_hora,
+                     "duracion_min": 30}
+        return m
 
     # ---------- Microproyectos ----------
 

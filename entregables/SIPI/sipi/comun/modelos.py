@@ -117,6 +117,7 @@ class Match(Modelo):
     joven_id: str
     oportunidad_id: str
     entrevista: str | None = None  # Fecha y hora ISO, simulada.
+    reunion: dict | None = None  # Videollamada de Zoom SIMULADA: muestra el flujo, no crea nada real.
 
 
 @dataclass
