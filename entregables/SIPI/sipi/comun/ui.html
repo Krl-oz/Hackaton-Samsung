@@ -55,9 +55,9 @@
 {% macro persona(i, portada=false) -%}
 {% set p = personas[i] %}
 <button class="person row {{'featured' if portada}}" data-go="profile-{{i}}">
-  {{ avatar(i,52) if portada else ficha('UserRound') }}
+  {{ ficha('UserRound') }}
   <span class="grow">
-    <strong>{{p.name if portada else p.name.split()[0] ~ ' ' ~ p.name.split()[-1][0] ~ '.'}}</strong>
+    <strong>{{p.name}}</strong>
     <small>{{p.area}}</small>
   </span>
   {{ anillo(p.match,54 if portada else 48) }}
@@ -88,7 +88,7 @@
 {% macro entrevista(joven=false) -%}
 <div class="interview">
   <div class="row">
-    {{ ficha('CakeSlice','violet') if joven else avatar(0) }}
+    {{ ficha('CakeSlice','violet') if joven else ficha('UserRound') }}
     <div><strong>{{oferta.empresa if joven else personas[0].name}}</strong><small>Catálogo digital · Videollamada</small></div>
   </div>
   <div class="callout row">
@@ -118,12 +118,22 @@
   <ol class="mazoListado" data-mazo-listado hidden></ol>
   <div class="mazoAcciones row">
     <button class="button ghost" data-mazo-decidir="no">{{icono('X',18)}}{{'Paso' if es_joven else 'No'}}</button>
-    {% if es_joven %}<button class="button ghost" data-mazo-porque>{{icono('CircleHelp',18)}}¿Por qué este %?</button>{% endif %}
+    <button class="button ghost" data-mazo-porque>{{icono('CircleHelp',18)}}{{'¿Por qué este %?' if es_joven else 'Resumen con IA'}}</button>
     <button class="button primary" data-mazo-decidir="si">{{icono('CircleCheck',18)}}{{'Me interesa' if es_joven else 'Sí'}}</button>
   </div>
   <small class="mazoAyuda">Desliza la tarjeta o usa ← y → del teclado.</small>
+  {% if es_joven %}
+  <section class="card mazoVisible" data-mazo-visible hidden>
+    <h3>Tu perfil está oculto</h3>
+    <p>Guardamos tu "Me interesa", pero la pyme solo te verá si muestras tu perfil. Verá tu nombre de pila con la inicial, tus habilidades, tus evidencias y tu % de compatibilidad; sin foto ni datos de contacto hasta que haya match. Puedes ocultarlo cuando quieras.</p>
+    <div class="row">
+      <button class="button ghost" data-mazo-visible-no>Ahora no</button>
+      <button class="button primary" data-mazo-visible-si>{{icono('Eye',18)}}Acepto mostrar mi perfil</button>
+    </div>
+  </section>
+  {% endif %}
   <section class="card mazoExplica" data-mazo-explica hidden aria-live="polite">
-    <div class="row split"><h3>{{icono('Sparkles',18)}}Tu compatibilidad</h3>
+    <div class="row split"><h3>{{icono('Sparkles',18)}}{{'Tu compatibilidad' if es_joven else 'Resumen del candidato'}}</h3>
       <button class="text" data-mazo-cerrar aria-label="Cerrar explicación">{{icono('X',16)}}</button></div>
     <p data-mazo-texto></p>
     <ul class="mazoRecursos" data-mazo-recursos></ul>
@@ -134,7 +144,12 @@
     <p data-mazo-match-texto></p>
     <label class="mazoFecha">Fecha y hora de la entrevista
       <input type="datetime-local" data-mazo-fecha value="2026-12-18T10:30"></label>
-    <small>Simulación: no se envían correos.</small>
+    <div class="card mazoReunion" data-mazo-reunion hidden>
+      <strong>{{icono('CalendarClock',18)}}Reunión de Zoom creada</strong>
+      <span data-mazo-reunion-titulo></span>
+      <span data-mazo-reunion-cuando></span>
+      <span data-mazo-reunion-id></span>
+    </div>
     <div class="row mazoAcciones">
       <button class="button ghost" data-mazo-match-cerrar>Ahora no</button>
       <button class="button primary" data-mazo-agendar>{{icono('CalendarClock',18)}}Agendar entrevista</button>

@@ -1,10 +1,1 @@
-{{ui.titulo('Oportunidades','Revisa las ofertas activas y practica una entrevista.')}}
-<section class="card box fp" data-vista-oferta hidden></section>
-<section class="card box fp" data-practica>
-  <label>Preparar entrevista con Claude<select name="puesto" aria-label="Oferta para practicar"></select></label>
-  <button class="button ghost" data-preparar>Preparar entrevista</button>
-  <form hidden class="fp"><label><span data-pregunta></span><textarea name="texto" maxlength="1800" required></textarea></label>
-  <button class="button primary">Revisar respuesta</button></form>
-  <p role="status"></p><div data-feedback></div><button class="button ghost" hidden data-otra>Siguiente pregunta</button>
-</section>
-{{ui.mazo('joven')}}
+{# Mazo de oportunidades del joven (P0 · punto 3 del prompt).   Se conecta automáticamente al estado mediante comun/mazo.js. #}{{ui.titulo('Oportunidades','Desliza las ofertas ordenadas según tu compatibilidad con el puesto.',ui.boton('ymatch','Mis matches',true))}}{{ui.mazo('joven')}}

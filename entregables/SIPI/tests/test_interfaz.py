@@ -1,6 +1,12 @@
 """Pruebas de la maqueta. No abren puertos ni llaman a servicios externos."""
 
+import os
+
+# Las pruebas nunca llaman a la API real, aunque haya clave en .env o en el entorno.
+os.environ["ANTHROPIC_API_KEY"] = ""
+
 import unittest
+import re
 from html.parser import HTMLParser
 
 import gradio as gr
@@ -70,6 +76,16 @@ class InterfazTest(unittest.TestCase):
                 with self.subTest(pagina=clave):
                     self.assertEqual(self.rutas.vistas[clave], modulo.rol)
 
+    def test_nombre_completo_solo_en_el_portal_joven(self):
+        html = self.vista["contenido"]
+        self.assertNotIn("Camila Rojas", html.split('<div class="shell"')[0])
+        for clave, rol, contenido in re.findall(r'<template id="([^"]+)" data-panel="([^"]+)">(.*?)</template>', html, re.S):
+            if rol == "pyme":
+                self.assertNotIn("Camila Rojas", contenido, clave)
+                self.assertNotIn('class="avatar"', contenido, clave)
+            if clave == "yprofile":
+                self.assertIn("Camila Rojas", contenido)
+
     def test_recursos_locales(self):
         self.assertNotIn("BAKERY_BASE64", self.vista["estilos"])
         self.assertNotIn("PEOPLE_BASE64", self.vista["estilos"])
@@ -80,6 +96,14 @@ class InterfazTest(unittest.TestCase):
         for texto in ("data-presentar=", "data-paso=", "Probar demostración", "Maqueta visual"):
             self.assertNotIn(texto, self.vista["contenido"])
 
+    def test_asistente_y_restablecer(self):
+        """Prompt, funcionalidad 1: Asistente en ambos roles y Restablecer demo con confirmación."""
+        contenido = self.vista["contenido"]
+        self.assertIn("data-asistente", contenido)
+        self.assertIn('class="asistente"', contenido)
+        self.assertIn("data-reiniciar", contenido)
+        self.assertIn('class="confirmar"', contenido)
+
     def test_rutas_duplicadas(self):
         with self.assertRaisesRegex(ValueError, "Ruta repetida"):
             construir((pyme, pyme))
@@ -87,3 +111,22 @@ class InterfazTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnvTest(unittest.TestCase):
+    def test_cargar_env_no_pisa_variables(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / ".env"
+            ruta.write_text("# comentario\nSIPI_PRUEBA_A=desde-archivo\nSIPI_PRUEBA_B='otra'\nSIPI_PRUEBA_C=\n",
+                            encoding="utf-8")
+            with mock.patch.dict(os.environ, {"SIPI_PRUEBA_A": "ya-estaba"}):
+                app.cargar_env(ruta)
+                self.assertEqual(os.environ["SIPI_PRUEBA_A"], "ya-estaba")
+                self.assertEqual(os.environ["SIPI_PRUEBA_B"], "otra")
+                self.assertNotIn("SIPI_PRUEBA_C", os.environ)
+            os.environ.pop("SIPI_PRUEBA_B", None)

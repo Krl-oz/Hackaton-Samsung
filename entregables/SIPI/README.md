@@ -24,6 +24,8 @@ python app.py
 
 Abre la dirección local que muestra Gradio. Para detener el proceso usa Ctrl+C. La aplicación incluye las imágenes y la fuente. Se puede ejecutar sin clave de IA.
 
+**Con IA.** Copia `.env.example` como `.env` en esta carpeta y pega tu clave después de `ANTHROPIC_API_KEY=`. `app.py` lo lee al iniciar y `.env` no se sube a Git. No compartas la clave en chats ni la escribas en archivos versionados.
+
 Para crear el entorno en Windows desde PowerShell, usa `py -3.12 -m venv .venv` y `.\.venv\Scripts\Activate.ps1`. También puedes reemplazar `python` por `.\.venv\Scripts\python.exe` en los tres comandos. En macOS o Linux, usa `python3.12 -m venv .venv` y `source .venv/bin/activate`.
 
 ## Trabajo por ramas
@@ -78,8 +80,10 @@ Incluye deslizar con el mouse o el dedo, botones, flechas ← y → del teclado,
 
 ```js
 const r = await sipi("sipi_mazo_joven", {joven_id: "camila"});
-if (!r.ok) avisar(r.error);   // el mensaje ya está listo para mostrarlo
+if (!r.ok) aviso(r.error, "error");   // el mensaje ya está listo para mostrarlo
 ```
+
+**Avisos tipo toast.** `aviso(mensaje, tipo)` muestra un aviso abajo a la derecha que se cierra solo. Tipos: `info`, `exito` y `error`. Úsalo para confirmar acciones ("Oferta publicada") y mostrar errores, en vez de armar uno propio en cada pantalla.
 
 Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una lista, así que `server.fn(a, b)` llega a Python como `fn([a, b])`. Todas devuelven `{ok: true, ...}` o `{ok: false, error}` y nunca botan la demo.
 
@@ -87,19 +91,39 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 |---|---|---|
 | `sipi_mazo_joven` | `joven_id` | `tarjetas` con oportunidad, pyme, match, 3 razones y brecha |
 | `sipi_mazo_pyme` | `oportunidad_id` | `tarjetas` anonimizadas de quienes dijeron "Me interesa" |
-| `sipi_decidir` | `joven_id`, `oportunidad_id`, `de` (`joven` o `pyme`), `si` | `match` si ambos dijeron que sí |
+| `sipi_decidir` | `joven_id`, `oportunidad_id`, `de` (`joven` o `pyme`), `si` | `match` si ambos dijeron que sí, y `visible` (si el joven tiene el perfil oculto, la pyme no lo verá) |
 | `sipi_match` | `joven_id`, `oportunidad_id` | `match` con puntaje, cumplidos, faltantes y resumen |
-| `sipi_explicar_match` | `joven_id`, `oportunidad_id` | explicación, `modo_demo` y `recursos` para la brecha |
+| `sipi_explicar_match` | `joven_id`, `oportunidad_id`, `para` (`joven` o `pyme`) | explicación, `modo_demo` y `recursos` para la brecha. Con `para: "pyme"`, resumen anónimo del candidato y sin recursos |
 | `sipi_completar_curso` | `joven_id`, `habilidad`, `oportunidad_id` | `antes` y el `match` nuevo |
 | `sipi_mis_matches` | `joven_id` | `matches`, `habilidades` y `portafolio` |
 | `sipi_ofertas_pyme` | `pyme_id` | `ofertas` de esa pyme |
 | `sipi_publicar` | campos de `Oportunidad` | la `oportunidad` publicada (valida pago mayor a cero y 1 a 4 semanas) |
-| `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista (simulada) |
+| `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista y su reunión de Zoom en `reunion` (ambas simuladas: no se crea nada en Zoom ni se envían correos) |
 | `sipi_microproyecto` | `match_id`, `paso` (`iniciar`, `entregar`, `ajustes`, `aprobar`), `texto` | la `ficha` actualizada; al aprobar se crea la evidencia |
 | `sipi_eliminar_datos` | `joven_id` | borra perfil, likes, matches y evidencias |
+| `sipi_visibilidad` | `joven_id`, `visible`, `consentimiento` | `visible`. Mostrar el perfil exige `consentimiento: true`; ocultarlo no |
 | `sipi_modo_ia` | — | `ia`: si hay clave de IA activa |
+| `sipi_creditos` | — | `costos`: {concepto: {`rol`, `creditos`, `nombre`}}, para mostrar el costo junto a cada botón con IA |
+| `sipi_gastar_creditos` | `concepto` (hoy solo `borrador_fondos`) | `gasto`. Para funciones con IA de otros módulos que no pasan por estas acciones: llamarla antes y, si responde `ok: false`, mostrar el error y no seguir |
 
-El estado vive en memoria por pestaña: recargar la página empieza de cero. Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
+Acciones de IA (todas devuelven `datos` y `modo_demo`):
+
+| Acción | Datos | `datos` trae |
+|---|---|---|
+| `sipi_chat` | `rol` (`pyme` o `joven`), `historial` [{`de`: `usuario`/`asistente`, `texto`}], `pantalla` | `mensaje`, `opciones` (botones de respuesta rápida) y `accion_sugerida` (una pantalla o vacío) |
+| `sipi_revisar_cv` | `texto`, `consentimiento: true`, `joven_id` (por defecto `camila`) | `perfil` extraído, `puntaje`, `rubrica`, `mejoras` [{`antes`, `despues`, `motivo`}] y `guardado`. El `perfil` queda en `joven.perfil_cv`; el texto del CV no se guarda. Sin `consentimiento` responde un error. En modo demo el perfil de ejemplo es de Camila y solo se guarda para ella |
+| `sipi_cv_para_oferta` | `oportunidad_id`, `joven_id` (por defecto `camila`) | "Generar mi CV para este cargo": `resumen`, `habilidades` (lo que pide la oferta primero), `proyectos` (los revisados por pymes primero), `palabras_clave`, `cambios` [{`cambio`, `motivo`}], `brechas` [{`habilidad`, `recursos`}], `quitadas`, `nombre`, `oportunidad` y `pyme`. Nunca agrega habilidades que el joven no tiene: si la IA lo intenta, se quitan y quedan en `quitadas`. Lo que falta va en `brechas`, con su curso. Sin IA: CV de ejemplo de Camila para Dulce Sur, o una plantilla que reordena el perfil |
+| `sipi_diagnosticar` | `pyme_id`, `respuestas` | `diagnostico`, `acciones` (cada una con su `oferta` sugerida) y `advertencias`; además `borradores`: ids en borrador listos para publicar |
+| `sipi_preguntas_entrevista` | `oportunidad_id`, `joven_id` | `preguntas` [{`tipo`, `texto`}] adaptadas a esa pyme y ese puesto |
+| `sipi_retro_entrevista` | `oportunidad_id`, `pregunta`, `respuesta` | `bien`, `mejorar`, `respuesta_modelo`, `puntaje` |
+
+**Asistente y Restablecer demo (ya incluidos).** La barra superior tiene el botón **Asistente** en ambos roles: abre un panel lateral que usa `sipi_chat`, con una conversación por rol que solo vive en la pestaña. Al cambiar de rol se oculta la otra y no se envía a la IA. Para abrirlo desde tu pantalla, agrega `data-asistente` a cualquier botón; no hace falta armar otro chat. El menú lateral tiene **Restablecer demo**, que pide confirmación, vuelve a los datos de ejemplo y borra las conversaciones. Si tu pantalla borra datos (por ejemplo "Eliminar mis datos"), llama también a `olvidarChat()`. Lo que sugiere la IA es un borrador: la persona lo revisa y confirma antes de publicar o guardar.
+
+**Créditos.** Toda respuesta trae `creditos` ({`joven`, `pyme`}) y el contador de la barra superior se actualiza solo. Parten en 10 (joven) y 20 (pyme, paquete Inicio). Cobran: `sipi_revisar_cv` 1, `sipi_cv_para_oferta` 2, `sipi_preguntas_entrevista` 3, `sipi_diagnosticar` 3, `sipi_publicar` 5 y `sipi_agendar` 1 (Zoom); el borrador de fondos, 3 con `sipi_gastar_creditos`. Solo se descuenta si la acción sale bien; si no alcanza, la acción no se hace y responde `ok: false` con el motivo. Completar un curso nuevo suma 2 y aprobar un microproyecto suma 5 (llega en `ganancia` y se avisa). No hay cobros reales ni se piden datos de pago. Valores en `COSTOS` de `sipi/comun/estado.py`.
+
+**Estado y privacidad.** El estado va por pestaña y se guarda en `.sesiones/<id>.json` después de cada acción que cambia algo (no se sube a Git; los archivos de más de 2 días se borran al iniciar). Recargar la página o reiniciar el servidor lo recupera; una pestaña nueva parte de los datos de ejemplo, que nunca se modifican. El chat y el texto del CV no se guardan; del CV se guarda solo el perfil que extrae la IA. `SIPI_SESIONES=off` desactiva el guardado. El perfil de cada joven es **invisible por defecto**: en los datos de ejemplo solo Camila dio su consentimiento. Si un joven oculto dice "Me interesa", el mazo le ofrece mostrar su perfil, y ese clic es el consentimiento. En el perfil del joven, `sipi_visibilidad` sirve para el interruptor "Mostrar mi perfil a las pymes".
+
+Para una función nueva de tu módulo, sigue el mismo patrón y agrégala a la lista `acciones` de tu `__init__.py`.
 
 **Datos para tus plantillas.** Si tu `__init__.py` define un diccionario `globales`, sus claves quedan disponibles en todas las plantillas. Usa nombres propios de tu módulo para no chocar.
 

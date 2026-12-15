@@ -229,9 +229,35 @@ Pyme:
     partir de los datos de la oferta (sin IA), nunca una lista fija genérica.
   - Es privada: nunca se comparte con la pyme, no afecta el match y no se usa
     para seleccionar. No evaluar voz, rostro ni personalidad.
+- CV ADAPTADO A CADA CARGO O PROYECTO (segunda de P1):
+  - El joven sube su CV UNA VEZ en "Mi currículum" (texto pegado; PDF solo si
+    sobra tiempo), con consentimiento explícito antes de enviarlo a la IA.
+  - La IA lo convierte en un perfil estructurado (formación, habilidades,
+    proyectos, idiomas, disponibilidad) con `revisar_cv`. Se guarda ese perfil
+    en el estado del joven, NO el texto original (minimización de datos).
+  - Desde cualquier oportunidad o match, el botón "Generar mi CV para este
+    cargo" llama a la IA con el perfil del joven + la oferta (título, tareas,
+    entregable, habilidades obligatorias y deseables, y el problema de la pyme
+    que dio origen al proyecto).
+  - La IA reescribe el CV para ESE cargo: un resumen de 2 o 3 líneas orientado al
+    problema de la pyme, las habilidades ordenadas según lo que pide la oferta,
+    los proyectos y evidencias más relevantes primero (incluidos microproyectos
+    aprobados en SIPI) y las palabras clave de la oferta cuando el joven
+    realmente las tiene.
+  - Reglas: NUNCA inventar experiencia, cargos, fechas, títulos ni habilidades.
+    Si a la oferta le falta algo que el joven no tiene, no se agrega al CV: se
+    muestra aparte como brecha, con el curso o la beca sugeridos ("Becas y
+    programas"). Sin edad, género, comuna, nacionalidad ni foto en el CV.
+  - Resultado editable: vista de documento, botón "Copiar" y, si sobra tiempo,
+    descarga. Muestra qué cambió respecto del perfil base y por qué.
+  - Modo de respaldo: CV pregrabado de Camila para la oferta de Dulce Sur; para
+    otras ofertas, plantilla que reordena el perfil según las habilidades
+    obligatorias, sin IA.
+  - Conecta con la entrevista simulada: "Ya tienes tu CV para este cargo:
+    practica la entrevista".
 - Panel de impacto con los eventos de la demo (matches, microproyectos
   aprobados, fondos explorados), separado de las metas del piloto.
-- Carga de CV en PDF.
+- Carga de CV en PDF (ver "CV adaptado a cada cargo").
 
 ## P2 — Solo en el pitch como hoja de ruta
 
@@ -446,3 +472,4 @@ Pendiente de ejecución. Anotar aquí qué devolvió el agente, el enlace al có
 - v5 (2026-12-15) — Python y Gradio para todo el equipo. Se actualizan carpetas, responsables, ejecución y pruebas.
 - v6 (2026-12-15) — Formato oficial (pitch 2 min, demo 1 min, pregunta) y pauta con Pitch 10 %; demo de 1 minuto en 4 pasos y modo presentación.
 - v7 (2026-12-15) — El Subsidio al Empleo Joven se reemplaza por el Subsidio Unificado al Empleo (SUE) en la lista de programas.
+- v8 (2026-12-15) — CV adaptado a cada cargo o proyecto: el joven sube su CV una vez y la IA lo reescribe para cada oferta, sin inventar experiencia.

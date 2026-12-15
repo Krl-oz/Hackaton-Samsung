@@ -4,6 +4,8 @@
 - **Fecha:** 2026-12-15
 - **Estado:** borrador. Las cifras marcadas con ⚠️ hay que verificarlas en la fuente oficial antes de presentar.
 
+**Láminas:** [`SIPI-pitch.pptx`](SIPI-pitch.pptx) (el guion de cada lámina está en las notas del orador).
+
 ## Formato oficial
 
 | Momento | Duración | Qué hacemos |
@@ -19,29 +21,66 @@
 | **Impacto (20 %)** | Dimensionar cuántos jóvenes podría ayudar, con un dato, y un cambio concreto: conseguir, crear o mantener trabajo. | ~170 mil jóvenes desocupados ⚠️ + metas del piloto. El cambio concreto: el joven **consigue** experiencia comprobable y la pyme **crea** una oportunidad que antes no existía. |
 | **Problema y usuario (20 %)** | Usuario caracterizado, evidencia (dato con fuente, entrevista o experiencia propia) y solución que responde directo a ese problema. | Camila y Dulce Sur; datos del INE y del SII ⚠️; **entrevistas rápidas a jóvenes hoy** y experiencia propia del equipo. |
 | **Prototipo en vivo (15 %)** | Funciona sin fallas relevantes, flujo principal de punta a punta, coherente con el pitch. | Demo de 1 minuto con estados ya sembrados y modo de respaldo sin API. Mostramos exactamente lo que prometemos en el pitch. |
-| **Viabilidad (15 %)** | Quién la usa, quién la paga o sostiene, primer paso y protección de datos. | Se dicen **los cuatro** explícitamente en el bloque de 1:15 a 1:45. |
+| **Viabilidad (15 %)** | Quién la usa, quién la paga o sostiene, primer paso y protección de datos. | Se dicen **los cuatro** explícitamente en el bloque de 1:05 a 1:22. |
 | **Pitch (10 %)** | Claro, inicio que capta la atención, dentro del tiempo, con cierre; respuesta precisa a la pregunta. | Gancho con la historia de Camila y Dulce Sur, cierre con el eslogan y banco de respuestas de 20 segundos. |
 
 > Los pesos suman 80 %. El 20 % restante no nos lo dieron: no lo inventemos.
 
-## Pitch (2 minutos, ~280 palabras)
+## Nuestro valor agregado (lo que el jurado tiene que recordar)
 
-> Ritmo de referencia: unas 140 palabras por minuto. **Cronometrarlo** en el ensayo.
+> **Ni la pyme ni el joven llegan preparados para encontrarse. SIPI los fortalece, los conecta y concreta el encuentro.**
+> Un portal parte de una vacante. **SIPI parte de un problema y genera la experiencia.**
 
-**[0:00 – 0:15] Gancho**
-> Camila tiene 22 años y acaba de titularse de técnica en administración. Todas las ofertas "junior" le piden experiencia. A pocas cuadras, Dulce Sur, una pastelería de tres personas, pierde pedidos cada sábado porque los anota a mano desde WhatsApp. Camila podría resolverlo. Pero nunca se van a encontrar.
+1. **Fortalecer antes del match.** La pyme se informa de los fondos y subsidios que calzan con su negocio; el joven fortalece sus habilidades con becas y cursos gratuitos que cierran sus brechas. Además, sube su CV una vez y la IA lo reescribe para cada cargo o proyecto, sin inventar experiencia.
+2. **Del problema al proyecto.** La pyme no siempre sabe qué necesita: le cuenta su problema al asistente y la IA lo convierte en un proyecto concreto que se ofrece a los jóvenes.
+3. **Entrevista simulada a la medida.** Si al joven le interesa, la IA le arma una entrevista para ese proyecto y esa pyme, no una lista genérica.
+4. **Match y reunión.** La pyme ve lo que ofrece el joven; si ambos dicen sí, hay match y la pyme agenda la reunión con un enlace de Zoom automático.
+5. **Cada proyecto cuenta dos veces:** un joven gana experiencia y una pyme resuelve un problema.
 
-**[0:15 – 0:40] Problema con datos**
-> No es un caso aislado. En Chile, uno de cada cuatro jóvenes de 15 a 24 años está desocupado: cerca de 170 mil personas ⚠️. Y siete de cada diez pymes no tienen ni un trabajador contratado ⚠️. Trabajo por hacer hay. El problema es que la pyme no sabe qué talento necesita ni si le alcanza, y el joven no tiene cómo demostrar que puede. [Agregar aquí una frase de una entrevista real o de la experiencia del equipo.]
+> **Enlace de Zoom:** en el prototipo la reunión se agenda con fecha y hora, y la app avisa que se envía el enlace de Zoom. La integración real con Zoom es el siguiente paso.
 
-**[0:40 – 1:15] Solución**
-> Por eso creamos SIPI: un match entre jóvenes y pymes. La pyme le cuenta su problema a SIPI y la inteligencia artificial lo convierte en un microproyecto pagado de una a cuatro semanas. El joven desliza oportunidades y ve por qué calza con cada una. Cuando los dos dicen que sí, hay match. Al terminar, el joven suma experiencia comprobable que sube su compatibilidad con empleos, y la pyme prueba talento antes de contratar. Además, SIPI le muestra a la pyme fondos públicos a los que puede postular y prepara al joven con entrevistas adaptadas a cada pyme.
+## Modelo de créditos (viabilidad)
 
-**[1:15 – 1:45] Viabilidad**
-> Para los jóvenes es gratis. Las pymes publican gratis y pagan por funciones de gestión, y municipios y OMIL pueden sostenerlo dentro de sus programas de empleo. El primer paso es un piloto de tres meses en una comuna, con un instituto técnico y diez pymes. Y cuidamos los datos: el perfil es anónimo hasta que hay match, pedimos consentimiento antes de usar IA, el match no considera edad, género ni comuna, y la decisión de contratar siempre es humana.
+Valores de referencia para el piloto; el equipo puede ajustarlos.
 
-**[1:45 – 2:00] Impacto y cierre**
-> Si en ese piloto cien jóvenes completan un microproyecto, son cien jóvenes que dejan de decir "no tengo experiencia". Camila no necesita otro portal de empleos: necesita su primera oportunidad. SIPI: impulsamos pymes, conectamos talentos.
+| Joven: 10 créditos gratis | Créditos |
+|---|---|
+| Análisis de CV con IA | 1 |
+| CV adaptado a un cargo | 2 |
+| Entrevista simulada | 3 |
+| Deslizar, match, becas y descargar el CV | Gratis |
+| **Gana:** curso completado +2 · microproyecto aprobado +5 | — |
+
+| Pyme: paquetes | Precio | Por crédito |
+|---|---|---|
+| Inicio · 20 créditos | $9.990 | $500 |
+| Crece · 60 créditos | $24.990 | $417 |
+| Equipo · 150 créditos | $49.990 | $333 |
+
+Consumo de la pyme: diagnóstico con IA 3 · publicar proyecto 5 · borrador de postulación a fondos 3 · reunión por Zoom 1. Fondos, becas y simulador, gratis. **Dulce Sur completa el ciclo con 12 créditos (menos de $10.000).**
+
+Referencia de mercado: SacaPega (competidor, ver `investigacion/competencia.md`) cobra al joven entre $4.990 (7 créditos) y $49.990 (200 créditos), y da 3 créditos gratis. **Nuestra diferencia: el joven no paga; paga la pyme, que es quien obtiene el trabajo resuelto.**
+
+## Pitch (1:30, ~212 palabras)
+
+> Ritmo de referencia: unas 140 palabras por minuto. Nos sobran 30 segundos del máximo oficial (2:00) como colchón. **Cronometrarlo** en el ensayo.
+
+**[0:00 – 0:15] GANCHO**
+> Camila tiene 22 años y es técnica en administración. A pocas cuadras, Dulce Sur, una pastelería de tres personas, pierde pedidos cada sábado. Podrían ayudarse, pero nunca se encuentran.
+
+**[0:15 – 0:35] PROBLEMA**
+> En Chile, uno de cada cuatro jóvenes está desocupado, y siete de cada diez pymes no tienen ni un trabajador. La pyme no sabe qué necesita ni qué apoyos existen; el joven no sabe cómo demostrar lo que sabe. Como dice Camila: «Todas las ofertas me piden experiencia, pero nadie me da la primera oportunidad».
+
+**[0:35 – 1:05] SOLUCIÓN: FORTALECER, CONECTAR, CONCRETAR**
+> SIPI fortalece, conecta y concreta. A la pyme le muestra fondos; al joven, becas gratuitas y un CV reescrito para cada cargo. Dulce Sur cuenta su problema y la IA lo convierte en un proyecto pagado. Camila practica una entrevista hecha para esa pyme. Las dos dicen que sí, hay match, y se agenda la reunión por Zoom. Un portal parte de una vacante; SIPI parte de un problema.
+
+**[1:05 – 1:22] VIABILIDAD (quién usa, quién paga, primer paso, datos)**
+> El joven nunca paga: tiene 10 créditos gratis y gana más aprendiendo. La pyme compra paquetes desde $9.990, y los municipios pueden financiarlos. Partimos con un piloto en una comuna, con perfiles anónimos hasta el match, consentimiento antes de usar IA y la decisión siempre humana.
+
+**[1:22 – 1:30] IMPACTO Y CIERRE**
+> Cien microproyectos son cien jóvenes con experiencia y cien pymes que crecen. SIPI: impulsamos pymes, conectamos talentos.
+
+> La cita de Camila es un **caso ilustrativo** (Camila es ficticia). Si hoy consiguen una frase real de una entrevista, reemplácenla: suma evidencia en "Problema y usuario".
 
 ## Demo en vivo (1 minuto)
 
@@ -51,7 +90,7 @@
 |---|---|---|---|
 | 0:00 – 0:12 | Pyme Dulce Sur: diagnóstico ya hecho | "Publicar como microproyecto" | "La IA tomó el problema de Dulce Sur y lo convirtió en un microproyecto pagado." |
 | 0:12 – 0:32 | Joven Camila: mazo de oportunidades | "Marcar curso como completado" → "Me interesa" | "A Camila le falta Excel intermedio. Completa el curso y su compatibilidad sube en vivo. Le interesa." |
-| 0:32 – 0:45 | Pyme: mazo de candidatos | "Sí" → "¡Es un match!" | "Dulce Sur ve a Camila, anónima, con el porqué del match. Dice que sí: es un match." |
+| 0:32 – 0:45 | Pyme: mazo de candidatos | "Sí" → "¡Es un match!" → "Agendar entrevista" | "Dulce Sur ve lo que ofrece Camila y el porqué del match. Dice que sí: es un match, y agenda la reunión por Zoom." |
 | 0:45 – 1:00 | Joven: portafolio (estado sembrado) | Abrir la evidencia aprobada | "Dos semanas después, la pyme aprobó su trabajo. Ahora Camila tiene experiencia comprobable, y su match con un empleo junior subió." |
 
 **No entra en el minuto** (se nombra en el pitch): revisión de CV, entrevista adaptada, fondos y simulador. Si el jurado pregunta, se muestran después.
@@ -62,9 +101,9 @@
 
 | Pregunta probable | Responde | Respuesta |
 |---|---|---|
-| ¿Por qué no usar la Bolsa Nacional de Empleo? | Débora | La BNE junta ofertas que ya existen. SIPI ayuda a la pyme a **crear** la oportunidad y al joven a tener la experiencia para tomarla. Nuestro siguiente paso es integrarnos con la BNE y las OMIL, no competir. |
+| ¿Por qué no usar la Bolsa Nacional de Empleo? | Débora | La BNE junta ofertas que ya existen, y 7 de cada 10 pymes nunca van a publicar una. SIPI ayuda a la pyme a **crear** la oportunidad y al joven a tener la experiencia para tomarla. Nuestro siguiente paso es integrarnos con la BNE y las OMIL, no competir. |
 | ¿Cómo evitan que las pymes usen a los jóvenes como mano de obra barata? | Felipe | Todo microproyecto exige pago mayor a cero, alcance y plazo acotados, entregable y criterios de aceptación definidos antes de empezar. No reemplaza un puesto permanente: es la puerta de entrada. En el piloto revisaríamos la forma contractual con asesoría. |
-| ¿Quién paga? | Felipe | Jóvenes, gratis. Pymes: publicación gratis y funciones de gestión pagadas. Municipios y OMIL como sostenedores del piloto. Nunca vendemos datos ni cobramos por postular. |
+| ¿Quién paga? | Felipe | Créditos. El joven nunca paga: 10 gratis y gana +2 por curso completado y +5 por microproyecto aprobado. La pyme compra paquetes (Inicio 20 créditos a $9.990, Crece 60 a $24.990, Equipo 150 a $49.990); Dulce Sur completa el ciclo con 12 créditos. Municipios y OMIL pueden financiar créditos para sus pymes. Deslizar, hacer match y postular siempre es gratis. |
 | ¿Qué los diferencia de Tasky u otras apps? | Abraham | Tasky conecta universitarios con tareas sueltas. En SIPI el microproyecto nace de un problema de crecimiento de la pyme, incluye a técnicos y egresados, y deja experiencia que sube el match para un empleo. |
 | ¿Cómo protegen los datos? | Débora | Mínimo de datos (sin RUT ni foto), consentimiento antes de usar IA, perfil anónimo hasta el match, botón para borrar todo, y no usamos los datos para entrenar modelos. |
 | ¿El match tiene sesgos? | Carlos | El puntaje se calcula con reglas transparentes y solo con criterios del trabajo. Edad, género, comuna y nacionalidad no entran, y tenemos pruebas que verifican que cambiarlos no altera el resultado. La IA solo explica; decide una persona. |
@@ -79,7 +118,7 @@
   - "7 de cada 10 pymes sin trabajadores": viene de Buk citando al SII (1.208.398 pymes, 29,2 % con al menos un trabajador dependiente). Buscar el dato en el SII o usar otro.
 - [ ] **Hacer 3 a 5 entrevistas rápidas hoy** a jóvenes (otros participantes del hackatón sirven) y, si se puede, a una pyme. Anotar una frase textual para el pitch. Esto sube "Problema y usuario" de 3 a 5.
 - [ ] Decidir quién da el pitch y quién maneja la demo.
-- [ ] Cronometrar el pitch: si pasa de 2:00, recortar primero la frase de fondos y entrevistas.
+- [ ] Cronometrar el pitch: la meta es 1:30. Si se pasa, recortar primero la frase de la entrevista simulada.
 - [ ] Ensayar la demo de 1 minuto al menos 3 veces, una de ellas sin API key.
 
 ## Fuentes (prensa, por verificar)
