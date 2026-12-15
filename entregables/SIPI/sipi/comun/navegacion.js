@@ -79,6 +79,7 @@ const dialog = find('dialog[aria-labelledby="pick"]');
 const tour = find(".tour");
 const select = find(".tour select");
 const panel = find(".screens");
+let ofertaEnRevision = null;
 
 function menu(abierto) {
   shell.classList.toggle("drawer", abierto);
@@ -105,6 +106,7 @@ function ir(clave, guiado = false) {
     return;
   }
 
+  if (clave !== "jobs") ofertaEnRevision = null;
   const plantilla = root.getElementById(clave);
   const rol = plantilla.dataset.panel;
   const activa = clave.startsWith("profile-") ? "matches" : clave;

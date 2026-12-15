@@ -1,9 +1,2 @@
-{{ui.titulo('Postulaciones',oferta.titulo)}}
-<div class="pair">
-  {% call ui.caja('Entrevista tras el match') %}
-    {{ui.entrevista()}}{{ui.boton('young','Ver portal del joven')}}
-  {% endcall %}
-  {% call ui.caja('Proceso de selección') %}
-    {{ui.pasos(['Postulación recibida','Interés mutuo confirmado','Entrevista agendada','Respuesta de la empresa'],3)}}
-  {% endcall %}
-</div>
+{{ui.titulo('Postulaciones','Entrevistas y entregas de Dulce Sur',ui.boton('offers','Mis ofertas',true))}}
+<div class="fp" data-revisiones aria-live="polite">Cargando postulaciones…</div>

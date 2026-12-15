@@ -1,8 +1,26 @@
-{{ui.titulo('Mis ofertas','Vista previa de un microproyecto pagado')}}
-<div class="pair">
-  {% include 'comun/oferta.html' %}
-  {% call ui.caja('Detalles de la oferta') %}
-    {{ui.detalles([('Pago acordado',oferta.pago), ('Plazo',oferta.plazo), ('Experiencia previa','Opcional')])}}
-    {{ui.boton('matches','Ver candidatos')}}
-  {% endcall %}
-</div>
+{{ui.titulo('Mis ofertas','Dulce Sur · Publicaciones y borradores')}}
+<div class="row"><button class="button primary" data-nueva>Nueva oferta</button><button data-recuperar class="button ghost" hidden>Retomar borrador</button>{{ui.boton('applications','Revisar entregas',true)}}</div>
+<form class="card box fp" data-editor hidden>
+  <h3>Revisar antes de publicar</h3>
+  <div class="formGrid">
+    <label>Tipo<select name="tipo"><option value="microproyecto">Microproyecto</option><option value="empleo">Empleo</option></select></label>
+    <label>Título<input name="titulo" required maxlength="120"></label>
+    <label>Descripción<textarea name="descripcion" required maxlength="1500"></textarea></label>
+    <label><span data-pago>Pago total (CLP)</span><input type="number" required min="1" name="pago_clp"></label>
+    <label>Horas semanales<input type="number" min="1" max="168" name="horas_semana" required></label>
+    <label>Modalidad<select name="modalidad"><option value="hibrido">Híbrida</option><option value="remoto">Remota</option><option value="presencial">Presencial</option></select></label>
+    <label>Región<input name="region" required></label>
+    <label data-micro>Plazo en semanas<input type="number" name="plazo_semanas" min="1" max="4" required></label>
+    <label data-micro>Entregable<textarea name="entregable" required></textarea></label>
+    <label data-micro>Criterios de aceptación, uno por línea<textarea name="criterios"></textarea></label>
+    <label>Habilidades obligatorias, separadas por comas<input name="obligatorias"></label>
+    <label>Habilidades deseables, separadas por comas<input name="deseables"></label>
+    <label>Preguntas que te gustaría hacer (hasta 3, una por línea)<textarea name="preguntas_pyme"></textarea></label>
+    <label>Qué valoras en quien postule<textarea name="que_valora"></textarea></label>
+  </div>
+  <div class="row"><button type="button" class="button ghost" data-mejorar>Mejorar oferta con IA</button><button type="button" class="text" data-guardar>Guardar borrador</button><span data-guardado role="status"></span></div>
+  <section data-sugerencia class="sugerencia" hidden></section>
+  <p role="alert"></p>
+  <div class="row"><button class="button primary" type="submit">Publicar oferta</button><button class="text" type="button" data-cancelar>Cancelar</button></div>
+</form>
+<div data-ofertas class="fp" aria-live="polite">Cargando ofertas…</div>

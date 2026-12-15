@@ -1,18 +1,35 @@
-{% import 'pyme/componentes.html' as negocio %}
-{{ui.titulo('Diagnóstico empresarial','Dulce Sur · Pastelería artesanal',ui.boton('plan','Ver plan de crecimiento'))}}
-<div class="callout row">
+{{ui.titulo('Diagnóstico empresarial','Recomendaciones para tu negocio',ui.boton('chat','Revisar respuestas',true))}}
+<section class="card pyme-inicio">
   {{ui.bot()}}
-  <div><strong>La prioridad es digitalizar las ventas</strong>
-    <p>El equipo atiende pedidos y consultas en el mismo chat. Separar esos flujos dejaría más tiempo para preparar y vender.</p>
+  <h3>Cuéntanos qué necesita tu negocio</h3>
+  <p>El asistente te hará siete preguntas breves. Podrás corregir tus respuestas antes de ver las recomendaciones.</p>
+  {{ui.boton('chat','Abrir asistente')}}
+</section>
+<div class="callout row pyme-resultado" hidden>
+  {{ui.bot()}}
+  <div><small data-modo></small><strong data-prioridad></strong><p data-contexto></p></div>
+</div>
+<div class="pair pyme-resultado" hidden>
+  <section class="card box">
+    <div class="row split boxTitle"><h3>Acciones recomendadas</h3></div>
+    <div data-acciones></div>
+  </section>
+  <section class="card box pyme-propuesta">
+    <div class="row split boxTitle"><h3>Primera propuesta</h3>{{ui.ficha('BriefcaseBusiness','violet')}}</div>
+    <h2 data-proyecto></h2>
+    <div class="tags" data-condiciones hidden><span></span></div>
+    <p data-siguiente></p><p data-advertencias></p>
+    <dl>
+      <div class="row split"><dt>Presupuesto mensual</dt><dd data-presupuesto></dd></div>
+      <div class="row split"><dt>Ventas al mes</dt><dd data-ventas></dd></div>
+    </dl>
+    <small>Propuesta preliminar. Aún no se ha publicado ninguna oferta.</small>
+  </section>
+</div>
+<div data-plantilla-accion hidden>
+  <div class="pyme-recomendacion">
+    <strong></strong><p></p><div class="row">{{ui.icono('GraduationCap',18)}}<span></span></div>
   </div>
 </div>
-<div class="pair">
-  {% call ui.caja('Dimensiones del negocio') %}
-    <p>Vista ilustrativa de fortalezas y áreas de mejora.</p>{{negocio.barras()}}
-  {% endcall %}
-  {% call ui.caja('Acciones prioritarias') %}{{negocio.prioridades(true)}}{% endcall %}
-</div>
-<div class="two">
-  {{ui.dato('UsersRound','Talento sugerido','Apoyo en marketing')}}
-  {{ui.dato('Wallet','Presupuesto mensual','$400.000 CLP','mint')}}
-</div>
+
+{% include 'pyme/recomendaciones.html' %}

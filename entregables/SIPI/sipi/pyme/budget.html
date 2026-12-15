@@ -1,21 +1,18 @@
-{{ui.titulo('Simulador de contratación','Escenario ilustrativo · Pesos chilenos',ui.boton('offers','Ver oferta sugerida'))}}
+{{ui.titulo('Simulador de contratación','Estimación en pesos chilenos · Ajusta los supuestos de tu negocio',ui.boton('fondos','Explorar fondos',true))}}
 <div class="pair">
-  {% call ui.caja('Supuestos mensuales') %}
-    <div class="formGrid">
-      {% for campo, valor in [('Ventas','$3.000.000'), ('Margen de contribución','50%'), ('Presupuesto','$400.000'),
-        ('Sueldo bruto','$390.000'), ('Costos adicionales','$60.000'), ('Jornada','Parcial')] %}
-      <label>{{campo}}<span class="fakeInput">{{valor}}</span></label>
-      {% endfor %}
-    </div>
-  {% endcall %}
-  {% call ui.caja('Escenario de ejemplo') %}
-    <div class="total">
-      <small>Costo mensual del puesto</small><b>$450.000</b>
-      <div class="track t1"><i style="width:89%"></i></div><small>El presupuesto cubre el 89% del costo</small>
-    </div>
-    {{ui.detalles([('Faltan al mes','$50.000'), ('Ventas adicionales al mes','$900.000'), ('Crecimiento requerido','30%')])}}
-  {% endcall %}
+<section class="card box fp">
+<h3>Supuestos mensuales</h3>
+<form data-calculo class="formGrid">
+{% for k, etiqueta, valor in [('ventas','Ventas mensuales',3000000),('margen','Margen de contribución (%)',50),('presupuesto','Presupuesto mensual',400000),('bruto','Remuneración bruta',390000),('extras','Costos del empleador',60000),('inicio','Implementación por única vez',0),('horas','Horas semanales',20)] %}
+<label>{{etiqueta}}<input type="number" required name="{{k}}" value="{{valor}}" min="{{1 if k in ['horas','bruto'] else 0}}" {% if k=='margen' %}max="100" step="0.1"{% elif k=='horas' %}max="168"{% endif %}></label>
+{% endfor %}
+<label>Jornada<select name="jornada"><option>Parcial</option><option>Completa</option><option>Flexible</option></select></label>
+</form>
+</section>
+<section class="card box fp"><h3>Punto de equilibrio</h3>
+<div data-total aria-live="polite" class="fp"></div>
+<button class="button primary" data-empleo>Preparar oferta de empleo</button></section>
 </div>
-<div class="callout row">{{ui.ficha('PieChart','mint')}}
-  <p>En este ejemplo, Dulce Sur podría partir con un microproyecto de {{oferta.plazo}} por {{oferta.pago}}.</p>
-</div>
+<h3>Comparar escenarios</h3>
+<p>Variamos el margen en cinco puntos porcentuales hacia cada lado, entre 0 % y 100 %. El costo anual incluye la implementación.</p>
+<div class="three fp formGrid" data-escenarios></div>
