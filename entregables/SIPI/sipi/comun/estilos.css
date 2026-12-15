@@ -2029,3 +2029,21 @@ dialog.confirmar::backdrop {
 .mazoEnlace:hover {
   color: var(--fg);
 }
+
+/* Reunión de Zoom simulada al agendar la entrevista */
+.mazoReunion {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+.mazoReunion strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint);
+}
+.mazoReunion small {
+  margin-top: 6px;
+  color: var(--muted);
+}

@@ -144,7 +144,14 @@
     <p data-mazo-match-texto></p>
     <label class="mazoFecha">Fecha y hora de la entrevista
       <input type="datetime-local" data-mazo-fecha value="2026-12-18T10:30"></label>
-    <small>Simulación: no se envían correos.</small>
+    <div class="card mazoReunion" data-mazo-reunion hidden>
+      <strong>{{icono('CalendarClock',18)}}Reunión de Zoom creada</strong>
+      <span data-mazo-reunion-titulo></span>
+      <span data-mazo-reunion-cuando></span>
+      <span data-mazo-reunion-id></span>
+      <small>Simulación: en la versión real, SIPI crea la reunión en Zoom y la comparte con la pyme y con el joven. Aquí no se crea ninguna reunión ni se envían correos.</small>
+    </div>
+    <small data-mazo-simulacion>Simulación: no se envían correos.</small>
     <div class="row mazoAcciones">
       <button class="button ghost" data-mazo-match-cerrar>Ahora no</button>
       <button class="button primary" data-mazo-agendar>{{icono('CalendarClock',18)}}Agendar entrevista</button>

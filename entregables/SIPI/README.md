@@ -100,7 +100,7 @@ Cada acción recibe **un solo objeto**. Gradio junta varios argumentos en una li
 | `sipi_mis_matches` | `joven_id` | `matches`, `habilidades` y `portafolio` |
 | `sipi_ofertas_pyme` | `pyme_id` | `ofertas` de esa pyme |
 | `sipi_publicar` | campos de `Oportunidad` | la `oportunidad` publicada (valida pago mayor a cero y 1 a 4 semanas) |
-| `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista (simulada) |
+| `sipi_agendar` | `match_id`, `fecha_hora` | el `match` con la entrevista y su reunión de Zoom en `reunion` (ambas simuladas: no se crea nada en Zoom ni se envían correos) |
 | `sipi_microproyecto` | `match_id`, `paso` (`iniciar`, `entregar`, `ajustes`, `aprobar`), `texto` | la `ficha` actualizada; al aprobar se crea la evidencia |
 | `sipi_restablecer` | `avanzado` (opcional) | estado inicial, o el paso 7 del guion con la entrega lista |
 | `sipi_preparar_paso` | `paso` (1 a 4) | carga el estado sembrado de ese paso de la demo |

@@ -176,6 +176,13 @@ function iniciarMazo(raiz) {
     q("[data-mazo-match-texto]").textContent = esJoven
       ? `${ficha.pyme} también dijo que sí a «${ficha.oportunidad}». Ya puedes ver el contacto.`
       : `${ficha.nombre} y ${ficha.pyme} dijeron que sí a «${ficha.oportunidad}». Ahora ves su nombre completo.`;
+    // Cada match parte con el formulario de fecha, sin la reunión del anterior.
+    q("[data-mazo-reunion]").hidden = true;
+    q("[data-mazo-simulacion]").hidden = false;
+    q(".mazoFecha").hidden = false;
+    q("[data-mazo-agendar]").hidden = false;
+    q("[data-mazo-agendar]").disabled = false;
+    q("[data-mazo-match-cerrar]").textContent = "Ahora no";
     dialogo.showModal();
   }
 
@@ -287,10 +294,21 @@ function iniciarMazo(raiz) {
     if ("mazoAgendar" in b.dataset) {
       const dialogo = q("[data-mazo-match]");
       const r = await sipi("sipi_agendar", {match_id: dialogo.dataset.match, fecha_hora: q("[data-mazo-fecha]").value});
-      q("[data-mazo-match-texto]").textContent = r.ok
-        ? `Entrevista agendada para el ${new Date(r.match.entrevista).toLocaleString("es-CL", {dateStyle: "full", timeStyle: "short"})}`
-        : r.error;
-      if (r.ok) b.disabled = true;
+      if (!r.ok) { q("[data-mazo-match-texto]").textContent = r.error; return; }
+      const cuando = new Date(r.match.entrevista).toLocaleString("es-CL", {dateStyle: "full", timeStyle: "short"});
+      q("[data-mazo-match-texto]").textContent = `Entrevista agendada para el ${cuando}`;
+      const reunion = r.match.reunion;
+      if (reunion) {
+        q("[data-mazo-reunion-titulo]").textContent = reunion.titulo;
+        q("[data-mazo-reunion-cuando]").textContent = `${cuando} · ${reunion.duracion_min} min`;
+        q("[data-mazo-reunion-id]").textContent = `ID de reunión: ${reunion.id}`;
+        q("[data-mazo-reunion]").hidden = false;
+        q("[data-mazo-simulacion]").hidden = true;
+        q(".mazoFecha").hidden = true;
+      }
+      b.hidden = true;
+      q("[data-mazo-match-cerrar]").textContent = "Listo";
+      aviso("Entrevista agendada con su reunión de Zoom (simulada).", "exito");
     }
   });
 
