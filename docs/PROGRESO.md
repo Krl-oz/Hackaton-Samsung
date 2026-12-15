@@ -68,16 +68,18 @@ Hecho
 - Nuevo, en la rama `carlos` (PR pendiente): `sipi/comun/acciones.py` conecta las pantallas con el estado, separado por pestaña, y `{{ui.mazo('joven')}}` / `{{ui.mazo('pyme')}}` agrega el mazo de swipe completo. Probado en el navegador: 71 % → 100 % al completar el curso, "Me interesa", "Camila R." para la pyme, "¡Es un match!" y entrevista agendada.
 - 48 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
+- Observación 5: modo presentación. Se abre con `?presentar` o con **P**: teclas 1 a 4, Mayús + número para el respaldo y R dos veces para restablecer. Cada paso tiene un estado sembrado. Detalle en la sección "Modo presentación" del README de la app.
+- Observación 3: cada módulo puede entregar datos a sus plantillas con un diccionario `globales` en su `__init__.py`.
+- Observación 4: la prueba solo cuenta los `<option>` del recorrido. Ya se puede usar `<select>` en las pantallas.
+
 Pendiente
-- Observación 5: modo presentación con atajos a los 4 pasos de la demo.
-- Observación 3: pasar datos de cada módulo a las plantillas desde `interfaz.py`.
-- Observación 4: que la prueba solo cuente los `<option>` del recorrido.
 - Probar la IA con una clave real (solo se probó el modo demo).
 - Enlaces reales de los recursos en `semilla.json` (hoy `TODO: verificar`).
 
 Avisos para el equipo
 - **Abraham:** en `jobs.html`, `{{ui.mazo('joven')}}` entrega el paso 2 de la demo (curso que sube el % y "Me interesa"). Para "Mis matches" y el portafolio, usa `sipi("sipi_mis_matches", {joven_id: "camila"})`.
-- **Felipe:** en `matches.html`, `{{ui.mazo('pyme', oportunidad='ds-catalogo')}}` entrega el paso 3 ("¡Es un match!"). Para publicar desde el diagnóstico, usa `sipi("sipi_publicar", {...})`: valida pago mayor a cero y 1 a 4 semanas.
+- **Felipe:** en `matches.html`, `{{ui.mazo('pyme', oportunidad='ds-catalogo')}}` entrega el paso 3 ("¡Es un match!"). Para publicar desde el diagnóstico, usa `sipi("sipi_publicar", {...})`: valida pago mayor a cero y 1 a 4 semanas. En el paso 1 del modo presentación, `ds-catalogo` está en borrador: publícalo con `id: "ds-catalogo"` para que aparezca en el mazo de Camila.
+- **Abraham:** el paso 4 del modo presentación abre `yprofile` con la evidencia aprobada (`sipi_mis_matches` → `portafolio`). Si el portafolio va en otra pantalla, cambia el `destino` del paso 4 en `sipi/datos/presentacion.json` o avísale a Carlos.
 - **Débora:** "Preparar mi postulación" falla en la app real con Internal Server Error. `server.borrador_postulacion(id, negocio)` llega a Python como una sola lista `[id, negocio]`. Solución: pasar un solo objeto, por ejemplo `{id, negocio}`, o usar el ayudante `sipi(...)`.
 
 ## Abraham (`abraham`)

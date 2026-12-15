@@ -185,7 +185,9 @@ class Estado:
     def publicar(self, oportunidad: Oportunidad) -> Oportunidad:
         if oportunidad.pyme_id not in self.pymes:
             raise ErrorDemo("La pyme no existe.")
-        if oportunidad.id in self.oportunidades:
+        previa = self.oportunidades.get(oportunidad.id)
+        # Un borrador (activa=False) de la misma pyme se puede publicar con su mismo id.
+        if previa and (previa.activa or previa.pyme_id != oportunidad.pyme_id):
             raise ErrorDemo("Ya existe una oportunidad con ese identificador.")
         if oportunidad.tipo == "microproyecto":
             if not oportunidad.pago_clp or oportunidad.pago_clp <= 0:
@@ -284,3 +286,32 @@ def estado_avanzado() -> Estado:
     e.iniciar(m.id)
     e.entregar(m.id, "Catálogo en Instagram y planilla de pedidos compartida (ejemplo ficticio).")
     return e
+
+
+PASOS_DEMO = 4
+
+
+def estado_paso(paso: int) -> Estado:
+    """Estado sembrado al inicio de cada paso de la demo de 1 minuto (modo presentación).
+
+    1. Dulce Sur con el microproyecto en borrador, listo para «Publicar como microproyecto».
+    2. Publicado: Camila lo ve con 71 % y la brecha «Excel intermedio».
+    3. Camila completó el curso y dijo «Me interesa»: Dulce Sur la ve en su mazo.
+    4. Dos semanas después: la pyme aprobó la entrega y la evidencia está en el portafolio.
+    """
+    if paso == 1:
+        e = nuevo_estado()
+        e.oportunidades["ds-catalogo"].activa = False
+        return e
+    if paso == 2:
+        return nuevo_estado()
+    if paso == 3:
+        e = nuevo_estado()
+        e.completar_curso("camila", "Excel intermedio")
+        e.decidir("camila", "ds-catalogo", "joven", True)
+        return e
+    if paso == 4:
+        e = estado_avanzado()
+        e.aprobar("camila:ds-catalogo")
+        return e
+    raise ErrorDemo(f"La demo tiene {PASOS_DEMO} pasos.")

@@ -1,0 +1,6 @@
+[
+  {"destino": "diagnosis", "corto": "Publicar", "titulo": "Dulce Sur publica el microproyecto desde el diagnóstico"},
+  {"destino": "jobs", "corto": "Curso y match", "titulo": "Camila completa el curso, su match sube y dice «Me interesa»"},
+  {"destino": "matches", "corto": "¡Es un match!", "titulo": "Dulce Sur ve a Camila anónima y dice que sí"},
+  {"destino": "yprofile", "corto": "Portafolio", "titulo": "Dos semanas después: experiencia aprobada en el portafolio", "siembra": true}
+]

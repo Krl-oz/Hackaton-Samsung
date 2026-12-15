@@ -6,7 +6,7 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from sipi.comun.estado import ErrorDemo, estado_avanzado, nuevo_estado
+from sipi.comun.estado import ErrorDemo, estado_avanzado, estado_paso, nuevo_estado
 
 
 class EstadoTest(unittest.TestCase):
@@ -105,6 +105,32 @@ class EstadoTest(unittest.TestCase):
         otra = nuevo_estado()
         self.e.completar_curso("camila", "Excel intermedio")
         self.assertNotIn("Excel intermedio", otra.jovenes["camila"].habilidades)
+
+    def test_pasos_de_la_demo(self):
+        def ids(e):
+            return [t["oportunidad"]["id"] for t in e.mazo_joven("camila")]
+
+        uno = estado_paso(1)
+        self.assertNotIn("ds-catalogo", ids(uno))
+        borrador = uno.oportunidades["ds-catalogo"]
+        uno.publicar(replace(borrador, activa=True))
+        self.assertEqual(ids(uno)[0], "ds-catalogo")
+        with self.assertRaises(ErrorDemo):
+            uno.publicar(replace(borrador, activa=True))  # Ya publicada.
+
+        dos = estado_paso(2)
+        self.assertEqual(dos.match_de("camila", "ds-catalogo").puntaje, 71)
+
+        tres = estado_paso(3)
+        self.assertEqual([t["nombre"] for t in tres.mazo_pyme("ds-catalogo")], ["Camila R."])
+
+        cuatro = estado_paso(4)
+        self.assertEqual(cuatro.microproyectos["camila:ds-catalogo"].estado, "aprobado")
+        self.assertEqual(len(cuatro.evidencias_de("camila")), 1)
+        self.assertGreater(cuatro.match_de("camila", "ep-marketing").puntaje,
+                           dos.match_de("camila", "ep-marketing").puntaje)
+        with self.assertRaises(ErrorDemo):
+            estado_paso(5)
 
     def test_guardar_y_recuperar(self):
         e = estado_avanzado()

@@ -36,12 +36,15 @@ def construir(modulos):
                 raise ValueError(f"Ruta repetida en {carpeta}: {clave}")
             vistas[clave] = dict(rol=modulo.rol, nombre=nombre, icono=icono,
                                  archivo=f"{carpeta}/{clave}.html")
+        # Cada módulo puede entregar datos a sus plantillas con un dict `globales`.
+        env.globals.update(getattr(modulo, "globales", {}))
         css = BASE / carpeta / "estilos.css"
         if css.is_file():
             estilos.append(css.read_text(encoding="utf-8"))
 
     contenido = env.get_template("comun/base.html").render(
         vistas=vistas, pasos=json.loads(leer("datos/recorrido.json")),
+        presentacion=json.loads(leer("datos/presentacion.json")),
     )
     css = "\n".join(estilos)
     return {
