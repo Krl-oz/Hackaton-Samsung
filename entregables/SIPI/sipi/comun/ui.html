@@ -1,0 +1,105 @@
+{% macro icono(nombre, tam=24) -%}
+<svg width="{{ tam }}" height="{{ tam }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ iconos[nombre]|safe }}</svg>
+{%- endmacro %}
+
+{% macro marca() -%}
+<button class="brand" data-go="home" aria-label="SIPI · Ir a la portada">
+  <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">
+    <g fill="none" stroke-width="7" stroke-linecap="round">
+      <path stroke="url(#sipi1)" d="M32 7H17C5 7 4 22 16 22h6"/>
+      <path stroke="url(#sipi2)" d="M12 37h15c12 0 13-15 1-15h-6"/>
+    </g>
+    <circle cx="34" cy="7" r="5.4" fill="#66fae4" stroke="#081128" stroke-width="2"/>
+    <circle cx="10" cy="37" r="5.4" fill="#719eff" stroke="#081128" stroke-width="2"/>
+  </svg>SIPI
+</button>
+{%- endmacro %}
+
+{% macro avatar(i, tam=48) -%}
+<span aria-hidden="true" class="avatar" style="width:{{tam}}px;height:{{tam}}px;background-position:{{(i%4)*100/3}}% {{(i//4)*50}}%"></span>
+{%- endmacro %}
+
+{% macro bot() -%}
+<span class="bot" aria-hidden="true"><span><i></i><i></i></span><b></b>{{ icono('Sparkles') }}</span>
+{%- endmacro %}
+
+{% macro anillo(n, tam=54) -%}
+<span class="ring" style="width:{{tam}}px;height:{{tam}}px;font-size:{{tam*0.27}}px;--accent:{{'#46efcd' if n>=90 else '#70b6ff' if n>=80 else '#b6a3ff'}}">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/>
+    <circle cx="32" cy="32" r="28" pathLength="100" stroke-dasharray="{{n}} 100"/>
+  </svg><b>{{n}}<small>%</small></b>
+</span>
+{%- endmacro %}
+
+{% macro titulo(texto, bajada='', accion='') -%}
+<div class="page-title row split">
+  <div><h1>{{texto}}</h1>{% if bajada %}<p>{{bajada}}</p>{% endif %}</div>{{accion}}
+</div>
+{%- endmacro %}
+
+{% macro ficha(nombre, tono='blue') -%}
+<span class="tile {{tono}}">{{ icono(nombre,20) }}</span>
+{%- endmacro %}
+
+{% macro boton(destino, texto, secundario=false) -%}
+<button class="button {{'ghost' if secundario else 'primary'}}" data-go="{{destino}}">
+  {{texto}} {{ icono('ArrowRight',17) }}
+</button>
+{%- endmacro %}
+
+{% macro tags(lista) -%}
+<div class="tags">{% for dato in lista %}<span>{{dato}}</span>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro persona(i, portada=false) -%}
+{% set p = personas[i] %}
+<button class="person row {{'featured' if portada}}" data-go="profile-{{i}}">
+  {{ avatar(i,52) if portada else ficha('UserRound') }}
+  <span class="grow">
+    <strong>{{p.name if portada else p.name.split()[0] ~ ' ' ~ p.name.split()[-1][0] ~ '.'}}</strong>
+    <small>{{p.area}}</small>
+  </span>
+  {{ anillo(p.match,54 if portada else 48) }}
+  {% if not portada %}{{ icono('ChevronRight',17) }}{% endif %}
+</button>
+{%- endmacro %}
+
+{% macro dato(icon, texto, valor, tono='blue') -%}
+<div class="card metric">{{ ficha(icon,tono) }}<div><small>{{texto}}</small><strong>{{valor}}</strong></div></div>
+{%- endmacro %}
+
+{% macro caja(texto, mas='') -%}
+<section class="card box">
+  <div class="row split boxTitle">
+    <h3>{{texto}}</h3>
+    {% if mas %}<button class="text" data-go="{{mas}}">Ver más {{ icono('ChevronRight',15) }}</button>{% endif %}
+  </div>
+  {{ caller() }}
+</section>
+{%- endmacro %}
+
+{% macro detalles(filas) -%}
+<dl>{% for clave, valor in filas %}
+  <div class="row split"><dt>{{clave}}</dt><dd>{{valor}}</dd></div>
+{% endfor %}</dl>
+{%- endmacro %}
+
+{% macro entrevista(joven=false) -%}
+<div class="interview">
+  <div class="row">
+    {{ ficha('CakeSlice','violet') if joven else avatar(0) }}
+    <div><strong>{{oferta.empresa if joven else personas[0].name}}</strong><small>Catálogo digital · Videollamada</small></div>
+  </div>
+  <div class="callout row">
+    {{ icono('CalendarClock',20) }}
+    <div><strong>Viernes 18 de diciembre</strong><small>10:30 · Hora de Santiago</small></div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro pasos(lista, hechos) -%}
+<div class="timeline">{% for paso in lista %}
+  <div class="{{'done' if loop.index <= hechos}}">{{ icono('CircleCheck') }}{{paso}}</div>
+{% endfor %}</div>
+{%- endmacro %}

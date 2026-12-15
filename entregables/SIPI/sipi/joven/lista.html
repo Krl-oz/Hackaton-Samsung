@@ -1,0 +1,13 @@
+{% call ui.caja('Para ti', 'jobs' if clave == 'young' else '') %}
+  {% for nombre, pyme, porcentaje, icono, tono in [
+    (oferta.titulo, oferta.empresa, personas[0].match, 'CakeSlice', 'violet'),
+    ('Apoyo en ventas digitales', 'Minimarket Los Aromos', 82, 'Store', 'blue'),
+    ('Creación de contenido', 'Restaurante Puerto Azul', 77, 'Globe', 'mint')] %}
+  <div class="listitem">
+    {{ui.ficha(icono,tono)}}
+    <div class="grow"><strong>{{nombre}}</strong><small>{{pyme}} · Santiago</small></div>
+    {{ui.anillo(porcentaje)}}
+  </div>
+  {% endfor %}
+  <button class="text" data-go="ymatch">Ver oferta de Dulce Sur {{ui.icono('ChevronRight',17)}}</button>
+{% endcall %}

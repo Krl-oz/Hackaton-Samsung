@@ -1,0 +1,21 @@
+{{ui.titulo('Simulador de contratación','Escenario ilustrativo · Pesos chilenos',ui.boton('offers','Ver oferta sugerida'))}}
+<div class="pair">
+  {% call ui.caja('Supuestos mensuales') %}
+    <div class="formGrid">
+      {% for campo, valor in [('Ventas','$3.000.000'), ('Margen de contribución','50%'), ('Presupuesto','$400.000'),
+        ('Sueldo bruto','$390.000'), ('Costos adicionales','$60.000'), ('Jornada','Parcial')] %}
+      <label>{{campo}}<span class="fakeInput">{{valor}}</span></label>
+      {% endfor %}
+    </div>
+  {% endcall %}
+  {% call ui.caja('Escenario de ejemplo') %}
+    <div class="total">
+      <small>Costo mensual del puesto</small><b>$450.000</b>
+      <div class="track t1"><i style="width:89%"></i></div><small>El presupuesto cubre el 89% del costo</small>
+    </div>
+    {{ui.detalles([('Faltan al mes','$50.000'), ('Ventas adicionales al mes','$900.000'), ('Crecimiento requerido','30%')])}}
+  {% endcall %}
+</div>
+<div class="callout row">{{ui.ficha('PieChart','mint')}}
+  <p>En este ejemplo, Dulce Sur podría partir con un microproyecto de {{oferta.plazo}} por {{oferta.pago}}.</p>
+</div>

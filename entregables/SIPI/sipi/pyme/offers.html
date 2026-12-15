@@ -1,0 +1,8 @@
+{{ui.titulo('Mis ofertas','Vista previa de un microproyecto pagado')}}
+<div class="pair">
+  {% include 'comun/oferta.html' %}
+  {% call ui.caja('Detalles de la oferta') %}
+    {{ui.detalles([('Pago acordado',oferta.pago), ('Plazo',oferta.plazo), ('Experiencia previa','Opcional')])}}
+    {{ui.boton('matches','Ver candidatos')}}
+  {% endcall %}
+</div>

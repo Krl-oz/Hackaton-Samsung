@@ -1,0 +1,7 @@
+{{ui.titulo('Centro de información','Biblioteca para pymes · Vista de ejemplo')}}
+<div class="three">
+  {% for tema, icono in [('Primer contrato','FileText'),('Costos de contratación','Wallet'),('Jornadas laborales','Clock3'),
+                        ('Capacitación','BookOpen'),('Digitalización','Layers3'),('Fondos y subsidios','BarChart3')] %}
+  <article class="card">{{ui.ficha(icono,loop.cycle('blue','mint','violet'))}}<h3>{{tema}}</h3></article>
+  {% endfor %}
+</div>

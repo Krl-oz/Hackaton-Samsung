@@ -1,0 +1,32 @@
+{% import 'comun/ui.html' as ui %}
+{% set acciones = [
+  ('Globe', 'Crear un catálogo digital', 'Reunir sabores, precios y fechas de entrega en un solo enlace.', 'Canva', '2 semanas', 'blue'),
+  ('ClipboardList', 'Ordenar los pedidos anticipados', 'Registrar la fecha de retiro y el estado de cada pedido.', 'Excel', '1 semana', 'violet'),
+  ('Instagram', 'Mostrar el trabajo de la pastelería', 'Publicar el proceso de elaboración y abrir reservas de temporada.', 'Instagram', '3 semanas', 'mint')
+] %}
+{% macro prioridades(detalle=false) %}
+<div>
+  {% for icono, titulo, texto, habilidad, plazo, tono in acciones %}
+  <button class="listitem" data-go="plan">
+    {{ui.ficha(icono,tono)}}
+    <span class="grow"><strong>{{titulo}}</strong><small>{{texto if detalle else plazo ~ ' · ' ~ habilidad}}</small>
+      {% if detalle %}{{ui.tags([plazo,habilidad,'Bajo costo'])}}{% endif %}
+    </span>
+    {{ui.icono('ChevronRight',17)}}
+  </button>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro barras(limite=6) %}
+{% set areas = [('Marketing y ventas',42), ('Digitalización',35), ('Productividad',68),
+                ('Organización',51), ('Gestión de clientes',60), ('Capacidad de crecimiento',78)] %}
+<div class="bars">
+  {% for nombre,nivel in areas[:limite] %}
+  <div>
+    <div class="row split"><span>{{nombre}}</span><strong>{{nivel}}%</strong></div>
+    <div class="track t{{loop.index0 % 3}}"><i style="width:{{nivel}}%"></i></div>
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,16 @@
+{{ui.titulo('Asistente SIPI','Conversación de ejemplo')}}
+<div class="pair chatPair">
+  <div class="card chat">
+    <div class="row">{{ui.bot()}}<div><h3>SIPI</h3><small>Asistente de crecimiento</small></div></div>
+    <p class="bubble">¡Hola! Soy SIPI. ¿Qué problema te gustaría resolver en tu negocio?</p>
+    <p class="bubble answer">Somos tres personas en Dulce Sur. Se nos pierden los pedidos por WhatsApp y casi no tenemos tiempo para las redes.</p>
+    <p class="bubble">Alguien que maneje Instagram y Excel podría armarles un catálogo y una planilla de pedidos. ¿Revisamos un microproyecto de dos semanas?</p>
+    <button class="text" data-go="diagnosis">Ver diagnóstico {{ui.icono('ChevronRight',18)}}</button>
+    <div class="fakeInput row split" aria-disabled="true">Escribe tu respuesta… {{ui.icono('Send',18)}}</div>
+  </div>
+  {% call ui.caja('Sobre Dulce Sur') %}
+    <div class="row">{{ui.ficha('CakeSlice','violet')}}<div><strong>Pastelería artesanal</strong><small>Santiago, Chile</small></div></div>
+    {{ui.detalles([('Equipo','3 personas'), ('Ventas al mes','$3.000.000'), ('Presupuesto','$400.000')])}}
+    {{ui.tags(['Instagram','WhatsApp'])}}
+  {% endcall %}
+</div>

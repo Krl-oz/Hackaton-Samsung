@@ -1,0 +1,71 @@
+.labelbar {
+  font-size: 13px;
+  color: #adbed9;
+  flex-wrap: wrap;
+}
+.candidate,
+.stages .card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.candidate h3,
+.stages h3 {
+  margin-top: 22px;
+}
+.candidate p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.candidate .meta {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.endline,
+.rule {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+  margin-top: 19px;
+}
+.candidate .endline {
+  font-size: 14px;
+}
+.bio h2 {
+  margin-top: 15px;
+  font-size: 27px;
+}
+.stages .tags {
+  margin: 17px 0 24px;
+}
+.target {
+  margin-top: auto;
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+}
+.target strong {
+  color: var(--mint);
+  font-size: 20px;
+}
+.formGrid label {
+  font-size: 13px;
+  color: #b4c7e5;
+}
+.formGrid .fakeInput {
+  display: block;
+  color: var(--fg);
+  margin-top: 7px;
+}
+.total {
+  padding: 19px;
+  background: linear-gradient(128deg, #24367688, #17419633);
+  border-radius: 16px;
+  margin-top: 20px;
+}
+.total b {
+  font-size: 32px;
+  display: block;
+  margin: 4px 0;
+}
+.total .track {
+  margin-bottom: 9px;
+}

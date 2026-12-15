@@ -1,0 +1,17 @@
+{{ui.titulo('Talentos recomendados', oferta.titulo, ui.boton('offers','Ver oferta',true))}}
+<div class="row labelbar">
+  <span class="pill">{{personas|length}} perfiles de ejemplo</span><span>Compatibilidad ilustrativa</span>
+</div>
+<div class="three candidates">
+  {% for p in personas %}
+  <button class="card candidate" data-go="profile-{{loop.index0}}">
+    <div class="row split">{{ui.ficha('UserRound')}}{{ui.anillo(p.match,64)}}</div>
+    <h3>{{p.name.split()[0]}} {{p.name.split()[-1][0]}}.</h3><p>{{p.area}}</p>
+    {{ui.tags(p.skills)}}
+    <div class="meta"><span>{{ui.icono('Clock3')}}{{p.hours}} h semanales</span></div>
+    <div class="row split endline">
+      <strong>Ver proyecto</strong><span class="text">Ver perfil {{ui.icono('ChevronRight',15)}}</span>
+    </div>
+  </button>
+  {% endfor %}
+</div>
