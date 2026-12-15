@@ -1,1 +1,101 @@
-{# Revisión de CV con IA (P0 · punto 4 del prompt). Plantilla editable tipo hoja   de documento con tema oscuro. Lo conecta joven/eventos.js con sipi_revisar_cv. #}{{ui.titulo('Mi currículum','Edita tu plantilla de CV y SIPI te sugiere mejoras. Tú decides cuáles aplicar.',ui.boton('learn','Mejorar habilidades',true))}}<div class="cvContenedor">  <section class="card cvHoja" aria-labelledby="cvTituloEditor">    <div class="row split cvHojaBarra">      <h2 id="cvTituloEditor" class="row">{{ui.icono('FileText',20)}} Hoja de currículum</h2>      <small data-cv-largo aria-live="polite"></small>    </div>    <div class="cvEncabezado">      <div class="cvAvatarAnon" aria-label="Perfil anónimo">        <div class="cvAvatarCirculo">{{ui.icono('UserRound',36)}}</div>        <span class="cvBadgeAnon">Perfil anónimo</span>        <small>Sin foto ni datos personales</small>      </div>      <div class="cvIdentidad">        <div class="cvBloqueEditable">          <label class="cvCampoLabel" for="cvRol">Título profesional o rol objetivo</label>          <input id="cvRol" type="text" class="cvInput cvInputTitulo" data-cv-campo="Rol objetivo"                 maxlength="140" value="Técnica en Administración · Práctica o primer empleo"                 placeholder="Ej. Practicante de Marketing / Soporte">        </div>        <div class="cvBloqueEditable">          <label class="cvCampoLabel" for="cvResumen">Resumen y formación</label>          <textarea id="cvResumen" class="cvArea" data-cv-campo="Resumen y educación"                    rows="3" maxlength="900" spellcheck="true"                    placeholder="Resume tu objetivo y formación en 2 o 3 líneas...">Busco trabajo en lo que sea.Técnica en Administración, titulada en 2026.</textarea>        </div>      </div>    </div>    <div class="cvCuerpo">      <section class="cvSeccion">        <label class="cvSeccionTitulo" for="cvExperiencia">Experiencia</label>        <textarea id="cvExperiencia" class="cvArea" data-cv-campo="Experiencia"                  rows="4" maxlength="2000" spellcheck="true"                  placeholder="Proyectos académicos, emprendimientos familiares, voluntariados o trabajos...">Ayudé en el negocio de mi familia con las redes.</textarea>      </section>      <div class="cvColumnas">        <section class="cvSeccion">          <label class="cvSeccionTitulo" for="cvHabilidades">Habilidades</label>          <textarea id="cvHabilidades" class="cvArea" data-cv-campo="Habilidades"                    rows="4" maxlength="1200" spellcheck="true"                    placeholder="Herramientas, conocimientos técnicos e idiomas...">Sé usar Canva.Manejo Excel.Inglés básico.</textarea>        </section>        <section class="cvSeccion">          <label class="cvSeccionTitulo" for="cvDisponibilidad">Disponibilidad</label>          <textarea id="cvDisponibilidad" class="cvArea" data-cv-campo="Disponibilidad"                    rows="4" maxlength="800" spellcheck="true"                    placeholder="Horas semanales, horarios y modalidad preferida...">20 horas a la semana.Presencial, híbrida o remota.</textarea>        </section>      </div>    </div>    <textarea class="cvTextoOculto" data-cv-texto hidden aria-hidden="true"></textarea>    <div class="cvPie">      <p class="cvAyuda row">{{ui.icono('Eye',16)}}<span>No incluyas RUT, dirección, teléfono, foto ni tu nombre: no hacen falta para revisar tu CV.</span></p>      <label class="cvConsentimiento row">        <input type="checkbox" data-cv-consentimiento>        <span>Acepto que SIPI envíe este texto a la IA para revisarlo. Solo se guarda el perfil estructurado; el texto original se descarta.</span>      </label>      <div class="row cvAcciones">        <button class="button primary" data-cv-revisar disabled>{{ui.icono('Sparkles',18)}} Revisar mi CV</button>        <button class="button ghost" data-cv-copiar>{{ui.icono('ClipboardList',18)}} Copiar texto</button>      </div>      <p class="cvEstado" data-cv-estado role="status" aria-live="polite">Marca la casilla de consentimiento para revisar tu CV.</p>    </div>  </section>  <section class="card cvResultado" data-cv-resultado hidden aria-labelledby="cvTituloResultado">    <div class="row cvPuntaje">      <span data-cv-anillo>{{ui.anillo(0,96)}}</span>      <div>        <h3 id="cvTituloResultado">Puntaje de tu CV</h3>        <small>Cuatro criterios de 0 a 25. Es una guía para mejorar, no una nota para las pymes.</small>      </div>    </div>    <dl class="cvRubrica" data-cv-rubrica></dl>    <div class="row split cvSubtitulo">      <h3>{{ui.icono('ListChecks',18)}} Mejoras sugeridas</h3>      <small data-cv-aplicadas aria-live="polite"></small>    </div>    <p class="cvNota">Cada mejora reescribe una frase real de tu CV, sin inventar experiencia. Al aplicarla puedes seguir editándola.</p>    <ol class="cvMejoras" data-cv-mejoras></ol>    <h3 class="cvSubtitulo">{{ui.icono('UserRound',18)}} Perfil que se guardará</h3>    <dl class="cvPerfil" data-cv-perfil></dl>    <small class="cvModo" data-cv-modo></small>  </section></div>
+{# Revisión de CV con IA (P0 · punto 4 del prompt). Plantilla editable tipo hoja
+   de documento con tema oscuro. Lo conecta joven/eventos.js con sipi_revisar_cv. #}
+{{ui.titulo('Mi currículum','Edita tu plantilla de CV y SIPI te sugiere mejoras. Tú decides cuáles aplicar.',ui.boton('learn','Mejorar habilidades',true))}}
+<div class="cvContenedor">
+  <section class="card cvHoja" aria-labelledby="cvTituloEditor">
+    <div class="row split cvHojaBarra">
+      <h2 id="cvTituloEditor" class="row">{{ui.icono('FileText',20)}} Hoja de currículum</h2>
+      <small data-cv-largo aria-live="polite"></small>
+    </div>
+
+    <div class="cvEncabezado">
+      <div class="cvAvatarAnon" aria-label="Perfil anónimo">
+        <div class="cvAvatarCirculo">{{ui.icono('UserRound',36)}}</div>
+        <span class="cvBadgeAnon">Perfil anónimo</span>
+        <small>Sin foto ni datos personales</small>
+      </div>
+
+      <div class="cvIdentidad">
+        <div class="cvBloqueEditable">
+          <label class="cvCampoLabel" for="cvRol">Título profesional o rol objetivo</label>
+          <input id="cvRol" type="text" class="cvInput cvInputTitulo" data-cv-campo="Rol objetivo"
+                 maxlength="140" value="Técnica en Administración · Práctica o primer empleo"
+                 placeholder="Ej. Practicante de Marketing / Soporte">
+        </div>
+
+        <div class="cvBloqueEditable">
+          <label class="cvCampoLabel" for="cvResumen">Resumen y formación</label>
+          <textarea id="cvResumen" class="cvArea" data-cv-campo="Resumen y educación"
+                    rows="3" maxlength="900" spellcheck="true"
+                    placeholder="Resume tu objetivo y formación en 2 o 3 líneas...">Busco trabajo en lo que sea.
+Técnica en Administración, titulada en 2026.</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="cvCuerpo">
+      <section class="cvSeccion">
+        <label class="cvSeccionTitulo" for="cvExperiencia">Experiencia</label>
+        <textarea id="cvExperiencia" class="cvArea" data-cv-campo="Experiencia"
+                  rows="4" maxlength="2000" spellcheck="true"
+                  placeholder="Proyectos académicos, emprendimientos familiares, voluntariados o trabajos...">Ayudé en el negocio de mi familia con las redes.</textarea>
+      </section>
+
+      <div class="cvColumnas">
+        <section class="cvSeccion">
+          <label class="cvSeccionTitulo" for="cvHabilidades">Habilidades</label>
+          <textarea id="cvHabilidades" class="cvArea" data-cv-campo="Habilidades"
+                    rows="4" maxlength="1200" spellcheck="true"
+                    placeholder="Herramientas, conocimientos técnicos e idiomas...">Sé usar Canva.
+Manejo Excel.
+Inglés básico.</textarea>
+        </section>
+
+        <section class="cvSeccion">
+          <label class="cvSeccionTitulo" for="cvDisponibilidad">Disponibilidad</label>
+          <textarea id="cvDisponibilidad" class="cvArea" data-cv-campo="Disponibilidad"
+                    rows="4" maxlength="800" spellcheck="true"
+                    placeholder="Horas semanales, horarios y modalidad preferida...">20 horas a la semana.
+Presencial, híbrida o remota.</textarea>
+        </section>
+      </div>
+    </div>
+
+    <textarea class="cvTextoOculto" data-cv-texto hidden aria-hidden="true"></textarea>
+
+    <div class="cvPie">
+      <p class="cvAyuda row">{{ui.icono('Eye',16)}}<span>No incluyas RUT, dirección, teléfono, foto ni tu nombre: no hacen falta para revisar tu CV.</span></p>
+      <label class="cvConsentimiento row">
+        <input type="checkbox" data-cv-consentimiento>
+        <span>Acepto que SIPI envíe este texto a la IA para revisarlo. Solo se guarda el perfil estructurado; el texto original se descarta.</span>
+      </label>
+      <div class="row cvAcciones">
+        <button class="button primary" data-cv-revisar disabled>{{ui.icono('Sparkles',18)}} Revisar mi CV</button>
+        <button class="button ghost" data-cv-copiar>{{ui.icono('ClipboardList',18)}} Copiar texto</button>
+      </div>
+      <p class="cvEstado" data-cv-estado role="status" aria-live="polite">Marca la casilla de consentimiento para revisar tu CV.</p>
+    </div>
+  </section>
+
+  <section class="card cvResultado" data-cv-resultado hidden aria-labelledby="cvTituloResultado">
+    <div class="row cvPuntaje">
+      <span data-cv-anillo>{{ui.anillo(0,96)}}</span>
+      <div>
+        <h3 id="cvTituloResultado">Puntaje de tu CV</h3>
+        <small>Cuatro criterios de 0 a 25. Es una guía para mejorar, no una nota para las pymes.</small>
+      </div>
+    </div>
+    <dl class="cvRubrica" data-cv-rubrica></dl>
+
+    <div class="row split cvSubtitulo">
+      <h3>{{ui.icono('ListChecks',18)}} Mejoras sugeridas</h3>
+      <small data-cv-aplicadas aria-live="polite"></small>
+    </div>
+    <p class="cvNota">Cada mejora reescribe una frase real de tu CV, sin inventar experiencia. Al aplicarla puedes seguir editándola.</p>
+    <ol class="cvMejoras" data-cv-mejoras></ol>
+
+    <h3 class="cvSubtitulo">{{ui.icono('UserRound',18)}} Perfil que se guardará</h3>
+    <dl class="cvPerfil" data-cv-perfil></dl>
+    <small class="cvModo" data-cv-modo></small>
+  </section>
+</div>
