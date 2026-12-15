@@ -135,10 +135,10 @@ Hecho
   - Nunca agrega habilidades que el joven no tiene: si la IA lo intenta, se quitan (probado con una respuesta falsa que agregaba "Excel intermedio" y "Photoshop"). Lo que falta va aparte en `brechas`, con su curso.
   - Sin IA: CV de ejemplo de Camila para Dulce Sur, o una plantilla que reordena el perfil. Probado con la IA real para Camila y para Tomás: no inventó nada (5 a 8 s).
 - Créditos (sección D): contador en la barra superior de cada rol (joven 10, pyme 20) que se actualiza con cada acción. Descuentan las acciones con IA según la tabla del guion, solo si salen bien; si no alcanza, la acción no se hace y se explica cómo ganar más (joven) o que los paquetes parten en $9.990 (pyme). Completar un curso suma 2 y aprobar un microproyecto suma 5, con aviso. Los pasos del modo presentación traen los créditos ya usados (pyme: 12 desde el paso 2). Sin cobros reales ni datos de pago.
+- Probado con Python 3.12.10, como pide el prompt, en un entorno nuevo con `requirements.txt` (gradio 6.30.0, Jinja2 3.1.6, anthropic 2.21.0). Pasan las 76 pruebas, y en el navegador funcionan los créditos, el mazo (71 %), la revisión del CV (58 %), las becas, el borrador de fondos y el asistente, sin errores.
 - 76 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
 Pendiente
-- Probar con Python 3.12, como pide el prompt (el entorno local usa 3.13).
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo
