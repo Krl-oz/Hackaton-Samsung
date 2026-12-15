@@ -33,6 +33,7 @@ class IATest(unittest.TestCase):
             "diagnostico": (ia.diagnosticar_pyme(self.pyme, {"problema": "Ordenar pedidos"}), ia.ESQUEMA_DIAGNOSTICO),
             "postulacion": (ia.borrador_postulacion(self.pyme, "Programa de ejemplo"), ia.ESQUEMA_POSTULACION),
             "preguntas": (ia.preguntas_entrevista(self.pyme, self.oferta, self.camila, self.r), ia.ESQUEMA_PREGUNTAS),
+            "cv_oferta": (ia.cv_para_oferta(self.camila, self.oferta, self.pyme, self.r, [], self.e.recursos), ia.ESQUEMA_CV_OFERTA),
             "retro": (ia.retroalimentar_respuesta("¿Cómo ordenas 30 pedidos?", "Haría una planilla con prioridad por fecha de retiro", self.camila, self.oferta), ia.ESQUEMA_RETRO),
         }
 
@@ -94,6 +95,46 @@ class IATest(unittest.TestCase):
                 cliente.return_value.beta.messages.create.configure_mock(**config)
                 resultado = ia.explicar_match(self.camila, self.oferta, self.r)
                 self.assertTrue(resultado["modo_demo"])
+
+    def test_cv_para_oferta_guion(self):
+        cv = ia.cv_para_oferta(self.camila, self.oferta, self.pyme, self.r, [], self.e.recursos)["datos"]
+        self.assertEqual(cv["habilidades"][0], "Instagram")
+        self.assertIn("Dulce Sur", cv["resumen"])
+        self.assertEqual([b["habilidad"] for b in cv["brechas"]], ["Excel intermedio"])
+        self.assertTrue(cv["brechas"][0]["recursos"][0]["enlace"].startswith("https://"))
+        self.assertNotIn("Excel intermedio", cv["habilidades"])
+
+    def test_cv_para_oferta_respaldo_por_plantilla(self):
+        tomas, oferta = self.e.jovenes["tomas"], self.e.oportunidades["dl-inventario"]
+        pyme = self.e.pymes[oferta.pyme_id]
+        cv = ia.cv_para_oferta(tomas, oferta, pyme, self.e.match_de("tomas", oferta.id), [], self.e.recursos)["datos"]
+        self.assertEqual(cv["habilidades"][0], "Excel intermedio")  # Lo que pide la oferta, primero.
+        self.assertIn(pyme.nombre, cv["resumen"])
+        self.assertEqual(cv["brechas"], [{"habilidad": "Análisis de datos", "recursos": cv["brechas"][0]["recursos"]}])
+        # Después del curso ya no es brecha y sube al CV.
+        self.e.completar_curso("camila", "Excel intermedio")
+        camila = ia.cv_para_oferta(self.camila, self.oferta, self.pyme, self.e.match_de("camila", "ds-catalogo"),
+                                   [], self.e.recursos)["datos"]
+        self.assertEqual(camila["brechas"], [])
+        self.assertIn("Excel intermedio", camila["habilidades"][:2])
+
+    def test_cv_para_oferta_no_inventa(self):
+        inventado = {"resumen": "x", "habilidades": ["Instagram", "Excel intermedio", "Photoshop"],
+                     "proyectos": [], "palabras_clave": ["Excel intermedio", "Instagram", "Photoshop"],
+                     "cambios": []}
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba"}), \
+             mock.patch("anthropic.Anthropic") as cliente:
+            cliente.return_value.beta.messages.create.return_value = respuesta_falsa(json.dumps(inventado))
+            salida = ia.cv_para_oferta(self.camila, self.oferta, self.pyme, self.r, [], self.e.recursos)
+            enviado = cliente.return_value.beta.messages.create.call_args.kwargs["messages"][0]["content"]
+        cv = salida["datos"]
+        self.assertFalse(salida["modo_demo"])
+        self.assertEqual(cv["habilidades"], ["Instagram"])
+        self.assertEqual(cv["palabras_clave"], ["Instagram"])
+        self.assertEqual(cv["quitadas"], ["Excel intermedio", "Photoshop"])
+        self.assertEqual(cv["brechas"][0]["habilidad"], "Excel intermedio")
+        for dato in ("Camila Rojas", "femenino", "chilena"):
+            self.assertNotIn(dato, enviado)
 
     def test_interruptor_off(self):
         with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "prueba", "SIPI_IA": "off"}):

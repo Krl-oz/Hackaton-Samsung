@@ -16,7 +16,8 @@ Reglas:
   misma pestaña, como pide el guion.
 - Persistencia: cada acción que cambia algo guarda el estado de esa pestaña en
   ``.sesiones/<id>.json`` (JSON versionado, escritura atómica). La semilla nunca se modifica.
-  Si el archivo está dañado, se recupera desde la semilla. El chat y el CV no se guardan.
+  Si el archivo está dañado, se recupera desde la semilla. El chat no se guarda. Del CV se
+  guarda solo el perfil estructurado que extrae la IA, nunca el texto original.
   ``SIPI_SESIONES=off`` lo desactiva; ``SIPI_SESIONES=<carpeta>`` cambia la carpeta.
 """
 
@@ -313,10 +314,30 @@ def sipi_chat(e: Estado, d: dict, _r):
 
 @accion
 def sipi_revisar_cv(e: Estado, d: dict, _r):
-    """Necesita ``consentimiento: true``. El texto del CV no se guarda en ningún lado."""
+    """Necesita ``consentimiento: true``. Se guarda en el joven el perfil estructurado que
+    devuelve la IA (``perfil_cv``), nunca el texto original del CV (minimización de datos).
+
+    En modo demo la respuesta es el CV de ejemplo de Camila: solo se guarda para Camila,
+    para no ponerle a otro joven un perfil que no es suyo.
+    """
     if d.get("consentimiento") is not True:
         raise ErrorDemo("Antes de revisar tu CV con IA necesitamos tu autorización.")
-    return ia.revisar_cv(_texto(d.get("texto"), "el texto del CV"), consentimiento=True)
+    joven = e.jovenes[d.get("joven_id", "camila")]
+    resultado = ia.revisar_cv(_texto(d.get("texto"), "el texto del CV"), consentimiento=True)
+    guardado = not resultado["modo_demo"] or joven.id == "camila"
+    if guardado:
+        joven.perfil_cv = resultado["datos"]["perfil"]
+    return {**resultado, "guardado": guardado}
+
+
+@accion
+def sipi_cv_para_oferta(e: Estado, d: dict, _r):
+    """"Generar mi CV para este cargo": el CV del joven reescrito para una oferta o match.
+    Nunca agrega habilidades que el joven no tiene; lo que falta va en ``brechas``."""
+    joven, oportunidad = e.jovenes[d.get("joven_id", "camila")], e.oportunidades[d["oportunidad_id"]]
+    return ia.cv_para_oferta(joven, oportunidad, e.pymes[oportunidad.pyme_id],
+                             e.match_de(joven.id, oportunidad.id), e.evidencias_de(joven.id),
+                             e.recursos)
 
 
 @accion
@@ -353,6 +374,7 @@ def sipi_modo_ia(e: Estado, d: dict, _r):
 GUARDAN = {
     "sipi_completar_curso", "sipi_publicar", "sipi_agendar", "sipi_decidir", "sipi_microproyecto",
     "sipi_restablecer", "sipi_preparar_paso", "sipi_eliminar_datos", "sipi_visibilidad",
+    "sipi_revisar_cv",
 }
 
 _limpiar_viejas()
@@ -361,5 +383,5 @@ acciones = [
     sipi_mazo_joven, sipi_match, sipi_explicar_match, sipi_completar_curso, sipi_mis_matches,
     sipi_mazo_pyme, sipi_ofertas_pyme, sipi_publicar, sipi_agendar, sipi_decidir,
     sipi_microproyecto, sipi_restablecer, sipi_preparar_paso, sipi_eliminar_datos, sipi_modo_ia,
-    sipi_visibilidad, sipi_chat, sipi_revisar_cv, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
+    sipi_visibilidad, sipi_chat, sipi_revisar_cv, sipi_cv_para_oferta, sipi_diagnosticar, sipi_preguntas_entrevista, sipi_retro_entrevista,
 ]

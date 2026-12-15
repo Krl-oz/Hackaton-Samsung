@@ -141,6 +141,25 @@ class AccionesIATest(unittest.TestCase):
         self.assertEqual(con["datos"]["puntaje"], 58)
         self.assertFalse(a.sipi_revisar_cv({**self.s, "texto": "  ", "consentimiento": True})["ok"])
 
+    def test_cv_guarda_el_perfil_no_el_texto(self):
+        texto = "Camila Rojas, Pasaje Secreto 123, teléfono 5551234"
+        r = a.sipi_revisar_cv({**self.s, "texto": texto, "consentimiento": True})
+        self.assertTrue(r["guardado"])
+        estado = a.estado_de(self.s["sesion"])
+        self.assertEqual(estado.jovenes["camila"].perfil_cv["habilidades"], ["Canva", "Instagram", "Excel básico"])
+        self.assertNotIn("Pasaje Secreto", json.dumps(estado.a_dict(), ensure_ascii=False))
+        # En modo demo el CV de ejemplo es de Camila: no se le pone a otro joven.
+        otro = a.sipi_revisar_cv({**self.s, "joven_id": "tomas", "texto": "CV de Tomás", "consentimiento": True})
+        self.assertFalse(otro["guardado"])
+        self.assertIsNone(estado.jovenes["tomas"].perfil_cv)
+
+    def test_cv_para_oferta(self):
+        r = a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "ds-catalogo"})
+        self.assertTrue(r["ok"])
+        self.assertEqual(r["datos"]["pyme"], "Dulce Sur")
+        self.assertEqual(r["datos"]["brechas"][0]["habilidad"], "Excel intermedio")
+        self.assertFalse(a.sipi_cv_para_oferta({**self.s, "oportunidad_id": "no-existe"})["ok"])
+
     def test_diagnostico_ofrece_el_borrador(self):
         a.sipi_preparar_paso({**self.s, "paso": 1})
         r = a.sipi_diagnosticar({**self.s, "pyme_id": "dulce-sur"})

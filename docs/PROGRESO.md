@@ -118,12 +118,17 @@ Hecho
 - Funcionalidad 1 del prompt: botón **Asistente** en ambos roles (panel lateral, una conversación por rol, no se guarda) y **Restablecer demo** con confirmación en el menú lateral.
 - Privacidad: el perfil del joven es invisible por defecto (en la semilla solo Camila dio su consentimiento). Mostrarlo exige consentimiento (`sipi_visibilidad`); si un joven oculto dice "Me interesa", el mazo se lo ofrece.
 - La tarjeta del candidato tiene "Resumen con IA" para la pyme: anónimo y sin recomendar contratar ni descartar.
-- Persistencia: cada pestaña guarda su estado en `.sesiones/<id>.json` y lo recupera al recargar o reiniciar el servidor. La semilla no cambia; el chat y el CV no se guardan.
+- Persistencia: cada pestaña guarda su estado en `.sesiones/<id>.json` y lo recupera al recargar o reiniciar el servidor. La semilla no cambia; el chat y el texto del CV no se guardan.
 - Recursos de aprendizaje con enlaces reales, verificados el 2026-12-15: edX (UPV), Canva Design School, Meta Blueprint, Sercotec y Pymes en Línea, Duolingo, MDN y WhatsApp Business. Todos son gratis; los de Sercotec piden ClaveÚnica o una cuenta Sercotec. Fotografía y redacción son las coincidencias más parciales: no hay un curso gratis y verificado exacto. El mazo muestra el enlace en cada recurso.
 - IA probada con una clave real: las 6 funciones responden con IA, en 3 a 7 s. Se corrigió que la IA leía "suficiente" como "el perfil alcanza". El chat solo puede sugerir pantallas que existen en el rol.
 - La clave va en `entregables/SIPI/.env` (no se sube a Git; `app.py` lo lee). Las pruebas nunca usan la clave real.
 - Reunión de Zoom al agendar (decisión del equipo): al confirmar fecha y hora en "¡Es un match!", el diálogo muestra "Reunión de Zoom creada" con título (solo el nombre de la pyme), fecha, 30 min e ID de reunión. Es **simulada** (no llama a Zoom, no crea reuniones ni envía correos), pero la pantalla no lo dice: se explica en el pitch. Queda en `match.reunion`.
-- 68 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
+- CV adaptado a cada cargo (sección C, piezas de Carlos):
+  - `sipi_revisar_cv` guarda en el joven el perfil estructurado (`perfil_cv`), nunca el texto original. En modo demo solo se guarda para Camila, porque el CV de ejemplo es suyo.
+  - `sipi_cv_para_oferta` reescribe el CV para una oferta: resumen en primera persona orientado al problema de la pyme, habilidades que pide la oferta primero y trabajos revisados por pymes antes que los demás proyectos. Muestra qué cambió y por qué.
+  - Nunca agrega habilidades que el joven no tiene: si la IA lo intenta, se quitan (probado con una respuesta falsa que agregaba "Excel intermedio" y "Photoshop"). Lo que falta va aparte en `brechas`, con su curso.
+  - Sin IA: CV de ejemplo de Camila para Dulce Sur, o una plantilla que reordena el perfil. Probado con la IA real para Camila y para Tomás: no inventó nada (5 a 8 s).
+- 73 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
 Pendiente
 - Probar con Python 3.12, como pide el prompt (el entorno local usa 3.13).
@@ -137,6 +142,7 @@ Avisos para el equipo
 - **Felipe y Abraham:** el botón **Asistente** de la barra superior ya abre un chat por rol que funciona sin clave. En sus pantallas `chat` e `ychat`, un botón con `data-asistente` lo abre; también pueden usar `sipi("sipi_chat", {rol, historial})` directamente. Abraham: CV con `sipi_revisar_cv` y entrevista con `sipi_preguntas_entrevista` / `sipi_retro_entrevista`. Felipe: diagnóstico con `sipi_diagnosticar`.
 - **Débora:** en este documento, la tabla "Estado general" y la de los 4 pasos siguen con el estado de antes de los PR #3 a #5 (dicen que no existe el match mutuo). En `PLAN_DE_TRABAJO.md`, la línea 22 dice que las funciones de negocio son trabajo pendiente. ¿Puedes actualizarlas?
 - **Débora:** ~~"Preparar mi postulación" fallaba~~. Arreglado en el PR #8 y probado en el navegador por Carlos al integrar.
+- **Abraham:** CV adaptado (sección C). En "Mi currículum": consentimiento → `sipi("sipi_revisar_cv", {joven_id, texto, consentimiento: true})` y mostrar `datos.perfil` (queda guardado). En cada oferta o match, "Generar mi CV para este cargo" → `sipi("sipi_cv_para_oferta", {joven_id, oportunidad_id})`: vista de documento con `nombre`, `resumen`, `habilidades`, `proyectos`; "Copiar"; los `cambios` con su motivo; y las `brechas` con su enlace a "Becas y programas" o al curso (`recursos[0].enlace`). Después, el enlace a "Practicar entrevista" (`sipi_preguntas_entrevista`).
 - **Abraham y Felipe:** después de agendar, `match.reunion` trae la reunión simulada (`titulo`, `inicio`, `duracion_min`, `id`, `simulada: true`). Llega en `sipi_mis_matches` (joven) y en la respuesta de `sipi_agendar`, por si "Mis matches" o "Postulaciones" quieren mostrarla.
 - **Débora:** la reunión de Zoom ya se muestra al agendar. La pantalla no dice que es simulada (decisión del equipo): hay que mencionarlo en el pitch.
 - **Débora:** los enlaces de "Mejorar habilidades" ya están (PR #9): cursos específicos, gratuitos y verificados (edX, Canva, Meta, Sercotec, Duolingo, MDN, WhatsApp Business). La propuesta de la sección B (Talento Digital, Cisco, Santander) ya no hace falta; puedes quitarla de tu sección cuando quieras.
