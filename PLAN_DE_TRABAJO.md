@@ -72,8 +72,21 @@ Apenas la base esté en `main`, cada persona trae los cambios a su rama (ver com
 ### Bloque 3: congelamiento (última hora antes del pitch)
 
 - **`main` se congela:** solo entran arreglos de errores aprobados por Carlos.
-- Ensayo del pitch con la demo en vivo, al menos dos veces.
+- Ensayo con el guion de [`Presentacion/guion-pitch.md`](Presentacion/guion-pitch.md): pitch de **2 min**, demo de **1 min**, y una ronda de preguntas con el banco de respuestas. Al menos 3 veces, una sin API key.
 - Respaldo: navegador abierto con la demo, el estado ya avanzado sembrado y una copia local del repo.
+
+## La demo dura 1 minuto: qué significa para cada uno
+
+La pauta da **2 min de pitch, 1 min de demo y 1 pregunta**. La demo muestra solo 4 pasos (ver `Presentacion/guion-pitch.md`): publicar microproyecto → Camila completa un curso y su match sube → match mutuo → portafolio con experiencia aprobada.
+
+| Quién | Prioridad nueva |
+|---|---|
+| Carlos | Que esos 4 pasos respondan al instante (sin esperar a la IA) y un **modo presentación** con atajos para saltar a cada paso y restablecer. |
+| Abraham | Mazo del joven, curso que sube el match y portafolio: es más de la mitad de la demo. |
+| Felipe | Botón "Publicar como microproyecto" desde el diagnóstico y mazo de candidatos con "¡Es un match!". |
+| Débora | Guion, cifras verificadas, entrevistas rápidas a jóvenes y ensayos cronometrados. |
+
+CV, entrevista adaptada, fondos y simulador se siguen haciendo (el jurado puede preguntar), pero **después** de que esos 4 pasos funcionen perfecto.
 
 ## Entrevistas adaptadas a cada pyme y cada puesto
 

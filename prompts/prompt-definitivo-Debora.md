@@ -206,7 +206,36 @@ Pyme:
 Integración con la Bolsa Nacional de Empleo y OMIL, verificación de pymes por
 RUT, pagos reales de microproyectos, entrevista por voz, app móvil.
 
-# Caso de la demo (debe funcionar de punta a punta, en unos 3 minutos)
+# Formato de la presentación (condiciona todo el prototipo)
+
+Pitch de 2 minutos, demo en vivo de MÁXIMO 1 MINUTO y una pregunta del jurado.
+Pauta: Impacto 20 %, Problema y usuario 20 %, Prototipo en vivo 15 %,
+Viabilidad 15 %, Pitch 10 %. Para "Prototipo en vivo" el jurado pide que
+funcione sin fallas y muestre el flujo principal de punta a punta, coherente con
+el pitch.
+
+Demo de 1 minuto (todo con clics, sin escribir en vivo):
+1. Pyme Dulce Sur con el diagnóstico ya hecho → "Publicar como microproyecto".
+2. Joven Camila → ve el microproyecto con su % y la brecha "Excel intermedio" →
+   "Marcar curso como completado" (el % sube en vivo) → "Me interesa".
+3. Pyme → "Camila R." arriba en su mazo → "Sí" → "¡Es un match!".
+4. Joven → portafolio con el microproyecto ya aprobado (estado sembrado) y su
+   match con una vacante junior más alto.
+
+Requisitos que se derivan:
+- Cada uno de esos 4 pasos debe responder en menos de 1 segundo: nada de
+  esperar a la IA durante la demo (las respuestas de IA de este recorrido se
+  precalculan o se sirven desde el respaldo).
+- Un "modo presentación" discreto (por ejemplo, un atajo de teclado) con botones
+  para saltar directo a cada uno de los 4 pasos y para restablecer, por si algo
+  falla en vivo.
+- El cambio de rol debe ser de un clic y dejar al usuario en la pantalla
+  correcta del paso siguiente.
+- Lo que no entra en el minuto (CV, entrevista, fondos, simulador) igual debe
+  funcionar, por si el jurado pregunta, pero va después en prioridad que estos
+  4 pasos.
+
+# Caso completo (para probar todo el producto; la demo de 1 minuto es un recorte)
 
 Pyme ficticia "Dulce Sur": pastelería artesanal en Santiago, 3 trabajadores,
 ventas de $3.000.000 CLP al mes, margen de 50 %, presupuesto de $400.000 CLP al
@@ -309,7 +338,7 @@ quién. Al final de este prompt te diré quién soy.
 | Carlos | carlos | Base del proyecto, configuración y dependencias, lib/types.ts, lib/store, lib/match (computeMatch y pruebas), lib/ai (Claude y respaldo), components/swipe, datos de semilla de jóvenes, pymes y oportunidades. Integrador de main. Funcionalidades 1, 2 y 3, y la lógica de estados de la 5. |
 | Abraham | abraham | app/joven, features/joven, app/api/cv, data/seed/recursos.json. Funcionalidades 4 y 6, mazo del joven, "Mis matches" y entrega de microproyectos. P1: entrevista simulada adaptada a cada pyme y oportunidad (usa los datos de la oferta y las preguntas propias de la pyme). |
 | Felipe | felipe | app/pyme (salvo fondos), features/pyme, app/api/pyme. Funcionalidad 7 (incluye el campo de preguntas propias de la pyme), mazo de candidatos, publicación y revisión de microproyectos. |
-| Débora | debora | app/pyme/fondos, features/fondos, app/api/fondos, data/seed/programas.json, README.md y docs/. Funcionalidad 8, README, docs/DEMO.md y pruebas del guion completo. P1: panel de impacto. |
+| Débora | debora | app/pyme/fondos, features/fondos, app/api/fondos, data/seed/programas.json, README.md y docs/. Funcionalidad 8, README, docs/DEMO.md, guion del pitch (Presentacion/guion-pitch.md) y pruebas de la demo de 1 minuto. P1: panel de impacto. |
 
 Reglas para no chocar versiones:
 - Modifica SOLO las carpetas de la persona que te lo pide. Puedes usar (importar)
@@ -360,3 +389,4 @@ Pendiente de ejecución. Anotar aquí qué devolvió el agente, el enlace al có
 - v1 (2026-12-15): versión inicial, que combina los cuatro prompts del equipo.
 - v2 (2026-12-15): nombre SIPI y división del trabajo entre Carlos, Abraham, Felipe y Débora, con una rama por persona.
 - v3 (2026-12-15): entrevista simulada adaptada a cada pyme y oportunidad; la pyme puede agregar sus propias preguntas al publicar.
+- v4 (2026-12-15): formato oficial (pitch 2 min, demo 1 min, pregunta) y pauta con Pitch 10 %; demo de 1 minuto en 4 pasos y modo presentación.
