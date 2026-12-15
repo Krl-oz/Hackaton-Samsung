@@ -154,8 +154,12 @@ Casos corregidos en la base compartida. Las líneas corresponden a `ccf720c`, an
 En los archivos revisados no encontré texto de usuario o IA insertado directamente como HTML. `navegacion.js:7` usa las plantillas de Jinja y `../joven/eventos.js:40` interpola un puntaje convertido a número.
 
 - Fondos quedó corregido en `carlos`, a partir de la revisión del PR #19. Una sola acción valida el saldo, genera el borrador con la plantilla y cobra los 3 créditos al terminar. La interfaz bloquea clics repetidos, enfoca el error y limpia el borrador anterior. Los botones de Fondos y de agendar muestran su costo. Pasaron 88 pruebas en Python 3.13. En navegador, un doble clic bajó de 20 a 17. El séptimo intento quedó bloqueado con 2 créditos y sin el mensaje de éxito anterior.
+- Revisión en el navegador de `main` (18a0052), con 88 pruebas: portada y selector sin el nombre completo; Camila 71 % → 100 % y +2 créditos; la pyme ve "Camila R." hasta el match; un doble clic en "Agendar entrevista" cobra 1 crédito; botones con su costo; borrador de Fondos −3; asistente por rol; los 4 pasos del modo presentación y "R dos veces" con el saldo correcto. Consola sin errores.
+- `docs/DEMO.md`: guion paso a paso de la demo de 1 minuto, atajos del modo presentación, cómo restablecer y qué hacer si falla la IA o un paso.
 
 Pendiente
+- Integrar a Felipe (pasos 1 y 3) y a Abraham (paso 4), y ensayar la demo de corrido, del paso 1 al 4, en una sola pestaña.
+- Decidir dónde corre la demo ante el jurado (laptop o Hugging Face Spaces).
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo
@@ -168,6 +172,7 @@ Avisos para el equipo
 - **Abraham:** el paso 4 del modo presentación abre `yprofile` con la evidencia aprobada (`sipi_mis_matches` → `portafolio`). Si el portafolio va en otra pantalla, cambia el `destino` del paso 4 en `sipi/datos/presentacion.json` o avísale a Carlos.
 - **Felipe y Abraham:** el botón **Asistente** de la barra superior ya abre un chat por rol que funciona sin clave. En sus pantallas `chat` e `ychat`, un botón con `data-asistente` lo abre; también pueden usar `sipi("sipi_chat", {rol, historial})` directamente. Abraham: CV con `sipi_revisar_cv` y entrevista con `sipi_preguntas_entrevista` / `sipi_retro_entrevista`. Felipe: diagnóstico con `sipi_diagnosticar`.
 - **Débora:** en este documento, la tabla "Estado general" y la de los 4 pasos siguen con el estado de antes de los PR #3 a #5 (dicen que no existe el match mutuo). En `PLAN_DE_TRABAJO.md`, la línea 22 dice que las funciones de negocio son trabajo pendiente. ¿Puedes actualizarlas?
+- **Débora:** agregué `docs/DEMO.md` (lo pide el prompt junto al README). Está en tu carpeta `docs/`: revísalo y cámbialo si quieres. Su nota de estado dice qué pasos faltan por integrar. Recuerda el README raíz con las 8 secciones del prompt (hoy tiene una).
 - **Débora:** ~~"Preparar mi postulación" fallaba~~. Arreglado en el PR #8 y probado en el navegador por Carlos al integrar.
 - **Abraham:** tu PR #12 lo integró Carlos. Cambios al integrar: (1) tu rama partía de un `main` muy antiguo y chocaba en `estilos.css` y `jobs.html`: quedaron tus versiones; (2) se sacaron los archivos `__pycache__/*.pyc` (Git ya los ignora); (3) se borró `sipi/joven/acciones.py` porque repetía `sipi_revisar_cv`, que ya existe en `sipi/comun` y además guarda el perfil del CV. En `eventos.js`, `r.revision` pasó a `r.datos`. El servidor ahora acepta CV de hasta 6000 caracteres, como muestra tu contador. Probado en el navegador: mazo, consentimiento, revisión (58 %) y "Aplicar mejora". **Antes de seguir:** `git switch abraham` → `git fetch origin` → `git merge origin/main`.
 - **Abraham y Felipe:** créditos (sección D). El cobro ya ocurre en las acciones; solo falta mostrar el costo junto a cada botón con IA ("Generar mi CV para este cargo · 2 créditos"). La tabla viene en `sipi("sipi_creditos")` → `costos`. Si una acción responde `ok: false` por falta de créditos, muestra `r.error`.
