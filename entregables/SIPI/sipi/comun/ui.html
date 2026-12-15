@@ -103,3 +103,42 @@
   <div class="{{'done' if loop.index <= hechos}}">{{ icono('CircleCheck') }}{{paso}}</div>
 {% endfor %}</div>
 {%- endmacro %}
+
+{# Mazo de swipe conectado al estado. Joven: oportunidades para `joven`.
+   Pyme: candidatos de la oportunidad `oportunidad`. Lo llena comun/mazo.js. #}
+{% macro mazo(rol, joven='camila', oportunidad='ds-catalogo') -%}
+{% set es_joven = rol == 'joven' %}
+<section class="mazo" data-mazo="{{rol}}" data-joven="{{joven}}" data-oportunidad="{{oportunidad}}"
+         tabindex="0" aria-label="{{'Oportunidades para ti' if es_joven else 'Candidatos para tu oferta'}}. Usa las flechas izquierda y derecha para decidir.">
+  <div class="mazoBarra row split">
+    <small data-mazo-conteo aria-live="polite">Cargando…</small>
+    {% if not es_joven %}<button class="text" data-mazo-lista aria-pressed="false">{{icono('ListChecks',16)}}Ver como lista</button>{% endif %}
+  </div>
+  <div class="mazoPila" data-mazo-pila></div>
+  <ol class="mazoListado" data-mazo-listado hidden></ol>
+  <div class="mazoAcciones row">
+    <button class="button ghost" data-mazo-decidir="no">{{icono('X',18)}}{{'Paso' if es_joven else 'No'}}</button>
+    {% if es_joven %}<button class="button ghost" data-mazo-porque>{{icono('CircleHelp',18)}}¿Por qué este %?</button>{% endif %}
+    <button class="button primary" data-mazo-decidir="si">{{icono('CircleCheck',18)}}{{'Me interesa' if es_joven else 'Sí'}}</button>
+  </div>
+  <small class="mazoAyuda">Desliza la tarjeta o usa ← y → del teclado.</small>
+  <section class="card mazoExplica" data-mazo-explica hidden aria-live="polite">
+    <div class="row split"><h3>{{icono('Sparkles',18)}}Tu compatibilidad</h3>
+      <button class="text" data-mazo-cerrar aria-label="Cerrar explicación">{{icono('X',16)}}</button></div>
+    <p data-mazo-texto></p>
+    <ul class="mazoRecursos" data-mazo-recursos></ul>
+    <small class="mazoModo" data-mazo-modo></small>
+  </section>
+  <dialog class="mazoMatch" data-mazo-match aria-labelledby="mazoMatchTitulo">
+    <h2 id="mazoMatchTitulo">¡Es un match!</h2>
+    <p data-mazo-match-texto></p>
+    <label class="mazoFecha">Fecha y hora de la entrevista
+      <input type="datetime-local" data-mazo-fecha value="2026-12-18T10:30"></label>
+    <small>Simulación: no se envían correos.</small>
+    <div class="row mazoAcciones">
+      <button class="button ghost" data-mazo-match-cerrar>Ahora no</button>
+      <button class="button primary" data-mazo-agendar>{{icono('CalendarClock',18)}}Agendar entrevista</button>
+    </div>
+  </dialog>
+</section>
+{%- endmacro %}

@@ -59,6 +59,27 @@ El jurado exige un componente real de **IA o análisis de datos**. El candidato 
 6. Agregar a la oportunidad `preguntasPyme` y `queValora` (entrevista adaptada) desde el inicio.
 7. El README de la app dice que "los fondos siguen pendientes": actualizarlo al integrar `debora`.
 
+**Actualización de Carlos (2026-12-15)**
+
+Hecho
+- Observación 1: `carlos` está al día con `main`.
+- Observaciones 2 y 6: `modelos.py`, `match.py`, `estado.py` e `ia.py` ya están en `main` (PR #3). La oportunidad trae `preguntas_pyme` y `que_valora` (en Python, con guion bajo).
+- Observación 7: el README de la app ya no dice que los fondos están pendientes.
+- Nuevo, en la rama `carlos` (PR pendiente): `sipi/comun/acciones.py` conecta las pantallas con el estado, separado por pestaña, y `{{ui.mazo('joven')}}` / `{{ui.mazo('pyme')}}` agrega el mazo de swipe completo. Probado en el navegador: 71 % → 100 % al completar el curso, "Me interesa", "Camila R." para la pyme, "¡Es un match!" y entrevista agendada.
+- 48 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
+
+Pendiente
+- Observación 5: modo presentación con atajos a los 4 pasos de la demo.
+- Observación 3: pasar datos de cada módulo a las plantillas desde `interfaz.py`.
+- Observación 4: que la prueba solo cuente los `<option>` del recorrido.
+- Probar la IA con una clave real (solo se probó el modo demo).
+- Enlaces reales de los recursos en `semilla.json` (hoy `TODO: verificar`).
+
+Avisos para el equipo
+- **Abraham:** en `jobs.html`, `{{ui.mazo('joven')}}` entrega el paso 2 de la demo (curso que sube el % y "Me interesa"). Para "Mis matches" y el portafolio, usa `sipi("sipi_mis_matches", {joven_id: "camila"})`.
+- **Felipe:** en `matches.html`, `{{ui.mazo('pyme', oportunidad='ds-catalogo')}}` entrega el paso 3 ("¡Es un match!"). Para publicar desde el diagnóstico, usa `sipi("sipi_publicar", {...})`: valida pago mayor a cero y 1 a 4 semanas.
+- **Débora:** "Preparar mi postulación" falla en la app real con Internal Server Error. `server.borrador_postulacion(id, negocio)` llega a Python como una sola lista `[id, negocio]`. Solución: pasar un solo objeto, por ejemplo `{id, negocio}`, o usar el ayudante `sipi(...)`.
+
 ## Abraham (`abraham`)
 
 **Observaciones**
