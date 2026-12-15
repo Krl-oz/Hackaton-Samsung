@@ -1,0 +1,58 @@
+/* Fondos y subsidios. Selectores limitados a la vista. */
+.screens[data-vista="fondos"] .fondosFiltro { display: grid; gap: 18px; }
+.screens[data-vista="fondos"] .fondosCampos {
+  display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.screens[data-vista="fondos"] .fondosCampos label {
+  display: grid; gap: 6px; font-size: 13px; color: var(--muted);
+}
+.screens[data-vista="fondos"] .fondosCampos.tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.screens[data-vista="fondos"] .fondosCampos .ancho { grid-column: span 2; }
+.screens[data-vista="fondos"] input:not([type=checkbox], [type=radio]),
+.screens[data-vista="fondos"] select,
+.screens[data-vista="fondos"] textarea {
+  width: 100%; font: inherit; color: var(--fg); background: #0a1227;
+  border: 1px solid var(--edge); border-radius: 12px; padding: 10px 12px; resize: vertical;
+}
+.screens[data-vista="fondos"] :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--blue); outline-offset: 1px;
+}
+.screens[data-vista="fondos"] .fondosChips {
+  border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 9px;
+}
+.screens[data-vista="fondos"] .fondosChips legend { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+.screens[data-vista="fondos"] .fondosChips label,
+.screens[data-vista="fondos"] .fondosTodos {
+  display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px;
+}
+.screens[data-vista="fondos"] .fondosChips label {
+  border: 1px solid var(--edge); border-radius: 999px; padding: 7px 14px; background: #4b8bff12;
+}
+.screens[data-vista="fondos"] .fondosChips label:has(input:checked) {
+  border-color: #5dedcf88; background: #50ebc51f; color: var(--mint);
+}
+.screens[data-vista="fondos"] input:is([type=checkbox], [type=radio]) { accent-color: #5dedcf; }
+.screens[data-vista="fondos"] .fondosResumen { margin: 22px 0 14px; color: var(--muted); }
+.screens[data-vista="fondos"] .fondosLista { display: flex; flex-direction: column; gap: 16px; }
+.screens[data-vista="fondos"] .fondosPrograma { display: grid; gap: 12px; }
+.screens[data-vista="fondos"] .fondosPrograma small { color: var(--muted); }
+.screens[data-vista="fondos"] .fondosFuera { opacity: .55; }
+.screens[data-vista="fondos"] .fondosEstado {
+  font-size: 12px; border-radius: 999px; padding: 5px 11px; border: 1px solid var(--edge); text-align: right;
+}
+.screens[data-vista="fondos"] .fondosEstado.vigente { color: var(--mint); border-color: #42f5bf44; }
+.screens[data-vista="fondos"] .fondosEstado.cerrado { color: #ffc98a; border-color: #ffc98a44; }
+.screens[data-vista="fondos"] details { border-top: 1px solid var(--edge); padding-top: 10px; }
+.screens[data-vista="fondos"] summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.screens[data-vista="fondos"] details :is(ul, ol) { margin: 8px 0 4px 20px; display: grid; gap: 4px; }
+.screens[data-vista="fondos"] .fondosAcciones { flex-wrap: wrap; gap: 10px; }
+.screens[data-vista="fondos"] a.button { text-decoration: none; }
+.screens[data-vista="fondos"] .fondosBorrador { margin-top: 18px; display: grid; gap: 12px; }
+.screens[data-vista="fondos"] .fondosNota,
+.screens[data-vista="fondos"] .fondosAviso { font-size: 13px; color: var(--muted); }
+.screens[data-vista="fondos"] .fondosAviso { margin-top: 20px; }
+@media (max-width: 860px) {
+  .screens[data-vista="fondos"] .fondosCampos,
+  .screens[data-vista="fondos"] .fondosCampos.tres { grid-template-columns: 1fr; }
+  .screens[data-vista="fondos"] .fondosCampos .ancho { grid-column: auto; }
+}

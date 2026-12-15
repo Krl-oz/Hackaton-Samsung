@@ -188,9 +188,11 @@ Pyme:
    - En cada ficha, el chatbot responde a la pregunta "¿Qué necesito para
      postular?" usando solo la guía y el checklist del catálogo. Si falta
      información, mostrar "consulta condiciones vigentes" y el enlace oficial.
-   - Investigar y verificar, como mínimo: Subsidio al Empleo Joven, subsidios de
-     contratación SENCE, Sercotec Crece, Capital Semilla Emprende y programas
-     CORFO. NO inventar montos, fechas ni requisitos: si no se verificó, dejarlo
+   - Investigar y verificar, como mínimo: Subsidio Unificado al Empleo (SUE, de
+     SENCE; reemplazó al Subsidio al Empleo Joven desde el 1 de octubre de 2026,
+     Ley 21.808), Franquicia Tributaria SENCE, Sercotec Crece, Capital Semilla
+     Emprende, Centros de Negocios Sercotec y el buscador Chile Emprende. Catálogo
+     ya armado en sipi/fondos/programas.jinja. NO inventar montos, fechas ni requisitos: si no se verificó, dejarlo
      como "consulta condiciones vigentes".
    - Por programa: guía paso a paso y checklist de documentos.
    - Botón "Preparar mi postulación": la IA redacta un borrador editable de la
@@ -443,3 +445,4 @@ Pendiente de ejecución. Anotar aquí qué devolvió el agente, el enlace al có
 - v4 (2026-12-15) — Se integra el chatbot en los pasos existentes de P0 y se añaden ejemplos para Camila y Dulce Sur, privacidad por rol y respaldo sin API.
 - v5 (2026-12-15) — Python y Gradio para todo el equipo. Se actualizan carpetas, responsables, ejecución y pruebas.
 - v6 (2026-12-15) — Formato oficial (pitch 2 min, demo 1 min, pregunta) y pauta con Pitch 10 %; demo de 1 minuto en 4 pasos y modo presentación.
+- v7 (2026-12-15) — El Subsidio al Empleo Joven se reemplaza por el Subsidio Unificado al Empleo (SUE) en la lista de programas.
