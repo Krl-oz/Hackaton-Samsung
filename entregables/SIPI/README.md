@@ -26,6 +26,8 @@ python app.py
 
 Abre la dirección local que muestra Gradio. Para detener el proceso usa Ctrl+C. La aplicación incluye las imágenes y la fuente. Se puede ejecutar sin clave de IA.
 
+**Con IA.** Copia `.env.example` como `.env` en esta carpeta y pega tu clave después de `ANTHROPIC_API_KEY=`. `app.py` lo lee al iniciar y `.env` no se sube a Git. No compartas la clave en chats ni la escribas en archivos versionados.
+
 Para crear el entorno en Windows desde PowerShell, usa `py -3.12 -m venv .venv` y `.\.venv\Scripts\Activate.ps1`. También puedes reemplazar `python` por `.\.venv\Scripts\python.exe` en los tres comandos. En macOS o Linux, usa `python3.12 -m venv .venv` y `source .venv/bin/activate`.
 
 ## Trabajo por ramas

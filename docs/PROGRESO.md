@@ -109,11 +109,13 @@ Hecho
 - Privacidad: el perfil del joven es invisible por defecto (en la semilla solo Camila dio su consentimiento). Mostrarlo exige consentimiento (`sipi_visibilidad`); si un joven oculto dice "Me interesa", el mazo se lo ofrece.
 - La tarjeta del candidato tiene "Resumen con IA" para la pyme: anónimo y sin recomendar contratar ni descartar.
 - Persistencia: cada pestaña guarda su estado en `.sesiones/<id>.json` y lo recupera al recargar o reiniciar el servidor. La semilla no cambia; el chat y el CV no se guardan.
-- 60 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
+- Recursos de aprendizaje con enlaces reales, verificados el 2026-12-15: edX (UPV), Canva Design School, Meta Blueprint, Sercotec y Pymes en Línea, Duolingo, MDN y WhatsApp Business. Todos son gratis; los de Sercotec piden ClaveÚnica o una cuenta Sercotec. Fotografía y redacción son las coincidencias más parciales: no hay un curso gratis y verificado exacto. El mazo muestra el enlace en cada recurso.
+- IA probada con una clave real: las 6 funciones responden con IA, en 3 a 7 s. Se corrigió que la IA leía "suficiente" como "el perfil alcanza". El chat solo puede sugerir pantallas que existen en el rol.
+- La clave va en `entregables/SIPI/.env` (no se sube a Git; `app.py` lo lee). Las pruebas nunca usan la clave real.
+- 62 pruebas pasan. Cómo usar todo esto: sección "Estado, match y mazo" del [README de la app](../entregables/SIPI/README.md).
 
 Pendiente
-- Probar la IA con una clave real (solo se probó el modo demo) y con Python 3.12, como pide el prompt (el entorno local usa 3.13).
-- Enlaces reales de los recursos en `semilla.json` (hoy `TODO: verificar`).
+- Probar con Python 3.12, como pide el prompt (el entorno local usa 3.13).
 - "Eliminar mis datos": la acción existe; encaja en el perfil del joven (Abraham).
 
 Avisos para el equipo
@@ -123,7 +125,8 @@ Avisos para el equipo
 - **Abraham:** el paso 4 del modo presentación abre `yprofile` con la evidencia aprobada (`sipi_mis_matches` → `portafolio`). Si el portafolio va en otra pantalla, cambia el `destino` del paso 4 en `sipi/datos/presentacion.json` o avísale a Carlos.
 - **Felipe y Abraham:** el botón **Asistente** de la barra superior ya abre un chat por rol que funciona sin clave. En sus pantallas `chat` e `ychat`, un botón con `data-asistente` lo abre; también pueden usar `sipi("sipi_chat", {rol, historial})` directamente. Abraham: CV con `sipi_revisar_cv` y entrevista con `sipi_preguntas_entrevista` / `sipi_retro_entrevista`. Felipe: diagnóstico con `sipi_diagnosticar`.
 - **Débora:** en este documento, la tabla "Estado general" y la de los 4 pasos siguen con el estado de antes de los PR #3 a #5 (dicen que no existe el match mutuo). En `PLAN_DE_TRABAJO.md`, la línea 22 dice que las funciones de negocio son trabajo pendiente. ¿Puedes actualizarlas?
-- **Débora:** "Preparar mi postulación" falla en la app real con Internal Server Error. `server.borrador_postulacion(id, negocio)` llega a Python como una sola lista `[id, negocio]`. Solución: pasar un solo objeto, por ejemplo `{id, negocio}`, o usar el ayudante `sipi(...)`.
+- **Débora:** ~~"Preparar mi postulación" fallaba~~. Arreglado en el PR #8 y probado en el navegador por Carlos al integrar.
+- **Débora:** los enlaces de "Mejorar habilidades" ya están (PR #9): cursos específicos, gratuitos y verificados (edX, Canva, Meta, Sercotec, Duolingo, MDN, WhatsApp Business). La propuesta de la sección B (Talento Digital, Cisco, Santander) ya no hace falta; puedes quitarla de tu sección cuando quieras.
 
 ## Abraham (`abraham`)
 

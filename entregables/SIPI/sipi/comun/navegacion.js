@@ -276,7 +276,9 @@ async function responder(rol) {
   pensando = true;
   dibujarChat();
   const historial = historiales[rol].map(({de, texto}) => ({de, texto}));
-  const r = await sipi("sipi_chat", {rol, historial, pantalla: panel.dataset.vista});
+  const pantallas = Object.fromEntries([...find("nav").querySelectorAll(`[data-rol="${rol}"][data-go]`)]
+    .map(b => [b.dataset.go, b.textContent.trim()]));
+  const r = await sipi("sipi_chat", {rol, historial, pantalla: panel.dataset.vista, pantallas});
   pensando = false;
   if (r.ok) {
     historiales[rol].push({de: "asistente", texto: r.datos.mensaje, opciones: r.datos.opciones,

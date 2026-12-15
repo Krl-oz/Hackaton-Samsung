@@ -289,6 +289,11 @@ def sipi_chat(e: Estado, d: dict, _r):
                   "texto": str(m.get("texto", ""))[:MAX_TEXTO]}
                  for m in (d.get("historial") or [])[-MAX_HISTORIAL:] if isinstance(m, dict)]
     contexto = {"pantalla": str(d.get("pantalla", ""))[:40]}
+    # Pantallas del rol que envía la UI: la IA solo puede sugerir una de ellas.
+    pantallas = d.get("pantallas") if isinstance(d.get("pantallas"), dict) else {}
+    pantallas = {str(k)[:40]: str(v)[:60] for k, v in list(pantallas.items())[:30]}
+    if pantallas:
+        contexto["pantallas"] = pantallas
     if rol == "joven":
         joven_id, oportunidad_id = d.get("joven_id", "camila"), d.get("oportunidad_id", "ds-catalogo")
         if joven_id in e.jovenes and oportunidad_id in e.oportunidades:
@@ -299,8 +304,11 @@ def sipi_chat(e: Estado, d: dict, _r):
         pyme = e.pymes.get(d.get("pyme_id", "dulce-sur"))
         if pyme:
             contexto.update(pyme=pyme.nombre, rubro=pyme.rubro, problemas=pyme.problemas)
-    return ia.responder_chat(rol, historial, contexto,
-                             lambda: ia.respaldo_chat(rol, historial, contexto))
+    respuesta = ia.responder_chat(rol, historial, contexto,
+                                  lambda: ia.respaldo_chat(rol, historial, contexto))
+    if pantallas and respuesta["datos"].get("accion_sugerida") not in pantallas:
+        respuesta["datos"]["accion_sugerida"] = ""
+    return respuesta
 
 
 @accion

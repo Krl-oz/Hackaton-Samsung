@@ -1,5 +1,10 @@
 """Pruebas de la maqueta. No abren puertos ni llaman a servicios externos."""
 
+import os
+
+# Las pruebas nunca llaman a la API real, aunque haya clave en .env o en el entorno.
+os.environ["ANTHROPIC_API_KEY"] = ""
+
 import unittest
 from html.parser import HTMLParser
 
@@ -100,3 +105,22 @@ class InterfazTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnvTest(unittest.TestCase):
+    def test_cargar_env_no_pisa_variables(self):
+        import os
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / ".env"
+            ruta.write_text("# comentario\nSIPI_PRUEBA_A=desde-archivo\nSIPI_PRUEBA_B='otra'\nSIPI_PRUEBA_C=\n",
+                            encoding="utf-8")
+            with mock.patch.dict(os.environ, {"SIPI_PRUEBA_A": "ya-estaba"}):
+                app.cargar_env(ruta)
+                self.assertEqual(os.environ["SIPI_PRUEBA_A"], "ya-estaba")
+                self.assertEqual(os.environ["SIPI_PRUEBA_B"], "otra")
+                self.assertNotIn("SIPI_PRUEBA_C", os.environ)
+            os.environ.pop("SIPI_PRUEBA_B", None)

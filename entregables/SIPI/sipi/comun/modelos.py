@@ -150,6 +150,7 @@ class Recurso(Modelo):
     horas: int
     costo: str = "Gratis"
     tarea: str = ""
+    revisado: str = ""  # Fecha en que se verificó el enlace.
 
 
 @dataclass

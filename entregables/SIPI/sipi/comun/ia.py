@@ -111,6 +111,16 @@ def _perfil(joven: Joven) -> dict:
             "area": joven.area}
 
 
+def _resultado(r: Resultado) -> dict:
+    """El resultado del match tal como lo lee la IA. ``suficiente`` se renombra porque el
+    modelo lo leía como "el perfil alcanza", cuando solo indica si hay datos para evaluar."""
+    datos = r.a_dict()
+    datos["hay_datos_para_evaluar"] = datos.pop("suficiente")
+    datos["nota"] = ("El puntaje mide compatibilidad con los criterios de la oferta. No es una "
+                     "probabilidad de contratación ni indica si el perfil alcanza o no.")
+    return datos
+
+
 # ---------------------------------------------------------------- Explicar el match
 
 ESQUEMA_EXPLICACION = _obj(explicacion=TEXTO, cumplido=TEXTO, brecha=TEXTO,
@@ -147,7 +157,7 @@ def explicar_match(joven: Joven, oportunidad: Oportunidad, resultado: Resultado,
         "Explica al joven, en 2 o 3 frases, por qué tiene este porcentaje. Usa solo el "
         "resultado entregado: un requisito cumplido y la brecha principal si existen. "
         "Distingue lo que falta de lo que se desconoce. No cambies el puntaje.",
-        {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": r.a_dict()},
+        {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": _resultado(r)},
         ESQUEMA_EXPLICACION, respaldo)
 
 
@@ -172,7 +182,7 @@ def _resumen_para_pyme(joven: Joven, oportunidad: Oportunidad, r: Resultado) -> 
         "Resume para la pyme, en 2 o 3 frases, por qué este perfil anónimo tiene este "
         "porcentaje: un requisito cumplido y lo que le falta. No uses nombre ni datos "
         "personales. No recomiendes contratar ni descartar: la decisión es de la pyme.",
-        {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": r.a_dict()},
+        {"perfil": _perfil(joven), "oportunidad": oportunidad.titulo, "resultado": _resultado(r)},
         ESQUEMA_EXPLICACION, respaldo)
 
 
@@ -398,7 +408,8 @@ def responder_chat(rol: str, historial: list[dict], contexto: dict,
     return generar(
         f"Eres el asistente de SIPI para el rol {rol}. Haz una sola pregunta a la vez y, al "
         "final, sugiere una acción que el usuario pueda revisar y confirmar. Ofrece de 2 a 4 "
-        "respuestas rápidas en «opciones». Nunca publiques, postules ni digas «sí» por el usuario.",
+        "respuestas rápidas en «opciones». Nunca publiques, postules ni digas «sí» por el usuario. "
+        "En «accion_sugerida» usa una clave exacta de contexto.pantallas, o déjala vacía.",
         {"historial": historial[-12:], "contexto": contexto}, ESQUEMA_CHAT, respaldo)
 
 

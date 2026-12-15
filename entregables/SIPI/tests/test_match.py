@@ -1,5 +1,10 @@
 """Pruebas mínimas de compute_match pedidas en el prompt definitivo."""
 
+import os
+
+# Las pruebas nunca llaman a la API real, aunque haya clave en .env o en el entorno.
+os.environ["ANTHROPIC_API_KEY"] = ""
+
 import unittest
 from dataclasses import replace
 
