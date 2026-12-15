@@ -1,0 +1,39 @@
+{{ui.titulo('Entrevista simulada','Practica con SIPI la entrevista de la pyme que te interesa. Las preguntas se arman para esa pyme y ese puesto.',ui.boton('jobs','Ver oportunidades',true))}}
+<p class="entrevistaPrivada row">{{ui.icono('CircleCheck',18)}}<span>Es solo para practicar: la pyme no ve tus respuestas y no cambia tu compatibilidad.</span></p>
+
+<section class="entrevistaElegir" data-entrevista-elegir aria-labelledby="entrevista-elegir-titulo">
+  <h3 id="entrevista-elegir-titulo">¿Para qué oportunidad quieres prepararte?</h3>
+  <div class="entrevistaLista" data-entrevista-lista><p>Cargando oportunidades…</p></div>
+</section>
+
+<section class="card box entrevistaSala" data-entrevista-sala hidden aria-live="polite">
+  <div class="row split entrevistaCabeza">
+    <div><small data-entrevista-pyme></small><h3 data-entrevista-oferta></h3></div>
+    <button class="text" data-entrevista-salir>{{ui.icono('RotateCcw',16)}}Elegir otra</button>
+  </div>
+  <div class="entrevistaProgreso"><i data-entrevista-barra></i></div>
+  <small data-entrevista-paso></small>
+  <p class="entrevistaPregunta" data-entrevista-pregunta></p>
+  <label class="entrevistaRespuesta">Tu respuesta
+    <textarea rows="5" data-entrevista-respuesta placeholder="Responde como en la entrevista real. Tip: situación, tarea, acción y resultado."></textarea>
+  </label>
+  <div class="row entrevistaBotones">
+    <button class="button primary" data-entrevista-enviar>Enviar respuesta {{ui.icono('ArrowRight',17)}}</button>
+  </div>
+  <div class="entrevistaRetro" data-entrevista-retro hidden>
+    <div class="row split"><strong>Retroalimentación</strong><span class="pill" data-entrevista-puntaje></span></div>
+    <p><b>Lo que hiciste bien:</b> <span data-entrevista-bien></span></p>
+    <p><b>Para mejorar:</b> <span data-entrevista-mejorar></span></p>
+    <details><summary>Ver una respuesta modelo</summary><p data-entrevista-modelo></p></details>
+    <button class="button primary" data-entrevista-siguiente>Siguiente pregunta {{ui.icono('ArrowRight',17)}}</button>
+  </div>
+  <div class="entrevistaFin" data-entrevista-fin hidden>
+    <h3>¡Terminaste tu práctica!</h3>
+    <p data-entrevista-resumen></p>
+    <div class="row">
+      <button class="button ghost" data-entrevista-repetir>Practicar de nuevo</button>
+      <button class="button primary" data-go="jobs">Volver a oportunidades</button>
+    </div>
+  </div>
+  <small class="entrevistaModo" data-entrevista-modo></small>
+</section>
