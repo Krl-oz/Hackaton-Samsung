@@ -103,6 +103,7 @@ function iniciarMazo(raiz) {
   const pila = q("[data-mazo-pila]");
   let tarjetas = [];
   let ocupado = false;
+  let solicitud = 0;
 
   const avisar = mensaje => aviso(mensaje, "error");
 
@@ -151,6 +152,7 @@ function iniciarMazo(raiz) {
     const t = tarjetas[0];
     if (!t || ocupado) return;
     ocupado = true;
+    solicitud++;
     const carta = pila.lastElementChild;
     carta?.classList.add(si ? "mazoSale-si" : "mazoSale-no");
     const r = await sipi("sipi_decidir", {
@@ -160,6 +162,7 @@ function iniciarMazo(raiz) {
     });
     await new Promise(fin => setTimeout(fin, reduceMovimiento() ? 0 : 260));
     ocupado = false;
+    if (!raiz.isConnected) return;
     if (!r.ok) { carta?.classList.remove("mazoSale-si", "mazoSale-no"); return avisar(r.error); }
     tarjetas.shift();
     q("[data-mazo-explica]").hidden = true;
@@ -187,7 +190,8 @@ function iniciarMazo(raiz) {
 
   async function porque() {
     const t = tarjetas[0];
-    if (!t) return;
+    if (!t || ocupado) return;
+    const actual = ++solicitud;
     const caja = q("[data-mazo-explica]");
     caja.hidden = false;
     q("[data-mazo-texto]").textContent = esJoven ? "Revisando tu compatibilidad…" : "Preparando el resumen…";
@@ -196,6 +200,7 @@ function iniciarMazo(raiz) {
     const r = await sipi("sipi_explicar_match", esJoven
       ? {joven_id: raiz.dataset.joven, oportunidad_id: t.oportunidad.id}
       : {joven_id: t.joven_id, oportunidad_id: raiz.dataset.oportunidad, para: "pyme"});
+    if (actual !== solicitud || !raiz.isConnected) return;
     if (!r.ok) { q("[data-mazo-texto]").textContent = r.error; return; }
     const d = r.datos;
     q("[data-mazo-texto]").textContent = [d.explicacion, d.desconocido && `No sabemos aún: ${d.desconocido}.`,
@@ -224,17 +229,21 @@ function iniciarMazo(raiz) {
 
   async function completar(habilidad, boton) {
     const t = tarjetas[0];
+    if (!t || ocupado) return;
+    ocupado = true;
     boton.disabled = true;
     const r = await sipi("sipi_completar_curso", {joven_id: raiz.dataset.joven, habilidad, oportunidad_id: t.oportunidad.id});
-    if (!r.ok) { boton.disabled = false; return avisar(r.error); }
+    if (!r.ok) { ocupado = false; boton.disabled = false; return avisar(r.error); }
     boton.textContent = `${habilidad}: declarada`;
-    t.match = r.match;
-    t.brecha = r.match.brecha_principal;
-    t.razones = r.match.cumplidos.slice(0, 3);
-    const nueva = tarjetaJoven(t);
-    pila.lastElementChild.replaceWith(nueva);
-    arrastrable(nueva);
-    animarAnillo(nueva.querySelector(".ring"), r.antes, r.match.puntaje);
+    // El curso también puede cambiar el puntaje y orden de las demás ofertas.
+    await cargar();
+    ocupado = false;
+    if (!raiz.isConnected) return;
+    if (tarjetas[0]?.oportunidad.id !== t.oportunidad.id) {
+      q("[data-mazo-explica]").hidden = true;
+      return aviso("Curso completado. Actualizamos el orden de tus oportunidades.", "exito");
+    }
+    animarAnillo(pila.lastElementChild.querySelector(".ring"), r.antes, r.match.puntaje);
     q("[data-mazo-texto]").textContent = `¡Listo! Tu compatibilidad pasó de ${r.antes} % a ${r.match.puntaje} %.`;
     aviso(`${habilidad} agregada a tu perfil como declarada.`, "exito");
   }
@@ -263,7 +272,12 @@ function iniciarMazo(raiz) {
       if (Math.abs(dx) > 110) decidir(dx > 0);
     };
     carta.addEventListener("pointerup", soltar);
-    carta.addEventListener("pointercancel", soltar);
+    carta.addEventListener("pointercancel", () => {
+      x0 = null;
+      carta.classList.remove("mazoArrastre");
+      carta.style.transform = "";
+      carta.dataset.hacia = "";
+    });
   }
 
   raiz.addEventListener("click", async event => {
@@ -292,8 +306,11 @@ function iniciarMazo(raiz) {
     if ("mazoMatchCerrar" in b.dataset) q("[data-mazo-match]").close();
     if ("mazoAgendar" in b.dataset) {
       const dialogo = q("[data-mazo-match]");
-      const r = await sipi("sipi_agendar", {match_id: dialogo.dataset.match, fecha_hora: q("[data-mazo-fecha]").value});
-      if (!r.ok) { q("[data-mazo-match-texto]").textContent = r.error; return; }
+      const match_id = dialogo.dataset.match;
+      b.disabled = true;
+      const r = await sipi("sipi_agendar", {match_id, fecha_hora: q("[data-mazo-fecha]").value});
+      if (match_id !== dialogo.dataset.match || !raiz.isConnected) return;
+      if (!r.ok) { b.disabled = false; q("[data-mazo-match-texto]").textContent = r.error; return; }
       const cuando = new Date(r.match.entrevista).toLocaleString("es-CL", {dateStyle: "full", timeStyle: "short"});
       q("[data-mazo-match-texto]").textContent = `Entrevista agendada para el ${cuando}`;
       const reunion = r.match.reunion;

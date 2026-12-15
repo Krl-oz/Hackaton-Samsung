@@ -6,6 +6,8 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
+from .comun.modelos import nombre_publico
+
 BASE = Path(__file__).resolve().parent
 
 
@@ -22,8 +24,10 @@ def construir(modulos):
         loader=FileSystemLoader(BASE), autoescape=True, undefined=StrictUndefined,
         trim_blocks=True, lstrip_blocks=True,
     )
+    perfiles = json.loads(leer("datos/jovenes.json"))
+    # Portada, macros y plantillas estáticas de la pyme nunca acreditan un match.
     env.globals.update(
-        personas=json.loads(leer("datos/jovenes.json")),
+        personas=[dict(p, name=nombre_publico(p["name"])) for p in perfiles],
         oferta=json.loads(leer("datos/oferta.json")),
         iconos=json.loads(leer("recursos/iconos.json")),
     )
@@ -43,7 +47,7 @@ def construir(modulos):
             estilos.append(css.read_text(encoding="utf-8"))
 
     contenido = env.get_template("comun/base.html").render(
-        vistas=vistas, pasos=json.loads(leer("datos/recorrido.json")),
+        vistas=vistas, perfiles_joven=perfiles, pasos=json.loads(leer("datos/recorrido.json")),
         presentacion=json.loads(leer("datos/presentacion.json")),
     )
     css = "\n".join(estilos)
