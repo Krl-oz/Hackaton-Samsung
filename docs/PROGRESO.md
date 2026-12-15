@@ -42,6 +42,10 @@ La idea del equipo: **la pyme cuenta su problema en el chatbot → la IA arma la
 
 Para la demo de 1 minuto sigue siendo opcional (P1): va en el anexo y en la respuesta al jurado.
 
+### Reunión por Zoom (decisión del equipo)
+
+El pitch dice que, tras el match, la pyme agenda la reunión **con un enlace de Zoom automático**. En el prototipo basta con mostrarlo: **Carlos**, al agendar (`mazo.js`, aviso "Entrevista agendada para el…"), agregar una línea como *"Te enviamos el enlace de Zoom por correo"* o un enlace de ejemplo. No hace falta integrar la API de Zoom.
+
 ### B. Programas para jóvenes y fondos de la pyme
 
 Detalle y fuentes en [`investigacion/programas-jovenes-y-pymes.md`](../investigacion/programas-jovenes-y-pymes.md).
