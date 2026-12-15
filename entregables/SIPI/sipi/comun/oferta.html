@@ -1,0 +1,9 @@
+{% call ui.caja(oferta.empresa) %}
+  <h2>{{oferta.titulo}}</h2>
+  <div class="meta">
+    <span>{{ui.icono('MapPin')}}Santiago</span><span>{{ui.icono('Clock3')}}{{oferta.plazo}}</span><span>Híbrido</span>
+  </div>
+  <p>Ayúdanos a crear un catálogo digital y a coordinar los pedidos de una pastelería artesanal de Santiago.</p>
+  {{ui.tags(oferta.habilidades)}}
+  <h3>Qué entregar</h3><p>Un catálogo para Instagram y una planilla con el estado y la fecha de retiro de cada pedido.</p>
+{% endcall %}

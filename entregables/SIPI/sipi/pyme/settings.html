@@ -1,0 +1,5 @@
+{{ui.titulo('Configuración','Ficha de ejemplo de la pyme')}}
+{% call ui.caja('Datos de la empresa') %}
+  {{ui.detalles([('Nombre',oferta.empresa), ('Rubro','Pastelería artesanal'), ('Ubicación','Santiago, Chile'),
+                 ('Equipo','3 personas'), ('Ventas mensuales','$3.000.000'), ('Presupuesto mensual','$400.000')])}}
+{% endcall %}

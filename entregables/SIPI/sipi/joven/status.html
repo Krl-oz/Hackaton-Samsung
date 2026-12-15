@@ -1,0 +1,9 @@
+{{ui.titulo('Mis postulaciones',oferta.titulo)}}
+<div class="pair">
+  {% call ui.caja('Mi próxima entrevista') %}
+    {{ui.entrevista(true)}}{{ui.boton('ymatch','Ver oferta')}}
+  {% endcall %}
+  {% call ui.caja('Proceso de selección') %}
+    {{ui.pasos(['Postulación recibida','Interés mutuo confirmado','Entrevista agendada','Respuesta de la empresa'],3)}}
+  {% endcall %}
+</div>

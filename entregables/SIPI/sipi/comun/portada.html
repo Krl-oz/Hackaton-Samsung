@@ -1,0 +1,71 @@
+<div class="landing">
+  <header>
+    <div class="wrap row split">
+      {{ui.marca()}}
+      <nav>
+        <button data-scroll="proceso">Cómo funciona</button>
+        <button data-scroll="audiencias">Para pymes</button>
+        <button data-scroll="talento">Para jóvenes</button>
+      </nav>
+      <div class="row nav-actions">
+        <button class="login" data-accion="elegir">Iniciar sesión</button>
+        <button class="button topCTA" data-accion="elegir">Comenzar gratis {{ui.icono('ArrowUpRight',16)}}</button>
+        <button class="menu" aria-label="Menú" aria-expanded="false" data-accion="menu-portada">{{ui.icono('Menu')}}</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="bakery" role="img" aria-label="Una joven y la dueña de una pastelería revisan juntas los pedidos en una tableta"></div>
+      <div class="pitch">
+        <div class="eyebrow"><span class="glow"></span>Impulsamos pymes, conectamos talentos.</div>
+        <h1>El talento que tu<br>negocio necesita<br><em>para crecer.</em></h1>
+        <p>Descubre nuevas oportunidades para tu empresa y conecta con jóvenes talentos mediante inteligencia artificial.</p>
+        <div class="row hero-actions">
+          <button class="button primary" data-go="pyme">{{ui.icono('Store',19)}}Quiero impulsar mi pyme</button>
+          <button class="button ghost" data-go="young">{{ui.icono('GraduationCap',21)}}Busco mi primera oportunidad</button>
+        </div>
+        <button class="play" data-paso="0"><i>{{ui.icono('Play',14)}}</i>Probar demostración<span>Datos de ejemplo</span></button>
+      </div>
+      <div class="match-preview glass floating">
+        <button class="row preview-top" data-go="diagnosis">
+          {{ui.bot()}}
+          <span class="grow"><small>Microproyecto en {{oferta.empresa}}</small><strong>Catálogo digital y pedidos</strong></span>
+          {{ui.icono('ArrowUpRight',18)}}
+        </button>
+        {{ui.persona(0, true)}}
+      </div>
+    </section>
+    <section class="wrap process" id="proceso">
+      <div class="row split">
+        <div><div class="kicker">Cómo funciona</div><h2>De una necesidad a una oportunidad</h2></div>
+        <button class="down" aria-label="Ver los dos perfiles" data-scroll="audiencias">{{ui.icono('ChevronDown')}}</button>
+      </div>
+      <div class="three">
+        {% for pagina, icono, tono, titulo, texto in [
+          ('diagnosis','ScanLine','blue','Descubre oportunidades con IA','Cuéntale a SIPI qué te quita tiempo y dónde quieres crecer.'),
+          ('plan','ChartNoAxesCombined','violet','Planifica tu crecimiento','Visualiza tus próximos 90 días y el presupuesto para sumar a alguien.'),
+          ('matches','UsersRound','mint','Encuentra el talento adecuado','Explora habilidades y proyectos que conectan con las tareas de tu negocio.')] %}
+        <button class="card step" data-go="{{pagina}}">
+          <div class="row split">{{ui.ficha(icono,tono)}}{{ui.icono('ArrowUpRight',19)}}</div>
+          <h3>{{titulo}}</h3><p>{{texto}}</p>
+        </button>
+        {% endfor %}
+      </div>
+    </section>
+    <section id="audiencias" class="wrap two audiences">
+      <button class="card audience" data-go="pyme">{{ui.icono('Store')}}
+        <h2>Para pymes</h2><p>Del primer diagnóstico al perfil que buscas, con un plan para tu presupuesto.</p>
+        <strong>Ver panel de Dulce Sur {{ui.icono('ArrowRight',17)}}</strong>
+      </button>
+      <button id="talento" class="card audience" data-go="young">{{ui.icono('GraduationCap')}}
+        <h2>Para jóvenes</h2><p>Muestra lo que sabes hacer con tus proyectos, cursos y primeras experiencias.</p>
+        <strong>Ver portal de Camila {{ui.icono('ArrowRight',17)}}</strong>
+      </button>
+    </section>
+  </main>
+  <footer class="wrap row split">{{ui.marca()}}
+    <small>Sistema Inteligente de Productividad e Inserción</small>
+    <small class="row">{{ui.icono('BadgeCheck',16)}}Maqueta con datos ficticios</small>
+  </footer>
+</div>

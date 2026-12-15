@@ -1,0 +1,10 @@
+body, .gradio-container {
+  background: #060a1c !important;
+}
+.gradio-container, .gradio-container .main, #sipi-frame, #sipi-frame .html-container {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  border: 0 !important;
+}

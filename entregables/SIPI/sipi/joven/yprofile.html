@@ -1,0 +1,15 @@
+{% set p = personas[0] %}
+{{ui.titulo('Mi perfil','Vista privada de ejemplo',ui.boton('cv','Ver currículum',true))}}
+<div class="pair">
+  <section class="card bio">
+    {{ui.avatar(0,92)}}<h2>{{p.name}}</h2><p>{{p.area}}</p>{{ui.tags(p.skills)}}
+    {{ui.detalles([('Ubicación',p.city), ('Disponibilidad',p.hours ~ ' h semanales'), ('Renta esperada',p.rent)])}}
+  </section>
+  {% call ui.caja('Proyecto destacado') %}
+    {{ui.ficha('GraduationCap','violet')}}
+    <h3>Experiencia práctica</h3><p>{{p.project}}</p>
+    <div class="rule"></div>
+    <h3>Me gustaría aprender</h3><p>Organizar pedidos y analizar ventas en Excel.</p>
+    {{ui.boton('learn','Ver ruta de aprendizaje')}}
+  {% endcall %}
+</div>

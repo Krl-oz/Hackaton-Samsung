@@ -1,0 +1,18 @@
+{% import 'pyme/componentes.html' as negocio %}
+{{ui.titulo('Diagnóstico empresarial','Dulce Sur · Pastelería artesanal',ui.boton('plan','Ver plan de crecimiento'))}}
+<div class="callout row">
+  {{ui.bot()}}
+  <div><strong>La prioridad es digitalizar las ventas</strong>
+    <p>El equipo atiende pedidos y consultas en el mismo chat. Separar esos flujos dejaría más tiempo para preparar y vender.</p>
+  </div>
+</div>
+<div class="pair">
+  {% call ui.caja('Dimensiones del negocio') %}
+    <p>Vista ilustrativa de fortalezas y áreas de mejora.</p>{{negocio.barras()}}
+  {% endcall %}
+  {% call ui.caja('Acciones prioritarias') %}{{negocio.prioridades(true)}}{% endcall %}
+</div>
+<div class="two">
+  {{ui.dato('UsersRound','Talento sugerido','Apoyo en marketing')}}
+  {{ui.dato('Wallet','Presupuesto mensual','$400.000 CLP','mint')}}
+</div>

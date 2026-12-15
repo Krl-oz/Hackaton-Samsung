@@ -1,0 +1,16 @@
+{{ui.titulo('Perfil de talento', oferta.titulo, ui.boton('matches','Ver talentos',true))}}
+<div class="pair">
+  <section class="card bio">
+    <div class="row split">{{ui.ficha('UserRound','violet')}}{{ui.anillo(persona.match,80)}}</div>
+    <h2>{{persona.name.split()[0]}} {{persona.name.split()[-1][0]}}.</h2>
+    <p>{{persona.area}}</p>{{ui.tags(persona.skills)}}
+    {{ui.detalles([('Disponibilidad', persona.hours ~ ' h semanales'), ('Contacto','Tras un match mutuo')])}}
+  </section>
+  {% call ui.caja('Proyecto destacado') %}
+    {{ui.ficha('GraduationCap','violet')}}
+    <h3>Experiencia práctica</h3><p>{{persona.project}}</p>
+    <div class="rule"></div>
+    <h3>Próximo paso</h3><p>Ambas partes deben confirmar su interés antes de agendar una entrevista.</p>
+    {{ui.boton('applications','Ver selección de ejemplo')}}
+  {% endcall %}
+</div>

@@ -1,0 +1,24 @@
+{% import 'pyme/componentes.html' as negocio %}
+<section class="spotlight">
+  <div class="kicker">Panel de mi pyme</div>
+  <h1>Hola, {{oferta.empresa}}</h1><p>Tu próxima oportunidad está en los pedidos digitales.</p>
+  <button class="button primary" data-go="chat">{{ui.icono('Sparkles',18)}}Descubrir oportunidades con IA</button>
+</section>
+<div class="three">
+  {{ui.dato('Wallet','Presupuesto mensual','$400.000','mint')}}
+  {{ui.dato('UsersRound','Talentos destacados', personas|length ~ ' perfiles')}}
+  {{ui.dato('BriefcaseBusiness','Ofertas activas','1 oferta','violet')}}
+</div>
+<div class="pair">
+  {% call ui.caja('Oportunidades de crecimiento','diagnosis') %}{{negocio.prioridades()}}{% endcall %}
+  {% call ui.caja('Talentos recomendados','matches') %}
+    {% for p in personas[:3] %}{{ui.persona(loop.index0)}}{% endfor %}
+  {% endcall %}
+</div>
+<div class="pair">
+  {% call ui.caja('Diagnóstico del negocio','diagnosis') %}
+    <p>Los pedidos por WhatsApp se mezclan con las consultas. Una vitrina digital puede liberar tiempo para producir.</p>
+    {{negocio.barras(2)}}
+  {% endcall %}
+  {% call ui.caja('Próxima entrevista','applications') %}{{ui.entrevista()}}{% endcall %}
+</div>
